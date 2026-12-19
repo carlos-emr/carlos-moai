@@ -8,7 +8,9 @@ The unit of work is one submission to one clinic. A [workflow](modules.md) can p
 
 **UI-01 · Worklist.** Show the site, target, source, queue, current mode, last successful scan, oldest unresolved item and counts by state. Filter by received date, category, recipient, state and reason. Sort by oldest receipt first with stable ties. Urgent flags supplied by the clinic stay visible. The service makes no clinical priority or normality decision. An empty list, a paused source and an inaccessible source have distinct displays.
 
-**UI-02 · Review.** Show the original page viewer beside the proposed chart, category, short description, observation date, recipients and source disposition. Make every extracted value traceable to a page and highlighted region or text span. Distinguish extracted evidence, chart facts, configured defaults and staff edits. Mark unread pages. Mask health numbers until an authorized reviewer requests comparison. Show the destination and each new or retained route before confirmation.
+**UI-02 · Review.** Keep identity, warnings, the full proposed change and approval controls in the common screen. A [review component](modules.md) can present permitted fields and suggest edits. The server validates every change and regenerates the plan before approval. If required evidence cannot be shown, prevent approval.
+
+For filing, show the original page viewer beside the proposed chart, category, short description, observation date, recipients and source disposition. Make every extracted value traceable to a page and highlighted region or text span. Distinguish extracted evidence, chart facts, configured defaults and staff edits. Mark unread pages. Mask health numbers until an authorized reviewer requests comparison. Show the destination and each new or retained route before confirmation.
 
 **UI-03 · Actions.** Let authorized staff claim an item, zoom and navigate pages, search eligible charts, choose a chart, correct fields, add or remove permitted recipients, re-run extraction, defer with an owner and due time, reject, hand off, or approve the exact plan. Show each configured action, prerequisite, permission, expected effect and its own status. Approval names one task and one plan. Every override needs a reason. Display blocking reasons next to the affected controls. Reject and defer preserve the original. Claim expiry releases the reviewer lock. A second reviewer sees a read-only item until release or an audited takeover. Support keyboard-only operation, text status labels and focus on the first error.
 
@@ -18,7 +20,7 @@ The unit of work is one submission to one clinic. A [workflow](modules.md) can p
 
 ## 2. Sources and operating modes
 
-| Profile | Eligible work | Default disposition after verified filing |
+| Source | Eligible work | Default disposition after verified filing |
 | --- | --- | --- |
 | Pending | Active, unassigned stored documents in the selected queue | Keep the original document ID and bytes. Add the chart link and routes, then complete administrative queue work. |
 | Incoming fax | New, stable files received by the chosen fax queue | File the whole original once and route to clinical and tracking recipients. |
@@ -28,7 +30,7 @@ The unit of work is one submission to one clinic. A [workflow](modules.md) can p
 | Local | Files in a clinic-controlled directory or a single manual submission | Preview with a protected result record. Explicit import of a genuinely new file requires separate authority. |
 | Known document | A staff-selected, authorized stored document reference | Preview or hand off to staff until the adapter proves the item is eligible for a conditional update. |
 
-**SRC-01.** Each source has an independent enable switch, site, queue selection, schedule, starting position, workflow revision, optional limits and progress. Support multiple queues of the same type. Never infer queue identity from a file name, label or monotonically increasing document number. Exclude previously processed items, non-document results, withdrawn items and entries outside the current actor's scope. Show already linked or multi-owner items only for authorized manual review.
+**SRC-01.** Each source has an independent enable switch, site, queue selection, schedule, starting position, document profiles, optional limits and progress. Support multiple queues of the same type. Never infer queue identity from a file name, label or monotonically increasing document number. Exclude previously processed items, non-document results, withdrawn items and entries outside the current actor's scope. Show already linked or multi-owner items only for authorized manual review.
 
 **SRC-02.** Start disabled. An operator previews counts and explicitly chooses future arrivals, an inclusive backfill boundary or selected items. For a feed with only current-state snapshots, record the initial membership for future-only operation. Reconcile late arrivals and equal timestamps. If the feed cannot prove ordering or coverage, use a complete authorized scan and the work ledger. An adapter with no reliable enumeration must expose selection by known reference or manual import only.
 
@@ -53,6 +55,8 @@ The unit of work is one submission to one clinic. A [workflow](modules.md) can p
 ## 4. Describe the submission
 
 **CAT-01.** Select one primary category by the document's purpose. Distinguish a request for a service from its result. Prefer a final specialist report over a transmission cover letter. Show competing choices when the evidence is ambiguous. Preserve the neutral fallback *Miscellaneous* for unknown material and require review. Site mappings translate these semantic keys to enabled target types.
+
+Use the source and category to select a single [document profile](modules.md). Show the selected workflow, clinic policy and reason. A missing match, mixed packet or disputed category stays with staff. Correcting the category refreshes the actions before any approval. A verified filing stays intact if its classification is later corrected.
 
 | Category key | Identifying purpose | Example office title |
 | --- | --- | --- |

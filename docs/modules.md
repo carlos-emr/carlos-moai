@@ -1,8 +1,10 @@
-# Skills, tasks and workflows
+# Skills, tasks and workflow modules
 
 [Project guide](../README.md) · [Architecture](technical-architecture.md) · [Example workflow](../examples/document-workflow.json) · [Adapter contract](emr-adapters.md)
 
-A clinic wants the office to follow up on a filed referral. It can add **Create follow-up** after **File document**, choose an approved assignee and message template, and preview the change on the original. The same follow-up task works after patient registration. A clinic that files radiology reports without that step never creates a follow-up in the EMR.
+A clinic files referrals and radiology reports from the same queue. Both use the same routing policy. Only a verified referral leads to a proposed follow-up for staff approval. The [document profiles](../examples/document-profiles.json) and [workflow](../examples/document-workflow.json) show this setup.
+
+**One application owns the safeguards.** MOAI enforces authentication, access and privacy, patient identity, mandatory holds, approvals, duplicate protection, transaction boundaries, audit, reconciliation and emergency stops. The receiving EMR still enforces its own permissions and commit checks. Modules can add restrictions. None can grant authority, override a refusal, silence an incident or mark its own operation complete.
 
 ## 1. What to make reusable
 
@@ -19,7 +21,7 @@ A clinic wants the office to follow up on a filed referral. It can add **Create 
 
 OCR engines and model providers sit behind skills. Keep identity confirmation, required recipients and mandatory holds in the shared policy checks. Swapping a skill cannot relax them. A field parser or a different message template can stay inside its module.
 
-**MOD-02 · Tasks propose one accountable action.** A task has a named result, authority, visible status, completion evidence and recovery behavior. Use a task when staff may want to select, omit, approve or verify the action separately. In this specification, an EMR task is a particular target record such as a CARLOS tickler.
+**MOD-02 · Tasks propose one accountable action.** A task plans one effect for a named purpose. Staff can select, approve and track it separately. An EMR task is a particular target record such as a CARLOS tickler.
 
 | Built-in task | Inputs and result | Allowed live behavior |
 | --- | --- | --- |
@@ -28,11 +30,27 @@ OCR engines and model providers sit behind skills. Keep identity confirmation, r
 | `register-patient` | Reviewed intake, duplicate search and assignment → `register` | Assisted only. Never inferred from an unmatched fax. |
 | `create-follow-up` | Verified chart, purpose, approved recipient and template → `task` | Assisted only. Reusable after filing or intake. Verify the exact task, or show a separate local handoff. |
 
-Keep chart attachment, routing, queue completion and byte preservation together in the protected filing transaction. Splitting them into independently retryable tasks could leave a partly filed report. The mandatory local office check belongs to verified filing. A follow-up in the EMR is a separate choice. A hold, human review, recovery, audit and shadow comparison are shared platform behavior. A module cannot remove them.
+Keep attachment, routing, queue completion and byte preservation together in the protected filing transaction. The local office check stays part of verified filing. An EMR follow-up is separate.
 
-**MOD-03 · Workflows select and order work.** A versioned site profile references installed skills and tasks. Filter by authorized source and approved conditions over typed facts. Steps may also run alone when their input contract is met. For example, staff may start a follow-up on a verified existing document without filing it again. Show available actions, expected effects, prerequisites, role and unavailable reasons on the work item.
+**MOD-03 · Workflows order the steps.** A workflow connects skills and tasks. Steps can also run alone when their inputs are available. Staff can start a follow-up on a verified existing document without filing it again.
 
-In **Workflows**, a supervisor opens a draft and chooses **Add step**. Show installed actions with compatible inputs, the evidence each one uses and any missing capability. Let the supervisor select a trigger, bind an earlier result, edit the permitted settings and preview the resulting actions. Show the difference from the active version before saving. Removing a step flags its dependents and preserves past receipts. Staff can use these controls without editing JSON.
+In **Workflows**, a supervisor chooses a document category, a workflow and a clinic policy. **Add step** shows compatible actions and missing capabilities. Bind an earlier result, edit permitted settings and preview the changes before activation. Removing a step flags its dependents and preserves past receipts. No JSON editing is required.
+
+### Five extension points
+
+Use the existing site configuration for the first two and the application registry for the other three.
+
+| Module | Responsibility | Example |
+| --- | --- | --- |
+| Document profile | Match a source and category to a workflow revision and clinic policy within one binding. | A referral selects `document-review` revision `r6`. |
+| Clinic policy | Supply reusable rules for issuer checks, routing, exception ownership and additional review. | The `office` policy includes the current primary provider in full routing. |
+| Action handler | Implement one protected effect through the normalized adapter. Multiple task planners can share it. | The `task` handler creates and checks a follow-up for either intake or filing. |
+| Review component | Present a task's permitted fields and return proposed edits to the common review screen. | A follow-up shows the assignee, message, due date and priority. |
+| Shadow evaluator | Compare a sealed proposal with independent evidence for that action and explain differences. | A matching chart with a different assignee records a recipient discrepancy. |
+
+**Selection.** The source defines the shared steps for reading, checking and classifying a packet. In the example, `pages`, `packet` and `report` run once. The host uses the category to choose one profile, then continues to patient lookup. Reject duplicate keys and overlapping profiles. Missing, ambiguous or conflicting evidence goes to manual review. A source or category change invalidates the old proposal and repeats selection. Never accept a workflow instruction from a document.
+
+**Policy.** Resolve the named policy from the same site revision. Apply it within the source's permitted behavior. Reject conflicting settings such as provider additions for patient-only filing. An approved `issuerRule` can narrow accepted evidence. `requireReview` adds a review requirement when true. False or absent leaves all existing safeguards in force. Only the central checks can confirm identity and authorize dispatch. A workflow cannot override the policy through task settings.
 
 ## 2. Adding or configuring a module
 
@@ -40,27 +58,33 @@ In **Workflows**, a supervisor opens a draft and chooses **Add step**. Show inst
 | --- | --- |
 | Add follow-up for one category | Add the existing task to that workflow, bind the verified receipt, approver, assignee and template, then preview the diff. |
 | Extract a referral destination | Register a new read-only skill with a typed output and fixtures. Bind that output as evidence for the recipient choice. |
-| Offer a new office action using an existing effect | Install a task planner, options schema and review description that use an existing protected effect and its verifier. The dispatcher and adapters stay unchanged. |
-| Add an effect the platform cannot perform | Define the typed effect, permission, duplicate rule, review, recovery, readback and comparison first. Add support to each capable adapter and the ledger constraints. Show unsupported elsewhere. |
+| Offer a new office action using an existing effect | Register a planner. Reuse the handler and compatible review component and shadow evaluator. |
+| Add a genuinely new effect | Register its handler, review component and evaluator. Explicitly add central permission and ledger constraints and support in each capable adapter. Keep unsupported bindings disabled for that effect. |
 | Add another EMR | Implement the normalized capabilities of the selected tasks. No change to skill logic or workflow configuration format. |
 
-**MOD-04 · Registry.** Ship reviewed modules in the application build and register them at startup. A module is a versioned implementation behind an interface. No separate service per module or runtime code upload is required. Each descriptor declares a unique ID, kind, exact version, compatible host contract, input/output and settings schemas, required read capabilities and data scope. Tasks additionally declare a supported effect, allowed modes, prerequisite result types, review fields and comparison rules. The host maps effects to trusted permission checks, execution and verification. Descriptors may narrow those limits.
+**MOD-04 · Registry.** Ship reviewed code in the application and register it at startup. Use one registry keyed by kind, ID and exact version. Declare input, output, settings and capability requirements. Each task declares its effect, permitted modes, review component and shadow evaluator. The host binds exactly one handler per supported effect. Clinic settings cannot install code or choose a write implementation.
 
 | Interface | Request → response |
 | --- | --- |
 | `Skill.evaluate` | Scoped input projection, settings and deadline → typed facts with evidence references, missing facts or a processing error |
 | `Task.plan` | Validated facts, pinned policy, target capability summary and verified prerequisites → proposed effect and review fields, hold with reasons, or inapplicable with reason |
-| `Task.compare` | Sealed intent and authorized observation → comparable fields, differences, unknowns and provenance. The host always checks critical effect fields. |
+| `ActionHandler` | Frozen plan and stable purpose → typed adapter request. Given the authorized call, execute once. Inspect readback for missing, unexpected or uncertain effects. |
+| `ReviewComponent` | Authorized plan and editable fields → supported presentation fields and proposed edits. No approval or write controls. |
+| `ShadowEvaluator` | Frozen intent and linked observation → per-field matches, differences, unknowns and evidence references. No live receipt. |
 
-The host acquires authorized data through connectors and adapters. For candidate searches the host uses validated query facts and supplies the results to the matching skill. Give modules only declared inputs, bounded processor access and opaque references. Keep grants, raw adapter access, SQL, network clients, browser control and dispatch out of planning code. Enforce dependencies at build time. Run untrusted processors in isolation. Ignore instructions in documents and reject undeclared outputs. Only the host may construct an executable decision.
+The host obtains scoped data and validates all outputs. The dispatcher binds the adapter call to the exact reserved key and request. It rejects any change of chart, recipient, purpose or payload. The host owns duplicate checks, operation keys, dispatch, final verification and retry decisions. A handler reports uncertainty and cannot retry on its own. Planning, presentation and shadow code have no write capability. Keep raw credentials, SQL, browser control and endpoint selection out of these modules.
 
-**MOD-05 · Profile validation.** Validate the [example](../examples/document-workflow.json) against the [workflow schema](../contracts/workflow.schema.json), then the installed descriptors. The schema checks structure. The registry checks meaning. Each step has a stable name and an exact registered module version. `needs` binds declared inputs to earlier named outputs or authorized source facts. `afterVerified` binds a live dependency to a specific receipt. `when` is equality over allowlisted typed facts. Unknown evidence on a required condition needs review. Settings reference approved directory roles, policies and templates. Arbitrary expressions, endpoint paths and scripts are forbidden.
+**MOD-05 · Profile validation.** Validate the [source configuration](../examples/document-profiles.json) against the [profile schema](../contracts/document-profiles.schema.json) and the [workflow](../examples/document-workflow.json) against the [workflow schema](../contracts/workflow.schema.json). The outer revision identifies the clinic settings. Each category names an exact workflow revision and a policy in those settings. Check the category, policy, workflow source, registered versions, issuer rules and role references at the site before activation.
+
+Each step has a stable name and an exact registered module version. `needs` binds declared inputs to earlier named outputs or authorized source facts. `afterVerified` binds a live dependency to a specific receipt. `when` is equality over allowlisted typed facts. Unknown evidence on a required condition needs review. Settings reference approved directory roles and templates. Arbitrary expressions, endpoint paths and scripts are forbidden.
 
 Require a mode for each task. Forbid it on skills. The host can run the entire workflow in preview or shadow without changing those live settings. `source` is a reserved name for trusted input and scoped lookups. For example, `source.authorizedCandidates` is a host lookup derived from approved identity search fields in the page evidence. A reference resolves only against named, declared fields. Guard receipt references with `afterVerified`. Reject unknown settings even if the outer schema accepts their shape.
 
-Validate types, dependency order, scope, conflicting effects, capabilities and mode before activation. Reject cycles, missing versions, duplicate step names, unresolved settings and attempts to automate an assisted-only effect. An unsupported optional step can be explicitly omitted in a new revision or handed to staff. Never silently omit a required step. Show a preview of each step and the entire change in authority. Pin module versions, settings, mappings and dependency graph in each decision. A change affects new decisions only after explicit activation. Reassess stale proposals. Keep the previous verifier available for outstanding operations.
+Check dependency order, types, scope, supported modes, required fields and capabilities. Reject cycles, unknown task or skill versions, duplicate names and incompatible bindings. A missing handler prevents that write. A missing review component prevents approval. A missing evaluator leaves the comparison unknown. Never silently omit a required step or substitute another action.
 
-**Example descriptor.** This is part of an installed module. The clinic selects settings through a profile. The registry supplies the capabilities and resolves the permission rules from the declared effect.
+Pin the selected profile, policy, workflow and resolved module versions in the existing revision. Reassess affected proposals after a change. Keep the prior handler available to reconcile operations already sent. Preserve historical comparisons under their original versions.
+
+**Example descriptor.** The installed task names its review component and shadow evaluator. The registry resolves them by kind and pins their exact versions. The effect selects the handler.
 
 ```yaml
 id: create-follow-up
@@ -78,18 +102,18 @@ settings:
   purpose: ApprovedPurpose
   assigneeRole: DirectoryRole
   template: FollowUpTemplate
-review: [chart, document, assignee, message, dueDate, priority]
-compare: [chart, assignee, purpose, message, dueDate, priority]
+reviewComponent: follow-up
+shadowEvaluator: follow-up
 ```
 
-Resolve the role to one current assignee. Expand the approved template into a minimal message, due date and priority. Hold incomplete proposals for staff to resolve. Each complete proposal still needs its own approval. Keep the document reference in the local evidence when the target supports only a patient-specific task. Compare the actual task using an opaque correlation marker, subject, recipient and verified fields. The host retains the business purpose associated with the marker.
+Resolve one current assignee and use an approved template. The component displays the chart, document, assignee, message, due date and priority. The handler checks the actual task against the opaque correlation marker, chart, recipient and approved fields. A local document reference alone cannot prove a native task exists.
 
 ## 3. Running more than one action
 
 **MOD-06 · Execution.** One submission can have several task results. Keep a durable step record per work revision, workflow revision and step, including input references, prerequisite receipts, decision, operation, status and reason. Present the filing receipt immediately, even if another step needs review. A completed submission can take a new authorized step under its original identity. Never reopen its verified filing for dispatch.
 
 1. Compute shared facts once per authorized input revision and configuration. Reuse evidence only within its scope and validity period. A failed skill holds dependent steps. Independent work can continue subject to shared safety checks.
-2. Show the task's exact proposed change. Recheck chart, source, grants, actor, current policy and dependencies for that step. A filing approval or unattended service identity grants no permission to create a follow-up. Evaluate follow-up conditions against the final confirmed category on the verified filing receipt. An unknown category requires review. If staff change a referral to a consultation, the referral rule no longer matches. A changed chart or corrected prerequisite invalidates pending dependent approvals.
+2. Show the proposed change. Recheck source, chart, grants, actor, policy and prerequisites. Evaluate follow-up against the final confirmed category on the verified receipt. A filing approval or unattended grant cannot authorize the follow-up. A correction invalidates pending dependent approvals.
 3. Serialize effects on the submission. The [ledger](storage.md) keeps a separate immutable decision and operation per effect. For a follow-up, derive a stable purpose from the business purpose and recipient within the submission. Renaming a step or upgrading its module never creates a fresh purpose. If a result is uncertain, reconcile that operation before any conflicting action.
 4. Only verified success satisfies a live prerequisite. Duplicate delivery of a verified receipt schedules the dependent step once. If task creation times out after filing, keep the filing verified and reconcile just the follow-up. A disabled module cannot strand recovery or cause a second filing.
 

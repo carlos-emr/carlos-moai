@@ -1,8 +1,8 @@
 {
   "contractMajor": 1,
-  "workflow": "referral-review",
-  "revision": "r5",
-  "source": "referral-queue",
+  "workflow": "document-review",
+  "revision": "r6",
+  "source": "pending-docs",
   "steps": [
     {
       "id": "pages",
@@ -17,16 +17,16 @@
       "needs": { "pages": "pages.evidence" }
     },
     {
-      "id": "patient",
-      "module": "identify-subject",
-      "version": "1.0.0",
-      "needs": { "pages": "pages.evidence", "candidates": "source.authorizedCandidates" }
-    },
-    {
       "id": "report",
       "module": "describe-report",
       "version": "1.0.0",
       "needs": { "pages": "pages.evidence", "vocabulary": "source.categories" }
+    },
+    {
+      "id": "patient",
+      "module": "identify-subject",
+      "version": "1.0.0",
+      "needs": { "pages": "pages.evidence", "candidates": "source.authorizedCandidates" }
     },
     {
       "id": "routes",
@@ -49,8 +49,7 @@
         "identity": "patient.comparison",
         "description": "report.description",
         "recipients": "routes.suggestions"
-      },
-      "settings": { "routingPolicy": "full-routing" }
+      }
     },
     {
       "id": "follow-up",

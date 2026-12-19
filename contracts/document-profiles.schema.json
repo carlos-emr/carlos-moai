@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Document profiles for one source in a clinic revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revision", "source", "clinicPolicies", "documentProfiles"],
+  "properties": {
+    "revision": { "$ref": "#/$defs/key" },
+    "source": { "$ref": "#/$defs/key" },
+    "clinicPolicies": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/key" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["routing", "exceptionOwner"],
+        "properties": {
+          "routing": { "enum": ["full", "patientOnly"] },
+          "includeMrp": { "type": "boolean" },
+          "issuerRule": { "$ref": "#/$defs/key" },
+          "requireReview": { "type": "boolean" },
+          "exceptionOwner": { "$ref": "#/$defs/key" }
+        },
+        "if": { "properties": { "routing": { "const": "patientOnly" } } },
+        "then": { "properties": { "includeMrp": { "const": false } } }
+      }
+    },
+    "documentProfiles": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/key" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["workflow", "revision", "policy"],
+        "properties": {
+          "workflow": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "revision": { "$ref": "#/$defs/key" },
+          "policy": { "$ref": "#/$defs/key" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" }
+  }
+}

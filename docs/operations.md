@@ -24,11 +24,13 @@ Keep administrative access separate from chart access. Require both application 
 | Connection | Deployment and site IDs, adapter and contract version, HTTPS base, expected actor, credential reference, trust anchors, timeouts |
 | Input | Connector, source IDs and queues, allowed formats, input and protected output locations, scan boundary, schedule, time zone, batch size, concurrency |
 | Processing | OCR language and engine, optional device and service, page and byte limits, model endpoint and version, field rules, evidence checks and permitted fallbacks |
-| Filing | Mode, category mapping, title policy, issuer rules, provider aliases and exclusions, MRP rule, tracking, exception owner, fallback, catchment settings |
+| Document profiles | Map each source and category to a workflow revision and reusable clinic policy. Preview all affected profiles when changing shared rules. |
+| Clinic policies | Issuer checks, routing, primary provider inclusion, exception owner and extra review requirements |
+| Site settings | Mode, category and title mapping, provider aliases and exclusions, tracking, fallback and catchment settings |
 | Recovery | Retry budgets per source, delays, claim lifetime, error thresholds, notification routing and escalation times |
 | Privacy | Role mapping, retention per data class, permitted processing locations, logging levels, audit destination and backup policy |
 
-**OPS-03.** A workflow profile selects installed [skills and tasks](modules.md) with typed dependencies, enabled stages, decision branches for missing or low-quality evidence, allowed fallbacks, review requirements and outcomes. Validate references, termination, required outputs and capabilities before activation. Reject unknown stages, cycles, conflicting routes, absent exception owners, overlapping site assignments, invalid schedules and inputs that overlap output folders. A rule cannot skip authorization, input validation, approval requirements, reconciliation or audit. Present a diff, offer a synthetic preview and let a supervisor activate or revert a revision. Existing proposals retain their version and require reassessment if the active policy changes.
+**OPS-03.** Use the existing profile editor to configure [workflow modules](modules.md). Reject conflicting assignments, invalid references, cycles, absent exception owners, invalid schedules and overlapping input and output folders. Show the affected sources, actions, recipients and permissions before activation. Offer a synthetic preview. Keep historical revisions and require fresh review of affected pending plans. Reverting to a prior configuration preserves committed effects. Only installed code can handle actions, render review fields or compare shadow results.
 
 ### Commissioning sequence
 

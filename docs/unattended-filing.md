@@ -10,7 +10,7 @@ A Pending report names the same physician as ordering clinician and MRP. The ver
 
 ## 1. What the clinic authorizes
 
-**AUTO-01 · Scope.** An authorized supervisor chooses which deployment, site, source, document family, category and routing policy may operate unattended. Each selection starts disabled. Bind the decision to the exact configuration revision, EMR and adapter build, mappings, evidence rules and processing versions. Record the approving actor, time and scope. The clinic may select an end date, limit the rollout or leave it open within the current grant. Authorization never extends to other profiles.
+**AUTO-01 · Scope.** An authorized supervisor chooses which deployment, site, source, document family, category and routing policy may operate unattended. Each selection starts disabled. Bind the decision to the exact [document profile, clinic policy and workflow](modules.md), processing and action handler versions, EMR and adapter build, mappings and evidence rules. A shared policy cannot transfer an activation from one category to another. Record the approving actor, time and scope. The clinic may select an end date, limit the rollout or leave it open within the current grant.
 
 The clinic decides how much evidence to review. MOAI imposes no minimum document count, shadow duration, accuracy score, prescribed benchmark, reviewer count or staged rollout. Metrics help the supervisor judge the evidence. They never turn filing on or certify safety. See [Shadow review](shadow-dashboard.md) for what can be measured.
 

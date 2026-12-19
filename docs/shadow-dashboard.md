@@ -55,6 +55,8 @@ In this synthetic case the reviewer selects the date and inspects the original. 
 
 **SH-06 · Comparison rules.** Compare the first independently recorded disposition with the frozen prediction. Show later changes separately and reopen affected reviews. A correction never erases an earlier discrepancy. Distinguish actual staff actions from imports, automated changes and unverified origins. A current snapshot may show possible differences while awaiting confirmation. It cannot establish when or by whom the original filing occurred.
 
+Use the [shadow evaluator](modules.md) for the selected task. The host verifies the source link and required evidence, independently checks critical discrepancies and calculates coverage. The evaluator receives only the sealed proposal and permitted observations. A filing evaluator compares the fields below. A follow-up evaluator compares the independently linked chart, purpose, assignee, message, due date and priority. A staff-created follow-up may lack a MOAI marker. Without a proven link, show **Unverifiable** for that action even when the filing matches. If the evaluator is missing or fails, show **Unknown**. A comparison never supplies a live receipt.
+
 | Compare | Rule |
 | --- | --- |
 | Action | Separate file/file, file/hold, hold/file and hold/hold. A hold followed by staff filing can be appropriate when the staff member resolved uncertainty. Show the reason and timing. |

@@ -16,7 +16,7 @@ A three-page fax has a cover sheet, a scanned radiology report and a page of fin
 
 If page 3 names a different patient, the assistant sees **Multiple patients** instead. The entire fax stays in its queue for staff to split and check. No chart gets a partial report.
 
-For a referral, the clinic can [add a follow-up step](examples/document-workflow.json). Once filing is verified, the coordinator sees a proposed task for approval. If the task fails, the filing stays complete.
+The [example clinic](examples/document-profiles.json) assigns referrals and radiology reports to the [same workflow](examples/document-workflow.json). Only a verified referral prompts staff to approve a follow-up. If the follow-up fails, the filing stays complete.
 
 ## Reading guide
 
@@ -24,7 +24,7 @@ For a referral, the clinic can [add a follow-up step](examples/document-workflow
 | --- | --- | --- |
 | Clinic staff and product owners | [Document workflow](docs/functional-spec.md) | Sources, evidence, patient matching, filing, review and recovery |
 | Shadow reviewers | [Shadow dashboard](docs/shadow-dashboard.md) · [Interactive example](examples/shadow-dashboard.html) | Compare proposed and actual filings, investigate differences and see what went unobserved |
-| Workflow designers | [Skills and tasks](docs/modules.md) · [Referral example](examples/document-workflow.json) | Configure existing actions, add a task or replace a skill without changing the EMR binding |
+| Workflow designers | [Workflow modules](docs/modules.md) | Configure document profiles and clinic policies. Reuse action handlers, review components and shadow evaluators under shared safeguards. |
 | Integration teams | [Document history](docs/document-history.md) · [Event example](examples/work-events.json) | Link an arrival to a filed document and identify missed submissions |
 | Engineering teams | [Technical architecture](docs/technical-architecture.md) | Module boundaries, deployment, service contracts, database, identity and recovery |
 | Storage developers | [Storage contract](docs/storage.md) | SQLite defaults, claims, isolation, backups and adding another provider |
@@ -38,6 +38,7 @@ For a referral, the clinic can [add a follow-up step](examples/document-workflow
 
 ### Contracts and examples
 
+- [Document profile schema](contracts/document-profiles.schema.json) and [two categories sharing a clinic policy](examples/document-profiles.json)
 - [Workflow configuration schema](contracts/workflow.schema.json) and [example with a follow-up](examples/document-workflow.json)
 - [Structured PDF tag](contracts/document-tag.schema.json), [synthetic report](examples/synthetic-report.pdf) and [expected tag](examples/document-tag.json)
 - [Proposed CARLOS worklist API](contracts/carlos-worklists.openapi.yaml) with [assisted](examples/worklist-example.json) and [unattended](examples/unattended-filing.json) exchanges

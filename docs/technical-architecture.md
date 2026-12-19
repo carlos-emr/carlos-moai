@@ -29,12 +29,15 @@ flowchart LR
     Web --> Files[(Protected files)]
     Worker --> Files
     Worker --> Inputs[Read-only input connectors]
-    Worker --> Workflow[Configured workflow]
+    Worker --> Workflow[Document profiles and workflows]
     Workflow --> Skills[Evidence skills]
     Workflow --> Tasks[Task planners]
     Skills --> Engines[Isolated OCR and inference]
     Web -->|authorized reads| Adapter[EMR adapter]
-    Worker -->|authorized reads and writes| Adapter
+    Worker -->|authorized reads| Adapter
+    Worker --> Dispatch[Central dispatch and safeguards]
+    Dispatch --> Handler[Action handler]
+    Handler -->|scoped operation| Adapter
     Adapter -->|HTTPS| EMR[Selected EMR]
 ```
 
@@ -42,18 +45,19 @@ The web role performs authorized reads and records decisions. The worker is the 
 
 | Module | Owns | Boundary |
 | --- | --- | --- |
-| Office | Sessions, worklist, review, office checks, incidents and supervisor controls | Issues versioned commands. Holds no EMR secret in the browser. |
-| Shadow evaluation | Prospective enrollment, frozen predictions, observation history, field comparisons, optional review labels and coverage reports | Uses read-only EMR capabilities and local storage. Has no access to the mutation dispatcher. |
-| Orchestration | Scans, durable claims, state transitions, operations and reconciliation | Resolves configured steps and persists their dependencies, authority and results. Only the dispatcher may use mutation ports. |
+| Office | Sessions, worklist, office checks, incidents and supervisor controls | Task review components present permitted fields. The host controls access, edits and approvals. |
+| Shadow evaluation | Enrollment, frozen predictions, observations and coverage reports | Read-only evaluators compare each action. The host checks evidence links and required fields. No dispatcher access. |
+| Orchestration | Scans, claims, transitions, dispatch and reconciliation | Binds document profiles to workflows and clinic policies. The dispatcher alone grants access to a reserved write. |
 | [Skills](modules.md) | Page evidence, packet checks, identity comparisons, classification, recipient suggestions and catchment | Return typed facts and uncertainty with provenance. No permission to act. |
-| [Tasks](modules.md) | File a document, import an original, register a patient or create a follow-up | Propose individual effects and compare results. Share the host's approval, shadow, dispatch and recovery services. |
+| [Tasks](modules.md) | Plan filing, import, registration or follow-up | Propose one effect. The host decides whether it may proceed. |
+| Action handlers | Prepare, execute and inspect one effect through typed adapter operations | The dispatcher supplies the approved request and controls retries. Only the host can commit a verified outcome. |
 | Intake | Source keys, consent, duplicate review, catchment, registration workflow and follow-up dependencies | Uses its own approval rules and distinct operations for each side effect. |
-| Access and policy | Actor bindings, profiles, revisions, feature gates, pause state and overrides | Returns an allow or a reason for denial for a specific action and resource. |
+| Central safeguards | Identity, authorization, privacy, approval, duplicate protection, transactions, audit and stops | Enforce invariants across all steps. Clinic policies may further restrict a decision. |
 | Connectors and processors | Feed parsing, original transfer, rendering, OCR, tags and optional model calls | Bounded input and typed evidence only. No chart credentials or write tools. |
 | EMR bindings | One adapter per contract major and target family, including a simulator | Implements the [normalized operations](emr-adapters.md). Resolves each native path, grant, translation and error. Only the CARLOS module knows its API and Playwright mappings. |
 | Persistence | Scoped transactions, durable reservations, protected object references, retention and audit export | Implements the ledger interface. Each provider owns its driver, schema, migrations, locking and backup mechanics. |
 
-Compile the workflow modules against common value types and interfaces only. Enforce this with build-time dependency tests. Forbid native DTOs, endpoint strings and checks for adapter names in workflow and UI modules. Resolve skills, tasks, connectors, processors and adapters from an allowlisted registry at startup. A profile selects installed versions. Adding an EMR requires a binding, capability map, settings validator and conformance tests. It does not require a second worklist UI, classifier or job engine. An adapter without safe unattended writes can still provide preview and assisted handoff.
+Compile the workflow modules against common value types and interfaces only. Enforce this with build-time dependency tests. Forbid native DTOs, endpoint strings and checks for adapter names in workflow and UI modules. Use the existing registry for all [workflow modules](modules.md), connectors, processors and adapters. Document profiles and clinic policies are versioned site data. No extra processes or databases are needed. Adding an EMR requires a binding, capability map, settings validator and conformance tests. It does not require a second worklist UI, classifier or job engine. An adapter without safe unattended writes can still provide preview and assisted handoff.
 
 ## 2. Service contracts
 
@@ -65,11 +69,14 @@ Compile the workflow modules against common value types and interfaces only. Enf
 | `Input.open` | Submission, expected revision and byte limit | Original stream, size, media type and digest |
 | `Processor.extract` | Short-lived read capability for one original, page range, limits and version | Evidence by page and region, uncertainties, unread regions and provenance |
 | `Skill.evaluate` | Authorized evidence, candidate facts, directory or other declared inputs | Typed facts, source locations, uncertainty and limitations |
+| Document profile selection | Authorized binding, source, supported category and site revision | Exactly one workflow revision and named clinic policy, or review |
+| Clinic policy evaluation | Pinned rules and scoped facts | Routing and exception choices, extra evidence requirements or hold reasons |
 | `Task.plan` | Facts, approved dependencies, capability summary and policy | Proposed normalized effect, reasons and unmet conditions. The host validates every plan. |
-| `Shadow.compare` | Sealed proposal, authorized observation, source link, frozen comparison rules and independent labels when available | Use `Task.compare` to report field differences, coverage, review status and open concerns. No executable plan. |
+| `ReviewComponent` | Authorized field values, evidence links and allowed edits | Task-specific display and edit requests for host validation |
+| `ShadowEvaluator` | Frozen proposal, linked independent evidence and pinned comparison rules | Field differences, unknowns and provenance for this step. Cannot verify a live effect. |
 | `Intake.validate` | Validated row, authority, possible matches and assignment rules | Hold, skip, duplicate or facts for the registration task |
-| `Dispatch.apply` | Authorized immutable operation, frozen plan, current claim and capabilities | Adapter receipt, definitive refusal or unresolved operation |
-| `Verify.compare` | Plan, prior snapshot, committed receipt and current observation | Verified effects or explicit missing, unexpected and unverifiable effects |
+| `Dispatch.apply` | Authorized operation, frozen plan, current claim and capabilities | Invoke the registered handler with the operation key and the scoped adapter call. Return receipt, refusal or uncertainty. |
+| `Verify.compare` | Plan, prior state, receipt, fresh observations and handler findings | Host confirms required effects or records missing, unexpected and uncertain effects for reconciliation. |
 
 Processor input is untrusted. Reject unknown output fields and invalid page references. Require bounded output, explicit unknowns and evidence for asserted facts. The processor cannot set confidence policy, choose a chart reference, construct a URL or request a tool. The dispatcher accepts persisted plans only. Preview and shadow have no outbound mutation interface. Shadow simulates dispatch eligibility locally using the pinned profile. Only the adapter may call an approved read path.
 
@@ -80,9 +87,9 @@ Expose these proposed application endpoints under `/api/v1` behind the same orig
 | Method and path | Required behavior |
 | --- | --- |
 | `GET /modules` | List authorized installed modules, versioned settings, supported modes, declared inputs and outputs, compatible steps and missing capabilities. Expose no credentials or native implementation details. |
-| `POST /profiles/{id}/drafts` | Validate a [workflow](modules.md), return per-step errors or save an immutable draft and show the change from the active revision. Drafts confer no authority. |
+| `POST /profiles/{id}/drafts` | Validate the [document profiles, clinic policies and workflows](modules.md) together, return per-step errors or save an immutable draft and show the change from the active revision. Drafts confer no authority. |
 | `GET /work` | Page authorized summaries by state, source and time using a session-bound cursor. Apply scope before counting. |
-| `GET /work/{id}` | Return permitted evidence, candidates, actions, step dependencies, proposed effects, receipts, blockers, claim and a strong local version ETag. Reauthorize each original or evidence read. |
+| `GET /work/{id}` | Return permitted evidence, candidates, actions, review component IDs, editable fields, step dependencies, proposed effects, receipts, blockers, claim and a strong local version ETag. Reauthorize each original or evidence read. |
 | `GET /work/{id}/pages/{page}` | Stream a bounded, inert rendering after checking this actor's right to see this specific submission. |
 | `POST /work/{id}/commands` | Accept claim, release, amend, defer, approve, reject, handoff, officeCheck or reconcile with an expected decision reference where applicable. Bind approval to the selected workflow step and one effect. Require a reason for overrides. |
 | `GET /operations/{id}` | Return authorized local status, receipt comparison, remaining effects and owner. Reads never initiate a write. |
@@ -127,7 +134,7 @@ The provider owns transaction boundaries and maps native failures to [storage ou
 | Binding | A scope UUID maps to one immutable deployment and site. Repointing requires a new binding. Allocate a fresh namespace even if a clinic reuses its display name. |
 | Scan and sighting | Keep separate discovery and optional source history checkpoints. A generation identifies a scan. Record all source memberships while deduplicating work across queues. |
 | Work | One row per binding, stable submission and revision. Derive 32-byte opaque tokens using a site-specific keyed digest of typed, length-delimited adapter references. Exclude queue aliases from submission identity. Retain key continuity across rotations. |
-| Workflow step | Work, workflow revision, stable step name, module version, typed inputs, dependency receipts, proposed effect and current state. Deduplicate follow-ups by business purpose across revisions. |
+| Workflow step | Work, document profile and policy where applicable, workflow revision, step name, resolved module versions, typed inputs, dependency receipts, proposed effect and current state. Deduplicate follow-ups by business purpose across revisions. |
 | Decision | A write-capable decision freezes one workflow step, effect, purpose, authority, plan, expiry, control epoch and profile revision. A correction or changed fact needs a new decision. |
 | Operation | A random UUID reserves one decision. Serialize open effects across revisions. Enforce one verified document per work revision, one registration per intake key and one task per stable purpose. |
 | Office check | Every verified automatic operation has an attributable follow-up, owner, deadline and independent outcome. It may outlive a closed filing. |
@@ -140,9 +147,9 @@ Store actor bindings by issuer, subject and scope. Keep versioned profiles and a
 1. **Discover.** Check the expected checkpoint generation and cursor. Insert or find every work row, record the sightings and advance the cursor in one transaction. On an expired snapshot start a new generation. A page replay cannot re-open a verified filing. New bytes, metadata or membership on an already filed item require investigation, never an automatic second filing.
 2. **Claim.** Atomically select and claim the next eligible item ordered by availability and work ID. Set owner, increment lease epoch and version, and set expiry from the provider clock. Start with a 90-second lease and renew every 30 seconds. Fence every worker update by scope, work ID, expected state and version, lease owner, epoch and unexpired lease. Zero affected rows means discard the result. Reap abandoned analysis safely. Expiry after dispatch always enters recovery.
 3. **Decide.** Stage protected objects durably before referencing them. Record evidence, profile, capability snapshot, actor and disposition in one local commit. Hold all work from another revision of an unresolved submission. Review requires a valid reviewer claim. Automatic filing follows the [eligibility rules](unattended-filing.md). Keep proposals distinct from immutable authorized decisions.
-4. **Reserve.** Refresh native permissions before entering the transaction. Inside it, recheck the active controls, work, decision, source history, claim, policy and grant validity. Reserve any required daily slot, insert `operation.reserved` with the final request reference, set work to `applying` and append audit. Commit before any remote write. A uniqueness conflict returns the existing work to the authorized caller for inspection.
+4. **Reserve.** Validate the handler’s prepared request against the authorized plan and refresh native permissions before entering the transaction. Inside it, recheck the active controls, work, decision, source history, claim, policy and grant validity. Reserve any required daily slot, insert `operation.reserved` with the final request reference, set work to `applying` and append audit. Commit before any remote write. A uniqueness conflict returns the existing work to the authorized caller for inspection.
 5. **Dispatch.** A single compare-and-set from `reserved` to `sending` checks the lease, pause epochs, expiry and active authorization. Only the caller that confirms a successful transition may send. Commit immediately before the call. Never keep a storage transaction open over HTTP. A stop blocks new transitions and lists everything already sending as in flight. If interrupted at this boundary, assume the call could have reached the target.
-6. **Observe.** Save the response and move to `verifying` or `uncertain`. Compare a fresh target observation with the frozen plan. Commit a verified receipt, office check, disposition and audit together. If downstream work remains, queue it separately with its own authority and purpose. Missing, partial or inconsistent effects stay in `reconcile`. A no-effect conclusion needs a durable refusal or an authorized native investigation proving no pending or committed effect. Record that evidence before releasing the reservation.
+6. **Observe.** Save the response and move to `verifying` or `uncertain`. The host checks the handler’s findings against a fresh observation and the frozen plan. Commit the verified receipt, disposition, any required office check and audit together. If downstream work remains, queue it separately with its own authority and purpose. Missing, partial or inconsistent effects stay in `reconcile`. A no-effect conclusion needs a durable refusal or an authorized native investigation proving no pending or committed effect. Record that evidence before releasing the reservation.
 
 Operation states describe individual remote effects. Work states in [clinic operations](operations.md) describe the whole submission. A target `pending` response keeps the operation `verifying`. Terminal `noEffect` maps to `no_effect` with a protected record of the proof. A registration can be verified while its follow-up remains unresolved. Stable task purposes derive from the approved business purpose and recipient, independently of step names and module versions. Retrying that step keeps its purpose. Never infer registration failure from a missing task.
 
