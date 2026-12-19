@@ -59,6 +59,7 @@ def main():
         "moai/semantic.py",
         "moai/pipeline.py",
         "moai/purpose.py",
+        "moai/recheck.py",
         "moai/identity.py",
         "requirements-ai.txt",
         "moai/extract.py",
@@ -82,7 +83,9 @@ def main():
             for i, (item, output) in enumerate(zip(items, pool.map(runner, items), strict=True), 1):
                 row = result(item, output, previous)
                 if args.require_ai and (
-                    not output[2] or row["analysis"]["status"] in ("disabled", "empty", "failed")
+                    not output[2]
+                    or row["analysis"]["status"] in ("disabled", "empty", "failed")
+                    or row["analysis"].get("recheck", {}).get("status") == "failed"
                 ):
                     raise RuntimeError(f"Model or decoder unavailable for {row['id']}")
                 results.append(row)

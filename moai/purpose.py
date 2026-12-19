@@ -40,6 +40,49 @@ NARRATIVE = re.compile(
 CONTROL = re.compile(
     r"\b(?:partial submission|incomplete transmission|attachment incomplete|enclosure missing|conflicting enclosures|missing attachment|cover sheet only|replacement pending)\b"
 )
+LAB_TABLE = re.compile(r"\b(?:result\w*|units?|unite\w*|molecular findings)\b")
+INTERVAL = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:[-–—]|to|a)\s*\d+(?:[.,]\d+)?\b")
+MEASURED = re.compile(
+    r"\b\d+(?:[.,]\d+)?(?:\s*[hl])?\s*(?:[munpµμ]?(?:mol|g|iu|ui|u)/l|fl|pg)\b|"
+    r"\b(?:not detected|non[- ]reactive|no growth|non detecte\w*|culture negative)\b"
+)
+COMPARATOR = re.compile(
+    r"\b(?:reference|interval\w*|range|previous|prior|example|anterieur\w*|target|goal|expected|cible)\b"
+)
+
+
+def lab_result(line):
+    """Only a named observation can supply a value. Ignore the bounds of normal."""
+    return bool(
+        re.match(r"[^\W\d_]", line)
+        and not COMPARATOR.search(line)
+        and MEASURED.search(INTERVAL.sub(" ", line).replace("|", " "))
+    )
+
+
+def reference_only(text):
+    """Flag ranges with no separate observation. Do not interpret the value."""
+    in_table = False
+    reference = False
+    for raw in text.splitlines():
+        line = raw.strip(" |:\t")
+        if not line or inference.SKIP.search(line):
+            continue
+        line = mail.fold(line)
+        if in_table:
+            if lab_result(line):
+                return False
+            if bounds := INTERVAL.search(line):
+                # A distinct table cell before the reference interval can be
+                # populated even when OCR lost the unit. That alone can't
+                # serve as a confirmed measurement on a second reading.
+                if not COMPARATOR.search(line) and re.search(r"\|\s*\d", line[: bounds.start()]):
+                    return False
+                reference = True
+            elif COMPARATOR.search(line) and MEASURED.search(line):
+                reference = True
+        in_table |= bool(LAB_TABLE.search(line))
+    return reference
 
 
 def head(text):
@@ -107,7 +150,7 @@ def resolve(pages, categories, analysis):
     facts["analysis"] = analysis
     if analysis["status"] in ("failed", "empty"):
         facts["holds"].append("Local classification unavailable. Check the original")
-    # The advisory output is limited to one value in a closed vocabulary.
+    # The first suggestion is advisory. Agreement is checked after the packet checks.
     kind = analysis.get("purpose", "unknown")
     proposed = MAPPING.get(kind, kind)
     facts["subtype"] = kind
@@ -171,10 +214,10 @@ def resolve(pages, categories, analysis):
         choice = ""
     if choice in ROUTINE and choice not in strong:
         facts["holds"].append("No confirmed completed report structure")
+    if choice == "lab" and any(reference_only(text) for text in primary):
+        facts["holds"].append("Confirm a measured result separately from the reference range")
     if choice not in ROUTINE:
         facts["holds"].append("Outside routine report scope" if choice else "Unclassified document")
-    if choice in ROUTINE and analysis["status"] == "ok" and choice != proposed:
-        facts["holds"].append("Classifier and report evidence disagree")
     if all_types - strong or any(
         REQUEST.search(mail.fold(t))
         for i, t in enumerate(bodies, 1)

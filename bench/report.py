@@ -11,6 +11,7 @@ FIELDS = ("category", "mail", "date", "chart", "recipients", "action")
 
 
 def metrics(rows):
+    rechecked = [r for r in rows if "recheck" in r["analysis"]]
     result = {
         "pdfs": len(rows),
         "cases": len({r["source"] for r in rows}),
@@ -39,6 +40,8 @@ def metrics(rows):
         model_disagreements=sum(
             "Classifier and report evidence disagree" in r["holds"] for r in rows
         ),
+        rechecks=dict(Counter(r["analysis"]["recheck"]["status"] for r in rechecked)),
+        rechecked_filings=sum(r["actual"]["action"] == "File" for r in rechecked),
         hold_reasons=dict(Counter(h for r in rows for h in r["holds"])),
         paired=dict(Counter(r["change"] for r in rows if r["change"])),
     )
@@ -107,11 +110,17 @@ def write(bundle, document):
             for side in ("expected", "actual"):
                 value = r[side][field]
                 values[f"{field}_{side}"] = ", ".join(value) if isinstance(value, list) else value
+        review = r["analysis"].get("recheck", {})
         values.update(
             proposal=r["actual"]["proposed"],
             model=r["analysis"].get("model", ""),
             inference=r["analysis"]["status"],
             hint=r["analysis"].get("purpose", ""),
+            ranked=", ".join(r["analysis"].get("ranked", [])),
+            recheck=review.get("status", ""),
+            second_hint=review.get("purpose", ""),
+            result_page=review.get("page", ""),
+            result_quote=review.get("quote", ""),
             inspected_pages=" ".join(map(str, r["analysis"].get("pages", []))),
             basis=r["basis"],
             description=r["description"],

@@ -46,20 +46,24 @@ Junk recall is the share of expected junk detected. Junk precision is the share 
 
 ## Measured development comparison
 
-At processing revision `a8171f8fc414`, both new passes used the same decoded pages from the 930 original PDFs. The prior run, the updated rules and the hybrid pipeline have identical PDF digests and answer keys for all 930 rows. Each compares six fields, including the mock's final action. The description and subtype are shown for inspection and have no independent answer key.
+The comparison uses 930 identical PDF digests and answer keys. The rules and model variants use the same decoded pages. Each run scores six fields, including the mock's final action. The description and subtype are shown for inspection and have no independent answer key.
 
 | Mode | Correct chart type when expected | Correct eligible filings | Incorrect filings | All six fields correct | Junk found | False junk flags |
 | --- | --- | --- | --- | --- | --- | --- |
 | Previous baseline | 349 / 615 | 15 / 231 | 0 | 297 / 930 | 71 / 99 | 0 |
-| Updated rules and image checks | 439 / 615 | 158 / 231 | 0 | 549 / 930 | 63 / 99 | 0 |
-| Same checks with multilingual E5 | 513 / 615 | 130 / 231 | 0 | 572 / 930 | 66 / 99 | 0 |
+| Rules and image checks at `a8171f8fc414` | 439 / 615 | 158 / 231 | 0 | 549 / 930 | 63 / 99 | 0 |
+| Single reading with E5 at `a8171f8fc414` | 513 / 615 | 130 / 231 | 0 | 572 / 930 | 66 / 99 | 0 |
+| Rules with lab range check at `87cc90957d90` | 439 / 615 | 157 / 231 | 0 | 548 / 930 | 63 / 99 | 0 |
+| E5 with selective second reading at `87cc90957d90` | 513 / 615 | 157 / 231 | 0 | 599 / 930 | 66 / 99 | 0 |
 
-The model increased correct chart types by 74 over the updated rules. Disagreements require review, so it completed 28 fewer eligible filings. Neither result establishes real-world safety. The hybrid run held 101 eligible faxes and missed 33 junk faxes. Relative to the previous baseline, 302 rows became fully correct and 27 previously correct rows regressed. Review the regressions before changing policy.
+The [second reading](document-processing.md#when-a-report-gets-a-second-reading) resolved 30 of the 54 initial disagreements. Three confirmations still lacked a verified chart or recipient. The mock completed 27 additional correct filings across 14 distinct narratives. These included 14 consultation letters, five pathology reports, four imaging reports and four laboratory reports. The other 903 PDFs had unchanged scored outcomes compared with the single reading. All first choices stayed the same.
 
-| Hybrid result | Native text | Regular fax | Degraded fax |
+Of the 28 eligible PDFs previously held only for a model disagreement, one degraded laboratory fax remained on hold. The shared range check could not establish a separate observation from the extracted table. This also reduced the rules-only filing count by one. The current rules and hybrid runs completed the same number of filings. The hybrid run identified 74 additional expected chart types and three more junk faxes. It still held 74 eligible PDFs and missed 33 junk faxes.
+
+| Hybrid result with second reading | Native text | Regular fax | Degraded fax |
 | --- | --- | --- | --- |
 | Correct chart type when expected | 173 / 205 | 172 / 205 | 168 / 205 |
-| Correct eligible filings | 52 / 77 | 51 / 77 | 27 / 77 |
+| Correct eligible filings | 66 / 77 | 62 / 77 | 29 / 77 |
 | Junk found | 23 / 33 | 22 / 33 | 21 / 33 |
 
 Early triage bypassed the classifier for 178 PDFs. The remaining 752 received a model result. In a separate experiment the raw classifier saw all 930 PDFs, including the bypassed packets. Five patient faxes received a raw junk suggestion. The shared checks prevented these from being marked as junk. No packet was deleted.
@@ -107,7 +111,9 @@ Use this corpus for development and regression testing. Local rules have been re
 
 ## Isolating the effect of inference
 
-The AI run requires completed local inference whenever the pipeline calls the classifier. Clear non-chart and conflicting packets can bypass it. The report records the model, selected page numbers, proposed purpose and decision basis per case. **Model disagreement** shows where the classifier contradicted the report evidence. **Skipped after triage** shows where the detailed model was unnecessary.
+The AI run requires successful local inference whenever the pipeline calls the classifier, including second readings. Clear non-chart and conflicting packets can bypass it. The report records the model, selected page numbers, ranked purposes and decision basis per case. **Second readings** shows every recheck. **Confirmed on second reading** includes reports that still need staff for another reason. **Unresolved model disagreement** includes cases where another check prevented a second reading. **Skipped after triage** shows where the model was unnecessary.
+
+Open **Inspect** to see the outline used by the second reading and a quoted line with its page number. Compare it with the linked PDF. The CSV includes the ranking, second suggestion, status, result page and quote. The summary separates confirmations from actual mock filings.
 
 To compare the same OCR readings with and without a model, first capture the existing synthetic PDFs. The following example uses an environment with the pinned app, AI and benchmark packages, local Tesseract language data and the downloaded weights.
 

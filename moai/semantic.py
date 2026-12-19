@@ -84,6 +84,44 @@ DEFINITIONS = {
         "Correspondance au sujet du patient, services communautaires, soins à domicile et suivi de réadaptation.",
     ),
 }
+# A second reading emphasizes the clinical act documented by the sections.
+# All original alternatives still compete, including requests and office mail.
+REPORTS = {
+    "lab": (
+        "Laboratory medicine. Analyte, result, unit, reference interval, abnormal flag. Blood count or serum chemistry measured in g/L, mmol/L or µmol/L.",
+        "Clinical microbiology. Molecular detection or culture of a specimen. Organism, test result, detected or not detected, susceptibility.",
+        "Laboratoire de biologie médicale. Résultats de biochimie ou d'hématologie. Analyse, valeur mesurée, unité, intervalle de référence et commentaire.",
+        "Microbiologie. Résultat de culture, germe isolé, test moléculaire positif ou négatif, agent non détecté.",
+    ),
+    "consult": (
+        "Specialist consultation letter. History, examination, impression and recommendations following assessment of the patient.",
+        "Electronic advice. Clinical question answered by the consultant. Specialist response with management advice to the referring practitioner.",
+        "Outpatient clinic or video visit. Interval history, assessment, opinion, treatment plan and follow-up after the visit.",
+        "Inpatient specialty consultation. Clinical question, investigations, specialist assessment and recommendations to the admitting team.",
+        "Compte rendu de consultation. Motif, antécédents, examen clinique, conclusion et suivi. Avis du spécialiste après évaluation.",
+        "Consultation en milieu hospitalier. Évaluation et recommandations du consultant à l'équipe traitante.",
+        "Téléconsultation. Réponse à une question clinique, conseils au médecin de famille et plan de traitement.",
+    ),
+    "radiology": (
+        "Diagnostic imaging. Reason for exam, technique, comparison, findings and impression of the radiologist for a completed X-ray, CT, MRI or ultrasound.",
+        "Medical imaging interpretation. Exam views, prior images, description of the anatomy and conclusion.",
+        "Radiologie. Radiographie, échographie, TDM ou IRM. Motif, protocole, acquisition, description des images et impression radiologique.",
+    ),
+    "pathology": (
+        "Surgical pathology. Tissue biopsy, gross and microscopic examination, histological diagnosis and resection margins.",
+        "Diagnostic cytology. Pap smear or body fluid, specimen source, adequacy, cellularity and interpretation of cells for malignancy.",
+        "Anatomopathologie. Pièce opératoire ou biopsie. Examen macroscopique, examen microscopique, diagnostic et marges.",
+        "Cytologie. Frottis du col ou liquide biologique, qualité du prélèvement, analyse des cellules et interprétation.",
+    ),
+    "referral": (
+        "Request to assess a patient, reason for referral and question for the specialist. Consultation pending or returned for more information.",
+        "Demande d'avis spécialisé, renseignements cliniques et motif de référence en attente d'une évaluation.",
+    ),
+    "requisition": (
+        "Provincial laboratory requisition or diagnostic imaging order. Indication, tests selected, ordering provider and collection instructions.",
+        "Requête d'imagerie ou d'analyses. Examen demandé, préparation, prescripteur et prélèvement à effectuer.",
+    ),
+}
 FILES = {
     "e5.onnx": "dd476dd0c2514e9b9be83aeb3853fac0763e0bdf4a71645407587d77c48a2d88",
     "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
@@ -98,13 +136,32 @@ class Encoder:
 
     def fingerprint(self, samples):
         return hashlib.sha256(
-            json.dumps([samples, DEFINITIONS, FILES], sort_keys=True).encode()
+            json.dumps(["rank-v1", samples, DEFINITIONS, FILES], sort_keys=True).encode()
         ).hexdigest()
 
     def classify(self, samples):
+        return self.rank(samples)[0]
+
+    def rank(self, samples):
         encode, definitions, labels = load(self.root)
         vector = encode("\n".join(s["text"] for s in samples))
-        return labels[int((definitions @ vector).argmax())]
+        order = (-(definitions @ vector)).argsort(kind="stable")
+        return list(dict.fromkeys(labels[i] for i in order))[:3]
+
+    def reconsider(self, text):
+        encode, definitions, labels = focused(self.root)
+        scores = definitions @ encode(text)
+        winners = {labels[i] for i in (scores == scores.max()).nonzero()[0]}
+        return winners.pop() if len(winners) == 1 else "unknown"
+
+
+@lru_cache(maxsize=1)
+def focused(root):
+    import numpy as np
+
+    encode, definitions, labels = load(root)
+    pairs = [(key, encode(s)) for key, items in REPORTS.items() for s in items]
+    return encode, np.vstack([definitions, *[v for _, v in pairs]]), labels + [k for k, _ in pairs]
 
 
 @lru_cache(maxsize=1)
@@ -134,7 +191,11 @@ def load(root):
             "attention_mask": np.ones_like(tokens),
             "token_type_ids": np.zeros_like(tokens),
         }
-        vector = model.run(None, inputs)[0][0].mean(0)
+        try:
+            vector = model.run(None, inputs)[0][0].mean(0)
+        except Exception as exc:
+            # Native runtime errors use backend-specific exception classes.
+            raise RuntimeError("Local encoding failed") from exc
         norm = np.linalg.norm(vector)
         if not np.isfinite(norm) or norm <= 0:
             raise ValueError("No usable embedding")

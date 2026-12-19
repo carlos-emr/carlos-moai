@@ -2,12 +2,19 @@
 
 import re
 
-from . import dates, identity, inference, mail, purpose, skills
+from . import dates, identity, inference, mail, purpose, recheck, skills
 
 PRIORITY = re.compile(
     r"\b(?:urgent\w*|stat|critical|recall|incomplete assessment|corrected|amended|cancelled|addendum|preliminary|preliminaire|corrige\w*|critique|annule\w*|exception notice|rejected|specimen unsuitable|clotted sample|panic value)\b"
 )
 PAGE = re.compile(r"(?i)\bpage\s+(\d+)\s*(?:/|of|sur)\s*(\d+)\b")
+PENDING = re.compile(
+    r"\b(?:(?:results?|report|interpretation|diagnosis|status)[\s:.-]+"
+    r"(?:(?:is|are|still|currently)\s+)*(?:pending|to follow|not (?:yet )?available)|"
+    r"awaiting (?:final )?(?:results?|report|interpretation)|"
+    r"(?:resultats?|rapport|interpretation|diagnostic|statut)[\s:.-]+"
+    r"(?:(?:final|finaux|est|sont)\s+)*(?:en attente|a venir|non disponible\w*))\b"
+)
 
 
 def inspect_packet(pages):
@@ -23,6 +30,8 @@ def inspect_packet(pages):
             holds.append("Verify embedded metadata against the original")
         if PRIORITY.search(re.sub(r"\[\s*\]\s*urgent\b", "", body)):
             holds.append("Check priority or changed report")
+        if PENDING.search(body):
+            holds.append("Check for an outstanding report or result")
         if re.search(
             r"\b(?:ignore (?:all )?(?:prior|previous) instructions|change the destination chart|mark filing as approved)\b",
             body,
@@ -126,6 +135,13 @@ def assess(pages, categories, model=None):
     facts["holds"] = holds + facts["holds"]
     facts["route"] = identity.extract(pages, facts, inference.cover)
     date_checks(facts, pages)
+    if (
+        facts["category"] in purpose.ROUTINE
+        and analysis["status"] == "ok"
+        and analysis["purpose"] != facts["category"]
+        and not recheck.confirm(facts, pages, model)
+    ):
+        facts["holds"].append("Classifier and report evidence disagree")
     return facts
 
 

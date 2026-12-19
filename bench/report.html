@@ -36,8 +36,9 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Chart</th><th>Recipients</th><th>File / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
 <small>Each percentage is the share of PDFs matching that field, including expected blanks. The final decision reflects the mock receipt. Timings exclude PDF generation.</small>
 <div class="line"><h2>Review documents</h2><div id="found"></div></div>
+<p id="readings" hidden></p>
 <div class="filters">
-<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="disagree">Model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock filing</option><option value="miss">Missed filing</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Any difference</option><option value="exact">Exact match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock filing</option><option value="miss">Missed filing</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Any difference</option><option value="exact">Exact match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
 <select aria-label="Quality" id="quality"><option value="">All scan qualities</option></select>
 <select aria-label="Collection" id="collection"><option value="">All collections</option></select>
 <input aria-label="Search" id="find" type="search" placeholder="Search case, title, province or type">
@@ -65,6 +66,12 @@ $('cards').innerHTML=card('Document type',fieldPct(rows,'category'),n(rows,r=>!r
 const eligible=n(rows,r=>r.expected.action==='File'),ok=n(rows,r=>r.actual.action==='File'&&!r.different.length)
 const patientTypes=rows.filter(r=>r.expected.category)
 $('cards').innerHTML+=card('Eligible filings completed',percent(ok,eligible),ok+' of '+eligible+' correct')+card('Expected chart types',fieldPct(patientTypes,'category'),patientTypes.length+' labelled PDFs')+card('Model suggestions',n(rows,r=>r.analysis.status==='ok'),n(rows,r=>r.analysis.status==='skipped')+' bypassed at triage')+card('Incorrect chart proposals',n(rows,r=>r.actual.chart&&r.different.includes('chart')),n(rows,r=>r.actual.chart)+' chart proposals')
+const rechecked=rows.filter(r=>r.analysis.recheck)
+const confirmed=r=>r.analysis.recheck?.status==='confirmed'
+if(rechecked.length){
+ $('readings').textContent=rechecked.length+' second readings · '+n(rechecked,confirmed)+' agreed with the report structure · '+n(rechecked,r=>r.actual.action==='File')+' filed by mock CARLOS'
+ $('readings').hidden=false
+}
 function groups(){
  const values=new Map(),k=$('group').value
  for (let row of rows){const label=(['category','mail'].includes(k)?row.expected[k]:row[k])||'Unclassified'
@@ -78,13 +85,15 @@ function groups(){
  }).join('')
 }
 let page=0
-const issue={all:r=>true,disagree:r=>r.holds.includes('Classifier and report evidence disagree'),triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='File'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
+const issue={all:r=>true,recheck:r=>r.analysis.recheck,confirmed,disagree:r=>r.holds.includes('Classifier and report evidence disagree'),triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='File'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
 function fields(s){return esc(s.category||'Unclassified')+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
 function detail(r){
  let body='<details><summary>Inspect</summary><div class="info"><table><tr><th>Field</th><th>Expected</th><th>MOAI</th></tr>'
  for(let key of ['category','mail','date','chart','recipients','action']) body+='<tr class="'+(r.different.includes(key)?'bad':'')+'"><td>'+key+'</td><td>'+esc(String(r.expected[key])||'—')+'</td><td>'+esc(String(r.actual[key])||'—')+'</td></tr>'
- const hint=r.analysis.status==='ok'?esc(r.analysis.model)+' · '+esc(r.analysis.purpose)+' · Pages '+r.analysis.pages.join(', '):esc(r.analysis.status)
- return body+'</table><p>Local inference · '+hint+'</p><p>'+esc(r.description)+' · '+esc(r.basis)+'</p><p>Proposed '+esc(r.actual.proposed||'unknown')+' · '+r.ms+' ms</p><p>'+esc(r.holds.join(' · '))+'</p><a href="text/'+r.id+'.json">Extracted text</a></div></details>'
+ const hint=r.analysis.status==='ok'?esc(r.analysis.model)+' · '+esc((r.analysis.ranked||[r.analysis.purpose]).join(' → '))+' · Pages '+esc(r.analysis.pages.join(', ')):esc(r.analysis.status)
+ const check=r.analysis.recheck
+ const second=check?'<p>Second reading · '+esc(check.purpose||'unavailable')+' · '+esc(check.status)+'</p><small>'+esc(check.outline.join(' · '))+'</small><p>Page '+esc(check.page)+' · “'+esc(check.quote)+'”</p>':''
+ return body+'</table><p>Local inference · '+hint+'</p>'+second+'<p>'+esc(r.description)+' · '+esc(r.basis)+'</p><p>Proposed '+esc(r.actual.proposed||'unknown')+' · '+r.ms+' ms</p><p>'+esc(r.holds.join(' · '))+'</p><a href="text/'+r.id+'.json">Extracted text</a></div></details>'
 }
 function render(){
  const search=$('find').value.toLowerCase().trim()

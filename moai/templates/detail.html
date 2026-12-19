@@ -65,7 +65,15 @@
 {% endif %}
 {% if show %}
 <section class="panel pad"><h2>Evidence</h2>
-{% if fields.analysis.status == "ok" %}<p>Suggested purpose <strong>{{ fields.analysis.purpose }}</strong><small>{{ fields.analysis.model }} · Pages {{ fields.analysis.pages|join:", " }}</small></p>{% endif %}
+{% if fields.analysis.status == "ok" %}
+<p>First suggestion <strong>{{ fields.analysis.purpose }}</strong><small>{{ fields.analysis.model }} · Pages {{ fields.analysis.pages|join:", " }}</small>
+{% if fields.analysis.ranked|length > 1 %}<small>Other possibilities in order · {{ fields.analysis.ranked|slice:"1:"|join:", " }}</small>{% endif %}</p>
+{% with check=fields.analysis.recheck %}{% if check %}
+<p>Second reading <strong>{{ check.purpose|default:"Unavailable" }}</strong>
+<small>Page {{ check.page }} · {% if check.status == "confirmed" %}Agrees with the report structure{% elif check.status == "failed" %}Classifier failed{% else %}Disagreement remains{% endif %}</small>
+<small>{{ check.outline|join:" · " }}</small></p>
+{% endif %}{% endwith %}
+{% endif %}
 {% if fields.reviewCharts %}<p>Unconfirmed chart candidates <strong>{{ fields.reviewCharts|join:", " }}</strong></p>{% endif %}
 {% for hold in fields.holds %}<p class="hold">{{ hold }}</p>{% endfor %}
 {% for evidence in media.evidence %}

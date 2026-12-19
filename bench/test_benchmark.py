@@ -1,7 +1,11 @@
 import io
+import json
 import unittest
 from collections import Counter
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
+
+from moai import inference
 
 from .cases import corpus, generate, result
 from .mock_carlos import MockCarlos
@@ -93,6 +97,29 @@ class Benchmark(unittest.TestCase):
         _, _, pages, _, effect, _ = run((key, r, "degraded"))
         self.assertEqual([page["method"] for page in pages], ["OCR", "OCR"])
         self.assertFalse(effect)
+
+    def test_second_reading_in_mock_and_review_files(self):
+        item = self.items["safe01"]
+        engine = Mock(spec=inference.RankedClassifier)
+        engine.name = "test"
+        engine.rank.return_value = ["pathology", "lab", "consult"]
+        engine.reconsider.side_effect = ["unknown", "lab"]
+        with patch.object(inference, "configured", return_value=engine):
+            held = result(item, run(item), {})
+            resolved = result(item, run(item), {held["id"]: held})
+        self.assertEqual(held["actual"]["action"], "Hold")
+        self.assertEqual((resolved["change"], resolved["actual"]["action"]), ("fixed", "File"))
+        self.assertEqual(metrics([held])["rechecks"], {"unresolved": 1})
+        raw = io.BytesIO()
+        with ZipFile(raw, "w") as bundle:
+            write(bundle, {"rows": [resolved]})
+        with ZipFile(raw) as archive:
+            summary = json.loads(archive.read("summary.json"))
+            self.assertEqual(summary["rechecks"], {"confirmed": 1})
+            self.assertEqual(summary["rechecked_filings"], 1)
+            self.assertEqual(summary["model_disagreements"], 0)
+            self.assertIn(b"Haemoglobin", archive.read("results.csv"))
+            self.assertIn(b"Second readings", archive.read("index.html"))
 
     def test_comparison_and_exports(self):
         item = self.items["safe01"]

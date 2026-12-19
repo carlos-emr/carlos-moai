@@ -58,7 +58,9 @@ For filing, show the original page viewer beside the proposed chart, category, s
 
 **CAT-01.** Start with the first substantive page after cover sheets. Expand to a few pages for sparse or generic openings. Scan the entire packet for safety, including later identity changes, contradictory reports, date conflicts and urgent text. The [local processor](document-processing.md) records which pages the classifier received. Select one primary category by the document's purpose using the source's configured vocabulary. Distinguish a request for a service from its result. Prefer a final specialist report over a transmission cover letter. Show competing choices when the evidence is ambiguous. Display **Unclassified** and require review when the purpose is unclear. This state has no target type.
 
-Use the source and category to select a single [document profile](modules.md). Show the selected workflow, clinic policy and reason. A missing match, mixed packet or disputed category stays with staff. Correcting the category refreshes the actions before any approval. A verified filing stays intact if its classification is later corrected.
+When a ranked suggestion conflicts with a single supported routine report, allow [one focused second reading](document-processing.md#when-a-report-gets-a-second-reading). Require completion evidence on the selected page and agreement with the existing report type. Preserve the first suggestion, alternatives, second reading and quoted evidence for review. An alternative's rank alone cannot authorize filing. All other holds remain in force.
+
+Use the source and category to select a single [document profile](modules.md). Show the selected workflow, clinic policy and reason. A missing match, mixed packet or unresolved category stays with staff. Correcting the category refreshes the actions before any approval. A verified filing stays intact if its classification is later corrected.
 
 ### CARLOS defaults
 

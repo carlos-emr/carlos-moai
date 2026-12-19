@@ -26,6 +26,19 @@ for row in rows:
     assert len(pages) == row["pages"] and pages
     expected = "Text" if row["profile"] == "native" else "OCR"
     assert all(p["method"] == expected for p in pages), row["id"]
+    analysis = row.get("analysis", {})
+    if ranking := analysis.get("ranked"):
+        assert 1 <= len(ranking) <= 3 and len(ranking) == len(set(ranking))
+        assert ranking[0] == analysis["purpose"]
+    if review := analysis.get("recheck"):
+        assert row["basis"] == "structure" and row["actual"]["category"] in ranking[1:]
+        assert 1 <= review["page"] <= len(pages) and review["page"] in analysis["pages"]
+        assert review["quote"] and review["quote"] in pages[review["page"] - 1]["text"]
+        if review["status"] == "confirmed":
+            assert review["purpose"] == row["actual"]["category"]
+        else:
+            assert row["actual"]["action"] == "Hold"
+            assert "Classifier and report evidence disagree" in row["holds"]
 
 with sync_playwright() as p:
     browser = p.chromium.launch(
@@ -55,15 +68,25 @@ with sync_playwright() as p:
         assert page.locator("#found").inner_text() == f"{expected} of {len(rows)} PDFs"
     if "model_status" in summary:
         assert sum(summary["model_status"].values()) == len(rows)
-        for key, total in [
+        filters = [
             ("triage", summary["model_status"].get("skipped", 0)),
             ("disagree", summary["model_disagreements"]),
-        ]:
+        ]
+        if "rechecks" in summary:
+            filters.extend(
+                [
+                    ("recheck", sum(summary["rechecks"].values())),
+                    ("confirmed", summary["rechecks"].get("confirmed", 0)),
+                ]
+            )
+        for key, total in filters:
             page.select_option("#issue", key)
             assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
             if total:
                 page.locator("details summary").first.click()
                 assert "Local inference" in page.locator("details[open]").first.inner_text()
+                if key in ("recheck", "confirmed"):
+                    assert "Second reading" in page.locator("details[open]").first.inner_text()
     page.click("#reset")
     page.fill("#find", "safe10")
     page.locator("details summary").first.click()
