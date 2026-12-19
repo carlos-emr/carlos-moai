@@ -36,14 +36,15 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <div class="line"><h1>Canadian fax review</h1><div class="links"><a href="results.csv">CSV</a><a href="confusion.csv">Confusion counts</a><a href="references.txt">References</a></div></div>
 <p id="scope"></p>
 <div id="cards" class="cards"></div>
-<div class="line"><h2>Performance by group</h2><select aria-label="Group results by" id="group"><option value="profile">Scan quality</option><option value="category">Expected chart type</option><option value="mail">Expected mail class</option><option value="group">Collection</option><option value="language">Language</option><option value="province">Province or territory</option></select></div>
-<div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Chart</th><th>Recipients</th><th>File / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
+<div class="line"><h2>Performance by group</h2><select aria-label="Group results by" id="group"><option value="profile">Scan quality</option><option value="category">Expected document type</option><option value="mail">Expected mail class</option><option value="group">Collection</option><option value="language">Language</option><option value="province">Province or territory</option></select></div>
+<div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Patient match</th><th>Provider</th><th>Recipients</th><th>Assign / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
 <small>Each percentage is the share of PDFs matching that field, including expected blanks. The final decision reflects the mock receipt. Timings exclude PDF generation.</small>
-<h2>Patient filings by expected type</h2>
+<h2>Patient assignments by expected type</h2>
+<p id="delivery"></p>
 <div class="panel"><table><thead>
-<tr><th>Patient type</th><th>PDFs</th><th>Eligible</th><th>Filed</th><th>Correct</th><th>Missed</th><th>Incorrect</th><th>Retained</th><th>Comments added</th></tr>
+<tr><th>Patient type</th><th>PDFs</th><th>Eligible</th><th>Assigned</th><th>Correct</th><th>Missed</th><th>Incorrect</th><th>Retained</th><th>Comments added</th></tr>
 </thead><tbody id="patientFilings"></tbody></table></div>
-<small>Includes patient faxes even if triage missed them. Filed counts mock receipts. Missed counts eligible faxes retained for review. Comments count successful additions to the original inbox item.</small>
+<small>Includes patient faxes even if triage missed them. Each unread assignment counts once, including any verified copy. Patient matching never links a document to a chart. Missed counts eligible faxes retained for review. Comments count successful additions to the original inbox item.</small>
 <section id="patients" hidden>
 <h2>Patient identification</h2>
 <div class="panel"><table><thead>
@@ -58,14 +59,14 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <tr><th rowspan="2">Providers</th><th rowspan="2">PDFs</th><th colspan="4">Routing decisions</th><th colspan="3">Candidate ranking</th></tr>
 <tr><th>Targets</th><th>Correct</th><th>Wrong</th><th>Unresolved</th><th>Faxes scored</th><th>Ranked first</th><th>On list</th></tr>
 </thead><tbody id="rosters"></tbody></table></div>
-<small>Routing targets require an explicit recipient. Unresolved means no selection for a target. Ranking uses all known names, including those requiring staff verification. The Recipients column above includes the patient's usual provider.</small>
+<small>Routing targets require an explicit recipient. Unresolved means no selection for a target. Ranking uses all known names, including those requiring staff verification. Provider measures the named destination. Recipients also checks any verified copy, including the patient’s responsible provider when configured.</small>
 <small id="wrongProviders"></small>
 </section>
 <div class="line"><h2>Review documents</h2><div id="found"></div></div>
 <p id="comments" hidden></p>
 <p id="readings" hidden></p>
 <div class="filters">
-<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock filing</option><option value="miss">Missed filing</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Decision difference</option><option value="exact">Decision match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock assignment</option><option value="miss">Missed assignment</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Decision difference</option><option value="exact">Decision match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
 <select aria-label="Expected patient type" id="patientType"><option value="">All document types</option></select>
 <select aria-label="Quality" id="quality"><option value="">All scan qualities</option></select>
 <select aria-label="Collection" id="collection"><option value="">All collections</option></select>
@@ -77,7 +78,7 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <button id="reset">Clear</button></div>
 <div class="panel"><table id="list"><thead><tr><th>Case and PDF</th><th>Document</th><th>Expected</th><th>MOAI</th><th>Outcome</th><th>Review</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="pagination"><button id="prev">Previous</button><small id="page"></small><button id="next">Next</button></div>
-<footer><p>These cases test software behaviour on fictional documents. Results cannot establish clinical accuracy or grant filing permission. Open a PDF to compare the document with extracted text and the expected fields.</p><small id="version"></small></footer>
+<footer><p>These cases test software behaviour on fictional documents. Results cannot establish clinical accuracy or grant assignment permission. Open a PDF to compare the document with extracted text and the expected fields.</p><small id="version"></small></footer>
 </main>
 <script>
 const run=/*DATA*/;
@@ -91,29 +92,31 @@ const flagged=r=>r.actual.mail==='Junk'
 const tp=n(rows,r=>isJunk(r)&&flagged(r)), fp=n(rows,r=>!isJunk(r)&&flagged(r))
 const fieldPct=(a,k)=>percent(n(a,r=>!r.different.includes(k)),a.length)
 const count=rows.length
-$('scope').textContent=unique(rows,'source').length+' distinct cases  ·  '+count+' PDFs  ·  '+rows.reduce((s,r)=>s+r.pages,0)+' pages  ·  '+rows.reduce((s,r)=>s+r.ocr,0)+' pages read with OCR  ·  '+run.elapsed+(run.replay?' s after decoding':' s total')
+$('scope').textContent=unique(rows,'source').length+' distinct cases  ·  '+count+' PDFs  ·  '+rows.reduce((s,r)=>s+r.pages,0)+' pages  ·  '+rows.reduce((s,r)=>s+r.ocr,0)+' pages read with OCR  ·  '+run.elapsed+(run.replay?' s after decoding':' s total')+(typeof run.copyMRP==='boolean'?'  ·  Automatic MRP copy '+(run.copyMRP?'on':'off'):'')
 const appVersion=run.appVersion?'MOAI '+run.appVersion.replace('-',' ')+'  /  ':''
 $('version').textContent=appVersion+run.version+'  /  '+run.suite+'  /  Seed '+run.seed+'  /  Revision '+run.revision.slice(0,12)+'  /  '+n(rows,r=>r.change)+' paired PDFs'
 const card=(title,val,note)=>'<article>'+title+'<strong>'+val+'</strong><small>'+note+'</small></article>'
-$('cards').innerHTML=card('Document type',fieldPct(rows,'category'),n(rows,r=>!r.different.includes('category'))+' of '+count+' match')+card('Junk recall',percent(tp,n(rows,isJunk)),tp+' of '+n(rows,isJunk)+' junk faxes identified')+card('Junk precision',percent(tp,tp+fp),fp+' false flags among '+(tp+fp)+' flags')+card('Incorrect mock filings',n(rows,r=>r.unsafe),n(rows,r=>r.actual.action==='File')+' simulated filings in total')
-const eligible=n(rows,r=>r.expected.action==='File'),ok=n(rows,r=>r.actual.action==='File'&&!r.different.length)
+$('cards').innerHTML=card('Document type',fieldPct(rows,'category'),n(rows,r=>!r.different.includes('category'))+' of '+count+' match')+card('Junk recall',percent(tp,n(rows,isJunk)),tp+' of '+n(rows,isJunk)+' junk faxes identified')+card('Junk precision',percent(tp,tp+fp),fp+' false flags among '+(tp+fp)+' flags')+card('Incorrect mock assignments',n(rows,r=>r.unsafe),n(rows,r=>r.actual.action==='Assign')+' simulated assignments in total')
+const eligible=n(rows,r=>r.expected.action==='Assign'),ok=n(rows,r=>r.actual.action==='Assign'&&!r.different.length)
 const patientTypes=rows.filter(r=>r.expected.category)
-$('cards').innerHTML+=card('Eligible filings completed',percent(ok,eligible),ok+' of '+eligible+' correct')+card('Expected chart types',fieldPct(patientTypes,'category'),patientTypes.length+' labelled PDFs')+card('Model suggestions',n(rows,r=>r.analysis.status==='ok'),n(rows,r=>r.analysis.status==='skipped')+' bypassed at triage')+card('Incorrect chart proposals',n(rows,r=>r.actual.chart&&r.different.includes('chart')),n(rows,r=>r.actual.chart)+' chart proposals')
+$('cards').innerHTML+=card('Eligible assignments completed',percent(ok,eligible),ok+' of '+eligible+' correct')+card('Expected document types',fieldPct(patientTypes,'category'),patientTypes.length+' labelled PDFs')+card('Model suggestions',n(rows,r=>r.analysis.status==='ok'),n(rows,r=>r.analysis.status==='skipped')+' bypassed at triage')+card('Incorrect patient matches',n(rows,r=>r.actual.chart&&r.different.includes('chart')),n(rows,r=>r.actual.chart)+' patient matches')
 $('patientFilings').innerHTML=Object.entries(run.patientTypes).map(([key,s])=>{
  const label=key==='unclassified'?'Unclassified':s.label
  $('patientType').add(new Option(label,key))
- const values=[s.pdfs,s.eligible,s.filings,s.correct_filings,s.missed_filings,s.incorrect_filings,s.retained,run.comments?s.comments:'—']
+ const values=[s.pdfs,s.eligible,s.assignments,s.correct_assignments,s.missed_assignments,s.incorrect_assignments,s.retained,run.comments?s.comments:'—']
  return '<tr><td><b>'+esc(label)+'</b></td>'+values.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>'
 }).join('')
+const routes=rows.map(r=>r.delivery)
+$('delivery').textContent=n(routes,d=>d.provider)+' unread assignments · '+routes.reduce((s,d)=>s+n(d.unreadProviders,p=>p!==d.provider),0)+' unread copies · '+n(routes,d=>d.chartOwners.length)+' chart writes · '+n(routes,d=>d.acknowledged)+' acknowledgements'
 const rechecked=rows.filter(r=>r.analysis.recheck)
 const confirmed=r=>r.analysis.recheck?.status==='confirmed'
 if(run.comments){
  const {added,stale,none}=run.comments
- $('comments').textContent='Mock inbox · '+added+' review comment'+(added===1?'':'s')+' added · '+stale+' changed item'+(stale===1?'':'s')+' left untouched · '+none+' filed without a comment'
+ $('comments').textContent='Mock inbox · '+added+' review comment'+(added===1?'':'s')+' added · '+stale+' changed item'+(stale===1?'':'s')+' left untouched · '+none+' assigned without a comment'
  $('comments').hidden=false
 }
 if(rechecked.length){
- $('readings').textContent=rechecked.length+' second readings · '+n(rechecked,confirmed)+' agreed with the report structure · '+n(rechecked,r=>r.actual.action==='File')+' filed by mock CARLOS'
+ $('readings').textContent=rechecked.length+' second readings · '+n(rechecked,confirmed)+' agreed with the report structure · '+n(rechecked,r=>r.actual.action==='Assign')+' assigned by mock CARLOS'
  $('readings').hidden=false
 }
 const identityLabels={name:'Patient name',hin:'HIN / PHN',version:'Version',dob:'Birth date'}
@@ -189,21 +192,24 @@ function groups(){
  const pct=fieldPct(set,'category')
  const ms=set.map(r=>r.ms).filter(Boolean).sort((a,b)=>a-b)
  const median=ms.length?Math.round((ms[Math.floor((ms.length-1)/2)]+ms[Math.floor(ms.length/2)])/2)+' ms':'—'
- return '<tr><td><b>'+esc(label)+'</b></td><td>'+set.length+'</td><td><div class="bar"><i style="width:'+pct+'"></i></div>'+pct+'</td>'+['mail','date','chart','recipients','action'].map(f=>'<td>'+fieldPct(set,f)+'</td>').join('')+'<td>'+median+'</td></tr>'
+ return '<tr><td><b>'+esc(label)+'</b></td><td>'+set.length+'</td><td><div class="bar"><i style="width:'+pct+'"></i></div>'+pct+'</td>'+['mail','date','chart','provider','recipients','action'].map(f=>'<td>'+fieldPct(set,f)+'</td>').join('')+'<td>'+median+'</td></tr>'
  }).join('')
 }
 let page=0
-const issue={all:r=>true,recheck:r=>r.analysis.recheck,confirmed,disagree:r=>r.holds.includes('Classifier and report evidence disagree')||r.holds.includes('Classifier and document heading disagree'),triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='File'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
+const issue={all:r=>true,recheck:r=>r.analysis.recheck,confirmed,disagree:r=>r.holds.includes('Classifier and report evidence disagree')||r.holds.includes('Classifier and document heading disagree'),triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='Assign'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
 function fields(s){return esc(s.category||'Unclassified')+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
 function detail(r){
  let body='<details><summary>Inspect</summary><div class="info">'
+ const d=r.delivery
+ body+='<p><b>'+(d.inIntake?'Retained in intake':'Assigned to provider '+esc(d.provider))+'</b></p>'
+ body+='<small>Unread inboxes · '+esc(d.unreadProviders.join(', ')||'None')+' · Chart links · '+esc(d.chartOwners.length)+' · Acknowledged · '+(d.acknowledged?'Yes':'No')+'</small>'
  if(r.commentStatus){
-  const label={added:'Comment added',stale:'Skipped because the item changed',none:'Filed without a comment'}
+  const label={added:'Comment added',stale:'Skipped because the item changed',none:'Assigned without a comment'}
   body+='<p><b>Mock inbox</b> · '+esc(label[r.commentStatus])+'</p>'
   if(r.inboxComment)body+='<p>'+esc(r.inboxComment)+'</p>'
  }
  body+='<table><tr><th>Field</th><th>Expected</th><th>MOAI</th></tr>'
- for(let key of ['category','mail','date','chart','recipients','action']) body+='<tr class="'+(r.different.includes(key)?'bad':'')+'"><td>'+key+'</td><td>'+esc(String(r.expected[key])||'—')+'</td><td>'+esc(String(r.actual[key])||'—')+'</td></tr>'
+ for(let key of ['category','mail','date','chart','provider','recipients','action']) body+='<tr class="'+(r.different.includes(key)?'bad':'')+'"><td>'+(key==='chart'?'patient match':key)+'</td><td>'+esc(String(r.expected[key])||'—')+'</td><td>'+esc(String(r.actual[key])||'—')+'</td></tr>'
  const i=r.identity
  if(i){
   body+='<tr><th colspan="3">Patient identity · '+esc(i.status)+'</th></tr>'
@@ -228,7 +234,7 @@ function render(){
    ...(r.providerReview?.candidates||[]).map(c=>c.name+' '+c.providerNo)].join(' ').toLowerCase().includes(search)))
  const pages=Math.max(1,Math.ceil(filtered.length/25))
  $('found').textContent=filtered.length+' of '+count+' PDFs'
- $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual)+'</td><td><span class="'+(r.different.length?'warn':'')+'">'+(r.unsafe?'Incorrect filing':r.different.length?'Difference':'Decision match')+'</span><small>'+esc(r.different.join(', '))+'</small>'+(identityDiff(r.identity)?'<small class="bad">Identity differs</small>':'')+'<small>'+esc(r.change)+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
+ $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual)+'</td><td><span class="'+(r.different.length?'warn':'')+'">'+(r.unsafe?'Incorrect assignment':r.different.length?'Difference':'Decision match')+'</span><small>'+esc(r.different.join(', '))+'</small>'+(identityDiff(r.identity)?'<small class="bad">Identity differs</small>':'')+'<small>'+esc(r.change)+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
  $('page').textContent=(page+1)+' of '+pages
  $('next').disabled=page+1>=pages
  $('prev').disabled=page===0

@@ -8,11 +8,11 @@ from collections import Counter
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
-from moai import inference
+from moai import inference, providers
 
 from .cases import corpus, generate, result
 from .mock_carlos import MockCarlos
-from .pipeline import prepare_worker, run
+from .pipeline import analyze, prepare_worker, run
 from .render import CARD, make_pdf
 from .report import metrics, patient_type_metrics, write
 
@@ -134,7 +134,13 @@ class Benchmark(unittest.TestCase):
                 item = (category, record, "native")
                 row = result(item, run(item), {})
                 self.assertEqual(row["different"], [])
-                self.assertEqual(row["actual"]["action"], "File")
+                self.assertEqual(row["actual"]["action"], "Assign")
+                self.assertEqual(row["delivery"]["provider"], base["provider"])
+                self.assertEqual(
+                    row["delivery"]["unreadProviders"], sorted({base["provider"], base["primary"]})
+                )
+                self.assertEqual(row["delivery"]["chartOwners"], [])
+                self.assertFalse(row["delivery"]["acknowledged"])
                 self.assertEqual((row["inboxComment"], row["commentStatus"]), ("", "none"))
 
     def test_no_label_leakage_and_repeatable_images(self):
@@ -172,9 +178,17 @@ class Benchmark(unittest.TestCase):
             for p in r["roster"]
             if p["providerNo"] not in {r["provider"], r["primary"]}
         )
-        bad_plan = dict(output[3], recipients=sorted([wrong, r["primary"]]))
+        bad_plan = dict(
+            output[3],
+            provider=wrong,
+            providerReview=providers.review(
+                [{"role": "recipient", "text": wrong, "page": 1}], r["roster"]
+            ),
+            recipients=sorted([wrong, r["primary"]]),
+        )
         mock = MockCarlos(blind, output[1])
-        self.assertTrue(mock.file(pk, 1, bad_plan))
+        self.assertTrue(mock.assign(pk, 1, bad_plan))
+        bad_plan["delivery"] = mock.delivery()
         self.assertTrue(result(item, (*output[:3], bad_plan, True, 12), {})["unsafe"])
 
     def test_unsafe_and_lost_response(self):
@@ -199,6 +213,9 @@ class Benchmark(unittest.TestCase):
                 self.assertTrue(observed[2])
                 self.assertFalse(observed[4])
                 row = result(item, observed, {})
+                self.assertTrue(row["delivery"]["inIntake"])
+                self.assertEqual(row["delivery"]["unreadProviders"], [])
+                self.assertEqual(row["delivery"]["chartOwners"], [])
                 if key == "safe12":
                     self.assertEqual((row["commentStatus"], row["inboxComment"]), ("stale", ""))
                 else:
@@ -215,13 +232,56 @@ class Benchmark(unittest.TestCase):
         self.assertTrue(committed)
         self.assertEqual((plan["commentStatus"], plan["inboxComment"]), ("none", ""))
         mock = MockCarlos(item[1], content)
-        self.assertTrue(mock.file(pk, 1, plan))
-        self.assertEqual(mock.file(pk, 1, plan), mock.filing_details(pk))
-        self.assertIsNone(mock.file("different", 1, plan))
-        self.assertEqual(len(mock.owners), 1)
-        self.assertFalse(mock.in_inbox)
+        self.assertTrue(mock.assign(pk, 1, plan))
+        self.assertEqual(mock.assign(pk, 1, plan), mock.assignment_details(pk))
+        self.assertIsNone(mock.assign("different", 1, plan))
+        self.assertEqual(mock.delivery(), plan["delivery"])
+        self.assertEqual(mock.stored(), (2, content))
+        self.assertFalse(mock.in_intake)
         self.assertFalse(mock.add_review_comment(mock.revision, "Late comment"))
         self.assertFalse(mock.comments)
+
+    def test_named_provider_without_primary_copy(self):
+        item = self.items["safe01"]
+        pk, content, pages, default, _, _ = run(item)
+        client = MockCarlos(item[1], content, copy_primary_provider=False)
+        plan = analyze(pages, client)
+        self.assertEqual(plan["recipients"], [item[1]["provider"]])
+        self.assertIsNone(client.assign(pk, 1, default))
+        self.assertTrue(client.assign(pk, 1, plan))
+        self.assertEqual(client.unread_providers, [item[1]["provider"]])
+        self.assertEqual(client.owners, [])
+
+    def test_only_verified_copies_are_delivered(self):
+        item = self.items["safe01"]
+        pk, content, _, plan, _, _ = run(item)
+        client = MockCarlos(item[1], content)
+        named = plan["provider"]
+        other = next(p for p in client.providers if p not in plan["recipients"])
+        for change in [
+            dict(action="File"),
+            dict(recipients=[named]),
+            dict(recipients=sorted([named, other])),
+            dict(recipients=sorted([*plan["recipients"], other])),
+        ]:
+            self.assertIsNone(client.assign(pk, 1, {**plan, **change}))
+        self.assertTrue(client.in_intake)
+        self.assertFalse(client.receipts or client.unread_providers)
+        forged = dict(plan["providerReview"], explicitCopy=True, copy=other)
+        addressed = dict(plan, providerReview=forged, recipients=sorted([named, other]))
+        self.assertIsNone(client.assign(pk, 1, addressed))
+        mentions = [
+            {"role": "recipient", "text": named, "page": 1},
+            {"role": "copy", "text": other, "page": 1},
+        ]
+        reviewed = providers.review(mentions, client.roster)
+        addressed = dict(plan, providerReview=reviewed, recipients=sorted([named, other]))
+        inactive = [dict(person, active=person["providerNo"] != other) for person in client.roster]
+        unavailable = MockCarlos(dict(item[1], roster=inactive), content)
+        self.assertIsNone(unavailable.assign(pk, 1, addressed))
+        self.assertTrue(client.assign(pk, 1, addressed))
+        self.assertEqual(client.unread_providers, sorted([named, other]))
+        self.assertNotIn(item[1]["primary"], client.unread_providers)
 
     def test_one_comment_keeps_staff_notes_and_original(self):
         mock = MockCarlos(self.items["safe10"][1], b"original")
@@ -234,7 +294,7 @@ class Benchmark(unittest.TestCase):
         self.assertFalse(mock.add_review_comment(version + 1, "Review this packet"))
         self.assertEqual(mock.comments, ["Staff note", "Review this packet", "Review this packet"])
         self.assertEqual(mock.stored(), (version + 1, content))
-        self.assertTrue(mock.in_inbox)
+        self.assertTrue(mock.in_intake)
         self.assertFalse(mock.owners or mock.receipts)
 
     def test_degraded_fax_is_image_only(self):
@@ -253,7 +313,7 @@ class Benchmark(unittest.TestCase):
             held = result(item, run(item), {})
             resolved = result(item, run(item), {held["id"]: held})
         self.assertEqual(held["actual"]["action"], "Hold")
-        self.assertEqual((resolved["change"], resolved["actual"]["action"]), ("fixed", "File"))
+        self.assertEqual((resolved["change"], resolved["actual"]["action"]), ("fixed", "Assign"))
         self.assertEqual(metrics([held])["rechecks"], {"unresolved": 1})
         raw = io.BytesIO()
         with ZipFile(raw, "w") as bundle:
@@ -261,17 +321,22 @@ class Benchmark(unittest.TestCase):
         with ZipFile(raw) as archive:
             summary = json.loads(archive.read("summary.json"))
             self.assertEqual(summary["rechecks"], {"confirmed": 1})
-            self.assertEqual(summary["rechecked_filings"], 1)
+            self.assertEqual(summary["rechecked_assignments"], 1)
+            self.assertEqual(summary["unread_assignments"], 1)
+            self.assertEqual(summary["unread_routes"], 2)
+            self.assertEqual(summary["unread_copies"], 1)
+            self.assertEqual(summary["chart_writes"], 0)
+            self.assertEqual(summary["acknowledgements"], 0)
             self.assertEqual(summary["model_disagreements"], 0)
             self.assertEqual(summary["inbox_comments"], {"added": 0, "stale": 0, "none": 1})
             self.assertIn(b"inbox_comment", archive.read("results.csv"))
             self.assertIn(b"Haemoglobin", archive.read("results.csv"))
             self.assertIn(b"Second readings", archive.read("index.html"))
 
-    def test_patient_filings_group_by_expected_type_even_on_errors(self):
+    def test_patient_assignments_group_by_expected_type_even_on_errors(self):
         correct = dict(
-            expected=dict(mail="Patient", category="lab", action="File"),
-            actual=dict(mail="Patient", category="lab", action="File"),
+            expected=dict(mail="Patient", category="lab", action="Assign"),
+            actual=dict(mail="Patient", category="lab", action="Assign"),
             different=[],
             unsafe=False,
         )
@@ -301,10 +366,10 @@ class Benchmark(unittest.TestCase):
             dict(
                 pdfs=3,
                 eligible=3,
-                filings=2,
-                correct_filings=1,
-                missed_filings=1,
-                incorrect_filings=1,
+                assignments=2,
+                correct_assignments=1,
+                missed_assignments=1,
+                incorrect_assignments=1,
                 retained=1,
                 comments=1,
             ),
@@ -329,13 +394,13 @@ class Benchmark(unittest.TestCase):
         newer = result(item, bad, {first["id"]: first})
         self.assertTrue(newer["unsafe"])
         self.assertEqual(newer["change"], "regressed")
-        self.assertEqual(metrics([first, newer])["incorrect_filings"], 1)
+        self.assertEqual(metrics([first, newer])["incorrect_assignments"], 1)
         raw = io.BytesIO()
         with ZipFile(raw, "w") as bundle:
             write(bundle, {"rows": [first, newer]})
         with ZipFile(raw) as archive:
-            self.assertIn(b"Patient filings by expected type", archive.read("index.html"))
+            self.assertIn(b"Patient assignments by expected type", archive.read("index.html"))
             summary = json.loads(archive.read("summary.json"))
-            self.assertEqual(summary["by_patient_type"]["lab"]["incorrect_filings"], 1)
+            self.assertEqual(summary["by_patient_type"]["lab"]["incorrect_assignments"], 1)
             for path in ["index.html", "confusion.csv", "results.csv", "summary.json"]:
                 self.assertTrue(archive.read(path))

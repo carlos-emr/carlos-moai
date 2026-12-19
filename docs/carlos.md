@@ -9,6 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 **Minimum target** · CARLOS `main`, **2026.08.0-beta11 or later**. The stock route inventory was checked against [Beta 11 at d09ece3dacb](https://github.com/carlos-emr/carlos/tree/d09ece3dacb5cb3c127aa31cbb79ed88452aeb0c). Record the installed build from the authenticated About page and verify each enabled feature with the clinic's grants and mappings. Repeat the same checks on later releases. The minimum version applies to the CARLOS adapter alone.
 
+**Provider inbox assignment.** The [current workflow](functional-spec.md#6-assign-to-the-provider-inbox) requires unread delivery without chart attachment or clinical acknowledgement. Forwarding a stored DOC does not by itself prove preservation of routes or unread delivery. Saving to a demographic creates a chart link. Do not substitute either operation for verified assignment. The current CARLOS connection is read-only. The chart-filing and import contracts below are separate proposed integrations.
+
 ## 1. Check capabilities during setup
 
 **Test connection** runs read-only checks against the installed build before the clinic selects live actions. Verify the site and identity, inspect the available grants and use the [adapter path checks](carlos-driver.md) for each requested source and role. Use the worklist catalog where supported. Never test a write against a live patient, submit a dummy task or start a schedule.
@@ -27,8 +29,9 @@ Use synthetic records on an isolated installation to verify write behavior, incl
 | New external file | Submit once to a chart or pending queue after approval. Verify in CARLOS. | Same import path with manual verification unless a stronger capability is offered |
 | Existing pending document | Staff edits and completes it in CARLOS | Conditional in-place update and verified administrative completion |
 | Incoming fax, file, mail or refile | Staff files in CARLOS | File the exact submission once and reconcile the resulting document |
-| Shadow comparison | Use authorized reads, a configured adapter path for missing details and independent staff verification | Prefer supported worklist reads. Require a proven link to the filed document. |
-| Unattended filing | Unavailable | Authorized Pending, Fax and File sources with a dedicated grant and atomic population check |
+| Shadow comparison | Use authorized reads, a configured adapter path for missing details and independent staff verification | Prefer supported worklist reads. Require a proven link to the original and explicit evidence of each action. |
+| Provider inbox assignment | Staff handoff only | A separate, verified inbox capability is required |
+| Unattended chart filing | Unavailable | Separate authorized Pending, Fax and File design with a dedicated grant and atomic population check |
 | Patient registration and patient-specific follow-up | Approved creates and tickler readback. Staff reassign an existing tickler in CARLOS. | Same services |
 
 Keep a local review item for every native handoff. Staff record the actual chart, document number, routes and queue outcome. **No bulk queue automation on the stock REST profile.** A provider's inbox, SOAP sync by date and a Pending Docs queue have different membership semantics.
@@ -181,10 +184,12 @@ For both modes, `conditionalWrite` includes deadline enforcement through commit 
 | `GET /catalog` | Authorized source keys including folder and queue, active type codes, version and guarantees |
 | `GET /events?source=…&cursor=…&limit=…` | Optional source history. Return a scoped opening checkpoint or an ordered page of native events with coverage and a resumable cursor. |
 | `GET /items?source=…&limit=…&cursor=…` | One stable page of authorized eligible items and a continuation token |
-| `GET /items/{item}` | Current authoritative snapshot, content fingerprint, memberships, owners, routes and strong ETag |
+| `GET /items/{item}` | Current authoritative snapshot, content fingerprint, memberships, owners, routes and strong ETag. Optional [assignment readback](carlos-driver.md#2-beta-11-mappings) for stored items supports shadow review. |
 | `GET /items/{item}/content` | Original incoming bytes under the requested revision. Stored items use the stock content route. |
 | `POST /items/{item}/file` | Conditional filing under a unique operation key. In-place for pending work, one new document for an incoming submission. |
 | `GET /operations/{operation}` | Durable outcome plus fresh, authorized readback of committed effects |
+
+The following transaction applies to chart filing only. The optional `assigned` state on a worklist read allows an observation of inbox assignment. It introduces no assignment write endpoint.
 
 1. **Enumerate.** A source represents one authorized queue and input type. Return a stable item key across queues and name changes, plus the revision seen in this snapshot. Do not expose file paths. Order ties by item key. Resume expired scans from a fresh snapshot using the durable ledger. A changed revision of a known item requires reassessment.
 2. **Prepare.** Verify the original and compare the page revision with the current item's strong ETag. The ETag covers content, metadata, ownership, routes and queue disposition. Discard an outdated proposal. Send the current quoted value in `If-Match` for incoming content and filing. List every affected membership. Automatic filing requires a single eligible unassigned item. Multiple queues require explicit approval of the entire affected set or native handoff. Refile always requires staff.

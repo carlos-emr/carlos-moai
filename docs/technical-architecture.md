@@ -9,13 +9,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 **Design decision · v1** — Run MOAI as a standalone service inside the clinic's approved environment. CARLOS `main` **2026.08.0-beta11 or later** is the first supported EMR. It remains the authority for patient records, documents, queue membership and clinical review. MOAI owns the proposed work, evidence, authorization history, recovery and office checks. A clinic can use preview or assisted workflows while the CARLOS worklist extension is being developed.
 
+**Current assignment boundary.** The [provider inbox task](functional-spec.md#6-assign-to-the-provider-inbox) checks patient identity and delivers the intact document unread. The ledger retains the internal `file` family, with the step `assign-provider-inbox` and action `Assign`. A legacy `File` plan is a separate effect. Never reinterpret an old approval or count a chart-filing receipt as an assignment. Only the simulator and mock exercise writes. Live CARLOS remains read-only.
+
 | Engineering question | Decision | Proof required |
 | --- | --- | --- |
 | What must change in CARLOS? | Start with stock APIs and [approved Playwright reads](carlos-driver.md) only for missing paths. The six [worklist routes](carlos.md) add recoverable queue writes. [Source history](document-history.md) is a separate optional read. | Verify each capability independently. Stock installations can compare supported cases and report unknown coverage. |
 | How do we add a document action? | Configure an installed [task](modules.md) or register a planner for a supported effect. Reuse skills and dispatch. | Add an assisted follow-up after a verified filing without changing filing behavior or its authority. |
 | What if another chart appears? | The receiving EMR must exclude concurrent identity changes while checking the entire relevant population and filing. | [CARLOS transaction tests](carlos-transaction.md) cover both commit orders, hidden charts and merged records. |
 | Whose permission allows the write? | Use the reviewer's own grant for assisted filing and an independently restricted service grant for unattended filing. | Check expiry at dispatch. The EMR checks the decision deadline and current authority at acceptance and immediately before committing a queue filing. |
-| When can a clinic let work file itself? | A supervisor chooses an exact scope under the [unattended policy](unattended-filing.md). | Record explicit activation, current grants and operational safeguards. Show available comparisons and gaps without a required score or sample. |
+| When can a clinic automate inbox assignment? | A supervisor chooses an exact scope under the [unattended policy](unattended-filing.md). | Record explicit activation, current grants and operational safeguards. Show available comparisons and gaps without a required score or sample. |
 | How does it run and recover? | One modular application, an embedded SQLite ledger by default, isolated processors and immutable operation keys. | Exercise [ledger constraints](../contracts/ledger.sql), process crashes, replay, isolation and backup recovery. |
 
 ## 1. Runtime and module boundaries
@@ -57,7 +59,7 @@ The web role performs authorized reads and records decisions. The worker is the 
 | Shadow evaluation | Enrollment, frozen predictions, observations and coverage reports | Read-only evaluators compare each action. The host checks evidence links and required fields. No dispatcher access. |
 | Orchestration | Scans, claims, transitions, dispatch and reconciliation | Binds document profiles to workflows and clinic policies. The dispatcher alone grants access to a reserved write. |
 | [Skills](modules.md) | Page evidence, packet checks, identity comparisons, classification, recipient suggestions and catchment | Return typed facts and uncertainty with provenance. No permission to act. |
-| [Tasks](modules.md) | Plan filing, import, registration or follow-up | Propose one effect. The host decides whether it may proceed. |
+| [Tasks](modules.md) | Plan inbox assignment, chart filing, import, registration or follow-up | Propose one effect. The host decides whether it may proceed. |
 | Action handlers | Prepare, execute and inspect one effect through typed adapter operations | The dispatcher supplies the approved request and controls retries. Only the host can commit a verified outcome. |
 | Intake | Source keys, consent, duplicate review, catchment, registration workflow and follow-up dependencies | Uses its own approval rules and distinct operations for each side effect. |
 | Central safeguards | Identity, authorization, privacy, approval, duplicate protection, transactions, audit and stops | Enforce invariants across all steps. Clinic policies may further restrict a decision. |
@@ -185,7 +187,7 @@ Operation states describe individual remote effects. Work states in [clinic oper
 
 1. **Core and simulator.** Build preview, the shared safeguards and the SQLite ledger. Prove that a changed revision cannot cause a second filing or import, including after restart. Test the separate recovery path for proven `no_effect` (A16).
 2. **CARLOS reads and shadow review.** Verify [CARLOS capabilities](carlos.md) with synthetic records on an isolated Beta 11 or later installation. Exercise stock reads and handoffs. Build the review flow and shadow dashboard against the same adapter operations as the simulator.
-3. **Assisted filing.** Start with supported staff actions. Before enabling queue writes, test the extended server with an approval expiring in the queue and a clinician opening a new route before verification (C18–C19). Verify conditional writes, replay and recovery.
-4. **Unattended filing.** Reuse the same protections. Test the service grant, atomic identity check, stop controls and office checks before offering activation to a supervisor. Add further skills and tasks as needed.
+3. **Assisted assignment.** Start with supported staff actions. Before enabling queue writes, test the extended server with an approval expiring in the queue and a clinician opening a new route before verification (C18–C19). Verify conditional writes, replay and recovery.
+4. **Unattended assignment.** Reuse the same protections. Test the service grant, atomic identity check, stop controls and office checks before offering activation to a supervisor. Add further skills and tasks as needed.
 
 Record simulated and installation results separately in the [acceptance scenarios](acceptance.md). The clinic decides how much shadow evidence to review.

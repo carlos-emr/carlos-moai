@@ -96,13 +96,52 @@ class ProviderReview(SimpleTestCase):
                 self.assertEqual((result["status"], result["selected"]), ("ambiguous", ""))
                 self.assertLessEqual(len(result["candidates"]), 3)
 
+    def test_labelled_copy_resolves_separately_and_never_replaces_the_addressee(self):
+        for fields in [
+            "To: Dr. Kate Patel\nCC: Dre Émilie Roy",
+            "Copie à Dre Émilie Roy | Destinataire: Dr. Kate Patel",
+            "Recipient: 82 | Copy to: 23",
+        ]:
+            with self.subTest(fields=fields):
+                result = resolve(fields)
+                self.assertTrue(providers.has_destination(result["mentions"]))
+                self.assertEqual((result["selected"], result["copy"]), ("82", "23"))
+                self.assertTrue(result["explicitCopy"])
+        repeated = resolve("Recipient: Katherine Patel\nCC: Dr. Kate Patel")
+        self.assertEqual(repeated["selected"], "82")
+        self.assertTrue(repeated["explicitCopy"])
+        self.assertNotIn("copy", repeated)
+        single = resolve("Copy to: Dr. Kate Patel")
+        self.assertEqual(single["selected"], "82")
+        self.assertNotIn("explicitCopy", single)
+
+    def test_ambiguous_or_missing_destinations_prevent_partial_delivery(self):
+        for text, status in [
+            ("To: 82\nCC:", "unmatched"),
+            ("To:\nCC: 82", "unmatched"),
+            ("To: 82\nCC: Dr. Unknown Person", "unmatched"),
+            ("To: 82\nCC: É. Roy", "ambiguous"),
+            ("To: 82\nCC: Emilie Roy", "suggested"),
+            ("To: É. Roy\nCC: 82", "ambiguous"),
+            ("To: 82\nCC: 23\nCC: 67", "conflict"),
+            ("To: 82\nRecipient: 67\nCC: 23", "conflict"),
+            ("To: 82\nDr. Kate Patel", "conflict"),
+        ]:
+            with self.subTest(text=text):
+                result = resolve(text)
+                self.assertEqual((result["selected"], result["status"]), ("", status))
+                self.assertNotIn("copy", result)
+                if status in ("ambiguous", "suggested"):
+                    self.assertTrue(result["candidates"])
+                    self.assertTrue(result["copyCandidates"])
+
     def test_pipeline_gates_and_whole_packet_conflicts(self):
         client = directory()
         client.provider_directory.return_value = ROSTER, "23"
         letter = REPORT.replace("D1", "Dr. Kate Patel")
         good = analyze(packet(letter, letter), client=client)
         self.assertEqual(good["recipients"], ["23", "82"])
-        self.assertEqual(good["action"], "File")
+        self.assertEqual(good["action"], "Assign")
         self.assertEqual([m["page"] for m in good["providerReview"]["mentions"]], [1, 2])
         for second in ("Dr. Éric Roy", "Kate Patle", "---"):
             decision = analyze(packet(letter, REPORT.replace("D1", second)), client=client)
@@ -120,14 +159,30 @@ class ProviderReview(SimpleTestCase):
         self.assertFalse(decision["recipients"])
         self.assertEqual(decision["action"], "Hold")
 
+    def test_explicit_copy_takes_precedence_over_an_automatic_copy(self):
+        client = directory()
+        client.provider_directory.return_value = ROSTER, "23"
+        report = REPORT.replace("D1", "Dr. Éric Roy")
+        for address in ("From: Dr. John Smyth | To: Dr. Kate Patel", "To : Dr. Kate Patel"):
+            decision = analyze(packet(report + "\n" + address), client=client)
+            self.assertEqual(decision["action"], "Assign")
+            self.assertEqual(decision["provider"], "82")
+            self.assertEqual(decision["recipients"], ["67", "82"])
+        same = analyze(packet(report + "\nRecipient: 67"), client=client)
+        self.assertEqual(same["recipients"], ["67"])
+        uncertain = analyze(packet(report + "\nRecipient: Dr. Patel"), client=client)
+        self.assertEqual((uncertain["action"], uncertain["recipients"]), ("Hold", []))
+        bad_copy = analyze(packet(REPORT + "\nRecipient: 82"), client=client)
+        self.assertEqual((bad_copy["action"], bad_copy["recipients"]), ("Hold", []))
+
     def test_cover_and_inline_addressees_can_reveal_conflicts(self):
         client = directory()
         client.provider_directory.return_value = ROSTER, "23"
         report = REPORT.replace("D1", "Dr. Kate Patel")
         for other in [
             packet("Confidential fax\nTo: Dr. Émilie Roy", report),
-            packet(report + "\nFrom: Dr. John Smyth | To: Dr. Émilie Roy"),
-            packet(report + "\nTo : Dr. Émilie Roy"),
+            packet(report + "\nFrom: Dr. John Smyth | To: Dr. Émilie Roy\nTo: 67"),
+            packet(report + "\nTo : Dr. Émilie Roy\nCC: Dr. Éric Roy"),
             packet(report + "\nCopy to Dr. Kate Patel\nand Dr. Émilie Roy"),
         ]:
             decision = analyze(other, client=client)

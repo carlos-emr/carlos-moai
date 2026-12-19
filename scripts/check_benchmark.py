@@ -17,13 +17,34 @@ root = Path(sys.argv[1]).resolve()
 result = json.loads((root / "results.json").read_text())
 summary = json.loads((root / "summary.json").read_text())
 rows = result["rows"]
+# Preserve historical reports as chart filings. New runs must prove inbox delivery.
+assignment = result["version"] == "ca-fax-4"
+success, metric = ("Assign", "assignments") if assignment else ("File", "filings")
+if assignment:
+    assert summary["chart_writes"] == summary["acknowledgements"] == 0
+    assert summary["unread_assignments"] == summary["assignments"]
+    assert summary["unread_routes"] == sum(len(r["delivery"]["unreadProviders"]) for r in rows)
+    assert summary["unread_routes"] == summary["unread_assignments"] + summary["unread_copies"]
 assert len(rows) == summary["pdfs"] == len({r["id"] for r in rows})
 assert len({r["source"] for r in rows}) == summary["cases"]
 assert summary["decoder_errors"] == 0
-assert summary["incorrect_filings"] == sum(
-    bool(r["different"] and r["actual"]["action"] == "File") for r in rows
+assert summary[f"incorrect_{metric}"] == sum(
+    bool(r["different"] and r["actual"]["action"] == success) for r in rows
 )
 for row in rows:
+    if assignment:
+        delivered = row["actual"]["action"] == "Assign"
+        route = row["delivery"]
+        assert route["chartOwners"] == [] and route["acknowledged"] is False
+        assert route["inIntake"] is not delivered
+        if delivered:
+            assert row["commentStatus"] == "none" and not row["inboxComment"]
+            assert route["provider"] == row["actual"]["provider"]
+            assert route["provider"] in route["unreadProviders"]
+            assert 1 <= len(route["unreadProviders"]) <= 2
+            assert sorted(set(route["unreadProviders"])) == row["actual"]["recipients"]
+        else:
+            assert not route["provider"] and not route["unreadProviders"]
     document = (root / "cases" / (row["id"] + ".pdf")).read_bytes()
     assert document.startswith(b"%PDF-")
     assert hashlib.sha256(document).hexdigest() == row["sha256"]
@@ -148,6 +169,11 @@ with sync_playwright() as p:
     page.wait_for_selector("#cards article")
     if "appVersion" in result:
         assert result["appVersion"].replace("-", " ") in page.locator("#version").inner_text()
+    if assignment:
+        delivery = page.locator("#delivery").inner_text()
+        assert f"{summary['assignments']} unread assignments" in delivery
+        assert f"{summary['unread_copies']} unread copies" in delivery
+        assert "0 chart writes" in delivery and "0 acknowledgements" in delivery
     if groups_by_type := summary.get("by_patient_type"):
         assert page.locator("#patientFilings tr").count() == len(groups_by_type)
         for key, totals in groups_by_type.items():
@@ -158,8 +184,8 @@ with sync_playwright() as p:
                 and (row["expected"]["category"] or "unclassified") == key
             ]
             assert len(group) == totals["pdfs"]
-            assert totals["eligible"] == sum(r["expected"]["action"] == "File" for r in group)
-            assert totals["filings"] == sum(r["actual"]["action"] == "File" for r in group)
+            assert totals["eligible"] == sum(r["expected"]["action"] == success for r in group)
+            assert totals[metric] == sum(r["actual"]["action"] == success for r in group)
             assert totals["comments"] == sum(r.get("commentStatus") == "added" for r in group)
             page.select_option("#patientType", key)
             assert page.locator("#found").inner_text() == f"{len(group)} of {len(rows)} PDFs"
@@ -167,10 +193,10 @@ with sync_playwright() as p:
     if "inbox_comments" in summary:
         counts = summary["inbox_comments"]
         assert Counter(counts) == Counter(r["commentStatus"] for r in rows)
-        assert counts["none"] == summary["filings"]
+        assert counts["none"] == summary[metric]
         for row in rows:
             assert bool(row["inboxComment"]) == (row["commentStatus"] == "added")
-            assert (row["commentStatus"] == "none") == (row["actual"]["action"] == "File")
+            assert (row["commentStatus"] == "none") == (row["actual"]["action"] == success)
         page.fill("#find", "MOAI review needed")
         assert page.locator("#found").inner_text() == f"{counts['added']} of {len(rows)} PDFs"
         if counts["added"]:
@@ -181,10 +207,10 @@ with sync_playwright() as p:
         page.select_option("#group", field)
         assert page.locator("#groups tr").count()
     for option, expected in [
-        ("unsafe", summary["incorrect_filings"]),
+        ("unsafe", summary[f"incorrect_{metric}"]),
         ("false", summary["junk_false_positives"]),
         ("junk", summary["junk_expected"] - summary["junk_found"]),
-        ("miss", summary["missed_filings"]),
+        ("miss", summary[f"missed_{metric}"]),
         ("exact", summary["exact"]),
         ("diff", summary["pdfs"] - summary["exact"]),
     ]:

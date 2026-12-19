@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 | Role | Day-to-day controls |
 | --- | --- |
-| Office reviewer | Inspect authorized originals, compare candidates, correct proposals, confirm a filing or request a refile. Review authorized shadow cases and submit independent findings |
+| Office reviewer | Inspect authorized originals, compare candidates, correct proposals, confirm an inbox assignment or request correction. Review authorized shadow cases and submit independent findings |
 | Registration reviewer | Review intake authority, duplicates and assignments, approve individual registrations and resolve exceptions |
 | Supervisor | Assign queues, manage skip lists and backfills, reconcile incidents, approve routing policies, manage shadow evaluations, select optional reviewers and authorize automation by scope |
 | Administrator | Configure target instances, permissions, secrets, connectors, retention, processor limits and service health |
@@ -22,16 +22,16 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 Create individual local staff accounts and assign site roles. Keep administrative access separate from chart access. Require both application permission and the corresponding target authority for patient-specific actions. For assisted writes record the named reviewer, delegated grant and dispatching service. For automatic writes record the dedicated service principal and scoped activation, with no per-document reviewer. A shared service grant cannot expand a reviewer's access. Use verified staff-to-site assignments and current target checks. Where the installation cannot enforce the reviewer's chart-level restrictions, require the staff member to work natively. See [authority and dispatch](technical-architecture.md).
 
-**OPS-02 · Start with a built-in profile.** Once the site is configured, staff with setup permission choose a source and a starter in **Setup → Documents**. Show only the mappings and choices that need their attention. Both starters create ordinary profile drafts with preview selected, scheduling off and no write authority.
+**OPS-02 · Start with a built-in profile.** Once the site is configured, staff with setup permission choose a source and a starter in **Setup → Documents**. Show only the mappings and choices that need their attention. Start in preview with scheduling off and no write authority. The pilot supports simulated inbox assignment only. The following setup controls describe the target design.
 
 For CARLOS, prefill **Document types** with all [nine patient chart types](../defaults/carlos/document-types.json). Check them against the clinic’s current list. Show exact CARLOS values beside the labels. A clinic can narrow the choices per source or add a local category. Changing a starter never silently narrows the classification list.
 
 | Starter | Default behavior |
 | --- | --- |
-| Report filing | Offer the verified types for selection. Reuse the workflow for each selected category. Propose the chart, title, date and permitted recipients for review. Hold unknown categories. |
-| Referral filing | Confirm a clinic-specific mapping before filing. Never assume a referral request is a completed `consult`. **Propose follow-up** starts off. Add the step only when selected, with a confirmed assignee and template. Only a verified filing can lead to a separately approved task. |
+| Provider inbox | Verify the patient, type, title, date, named provider and permitted copy. Preserve the original and chart ownership. Hold unknown categories and unresolved recipients. |
+| Separate referral filing design | Confirm a clinic-specific mapping before filing. Never assume a referral request is a completed `consult`. **Propose follow-up** starts off. Add the step only when selected, with a confirmed assignee and template. Only a verified filing can lead to a separately approved task. |
 
-Confirm the native document type, routing choices and exception owner. Preview the result and show which steps staff must complete in the EMR. Never guess a provider or enable an unavailable action. A missing optional capability leaves the filing steps usable. The [example](../examples/document-profiles.json) shows both starters on one source with the [follow-up option selected](../examples/document-workflow.json).
+Confirm the native document type, routing choices and exception owner. Preview the result and show which steps staff must complete in the EMR. Never guess a provider or enable an unavailable action. The [chart-filing example](../examples/document-profiles.json) shows two profiles sharing a workflow with the [follow-up option selected](../examples/document-workflow.json). Never substitute chart filing for unavailable inbox assignment.
 
 **Advanced → Workflows** edits the same draft. Clinics can use either starter without opening the editor. Starter updates never overwrite local choices or activate a new revision.
 
@@ -45,7 +45,7 @@ Administrators configure these settings once per site and revise them as needed.
 | Input | Connector, source IDs and queues, allowed formats, input and protected output locations, scan boundary, schedule, time zone, batch size, concurrency |
 | Processing | OCR language and engine, optional device and service, page and byte limits, model endpoint and version, field rules, evidence checks and permitted fallbacks |
 | Document profiles | Map each source and category to a workflow revision and reusable clinic policy. Preview all affected profiles when changing shared rules. |
-| Clinic policies | Issuer checks, routing, primary provider inclusion, exception owner and extra review requirements |
+| Clinic policies | Issuer checks, routing, [MRP copy policy](running.md#provider-copies), exception owner and extra review requirements |
 | Site settings | Mode, category and title mapping, provider aliases and exclusions, tracking, fallback and catchment settings |
 | Recovery | Retry budgets per source, delays, claim lifetime, error thresholds, notification routing and escalation times |
 | Privacy | Role mapping, retention per data class, permitted processing locations, logging levels, audit destination and backup policy |
@@ -57,11 +57,11 @@ Administrators configure these settings once per site and revise them as needed.
 1. Set up the site in preview. Verify storage, binding, backup, file access, processors, authentication and permitted network destinations. Run the adapter's read-only connection check before offering live actions. For CARLOS, use the [capability check](carlos.md).
 2. Select a starter. Confirm mappings and destinations. Choose an exception owner and backup. Preview a synthetic example and check how an unmatched case is held.
 3. Show the initial candidate count and let staff choose the scan boundary. Reconcile the preview before explicitly starting a schedule.
-4. Enable supported assisted operations by feature. An authorized supervisor can separately enable [unattended filing](unattended-filing.md) for an exact scope after verifying current authority, capabilities and safety controls. Evidence review and any volume limits are the clinic's choice. Leave every other source in its existing mode.
+4. Enable supported assisted operations by feature. An authorized supervisor can separately enable [unattended assignment](unattended-filing.md) for an exact scope after verifying current authority, capabilities and safety controls. Evidence review and any volume limits are the clinic's choice. Leave every other source in its existing mode.
 
 ### Shadow evaluation
 
-Offer a [shadow run](shadow-dashboard.md) while office staff continue normal filing. Show the [arrival evidence](document-history.md), gaps and age of each read. Let staff prioritize discrepancies and choose any additional samples or blind reviews. They can close enrollment at a chosen cutoff, keep collecting late outcomes and save a dated summary including unknowns. Preserve earlier summaries as evidence changes. A supervisor separately authorizes the live revision. Only newly eligible work can run live.
+Offer a [shadow run](shadow-dashboard.md) while office staff continue their regular workflow. Show the [arrival evidence](document-history.md), gaps and age of each read. Let staff prioritize discrepancies and choose any additional samples or blind reviews. They can close enrollment at a chosen cutoff, keep collecting late outcomes and save a dated summary including unknowns. Preserve earlier summaries as evidence changes. A supervisor separately authorizes the live revision. Only newly eligible work can run live.
 
 ## 2. Run and recover
 
@@ -99,6 +99,6 @@ Offer a [shadow run](shadow-dashboard.md) while office staff continue normal fil
 
 **OPS-08.** Show the heartbeat, active configuration, last good scan, last verified write, queue depth, oldest unreviewed age, retries, item counts by state, processing times, model availability, free space, latest verified backup, storage contention and active holds. Separate lack of new work from an interrupted scan. Alert the assigned team on missed scans, an overdue exception, authentication failure, sustained dependency outage, storage pressure, unknown writes or a pause. Reconcile each run's distinct discoveries to open and terminal items, with repeated sightings reported separately.
 
-**OPS-09.** Make daily lists of automatic decisions and unresolved exceptions available. Follow the clinic's review schedule and escalate urgent incidents immediately. Track corrections by cause, category, source and policy version. On a suspected wrong-patient filing, stop affected automation, preserve the decision and access evidence, notify the authorized clinic lead through the approved channel and correct the chart using the native process. Review other affected decisions before resuming. Rolling back a profile never undoes a chart write. Restore tests must demonstrate that a backup with an older ledger cannot cause duplicate imports.
+**OPS-09.** Make daily lists of automatic decisions and unresolved exceptions available. Follow the clinic's review schedule and escalate urgent incidents immediately. Track corrections by cause, category, source and policy version. On suspected misdelivery, wrong patient selection or an unexpected chart link, stop affected automation, preserve the decision and access evidence, notify the authorized clinic lead through the approved channel and use the native correction process. Review other affected decisions before resuming. Rolling back a profile never undoes a chart write. Restore tests must demonstrate that a backup with an older ledger cannot cause duplicate imports.
 
 **OPS-10.** Use the active provider's [backup and restore procedure](storage.md). For SQLite, take online backups of each ledger and preserve the associated protected objects. Verify recovery quarterly, including an in-flight operation and a stale snapshot. Keep sending disabled until the operator has verified the binding, compared the external audit records and reconciled any gap with the target.

@@ -114,17 +114,17 @@ class Decisions(SimpleTestCase):
                         pipeline.assess(packet(text), CATEGORIES, engine), directory()
                     )
                     self.assertEqual(plan["holds"], [])
-                    self.assertEqual((plan["type"], plan["action"]), (category, "File"))
+                    self.assertEqual((plan["type"], plan["action"]), (category, "Assign"))
 
     def test_local_heading_and_patient_type_use_the_same_safeguards(self):
         local = dict(terms="completed travel certificate", native="Travel", label="Travel form")
         pages = packet(
             "Completed travel certificate\n" + PATIENT_HEADER + "\nSigned copy enclosed."
         )
-        for catalog, decision in [(dict(CATEGORIES, travel=local), "File"), (CATEGORIES, "Hold")]:
+        for catalog, decision in [(dict(CATEGORIES, travel=local), "Assign"), (CATEGORIES, "Hold")]:
             plan = pipeline.resolve(pipeline.assess(pages, catalog, model("other")), directory())
             self.assertEqual(plan["action"], decision)
-            if decision == "File":
+            if decision == "Assign":
                 self.assertEqual(plan["type"], "Travel")
 
     def test_identified_correspondence_needing_review_is_never_filed(self):
@@ -262,7 +262,7 @@ class Decisions(SimpleTestCase):
 
     def test_normalization_and_one_complete_exact_match(self):
         plan = analyze(packet(REPORT))
-        self.assertEqual((plan["action"], plan["chart"]), ("File", "23"))
+        self.assertEqual((plan["action"], plan["chart"]), ("Assign", "23"))
         self.assertEqual(plan["title"], "Laboratory report")
         for key, value in [
             ("firstName", "Alyx"),
@@ -294,7 +294,7 @@ class Decisions(SimpleTestCase):
             "doctr": "",
         }
         pages[0]["regions"] = [region]
-        self.assertEqual(analyze(pages)["action"], "File")
+        self.assertEqual(analyze(pages)["action"], "Assign")
         for other in [
             dict(region, line="DOB 2026-04-15"),
             dict(region, doctr="2026-04-12"),
@@ -304,7 +304,7 @@ class Decisions(SimpleTestCase):
             self.assertIn("Confirm the date extracted by OCR", analyze(pages)["holds"])
 
     def test_model_has_no_filing_or_identity_authority(self):
-        for value in ["radiology", "referral", {"chart": "42", "action": "File"}]:
+        for value in ["radiology", "referral", {"chart": "42", "action": "Assign"}]:
             self.assertEqual(analyze(packet(REPORT), model(value))["action"], "Hold")
         engine = model()
         engine.classify.side_effect = TimeoutError()
@@ -362,14 +362,14 @@ class SecondReading(SimpleTestCase):
         for row in ["Haemoglobin 139 120 - 160 g/L", "Sodium 140 mmol/L 135 à 145"]:
             with self.subTest(row=row):
                 pages = packet(REPORT.replace("Haemoglobin 139 g/L", row))
-                self.assertEqual(analyze(pages, ranker("pathology", "lab"))["action"], "File")
+                self.assertEqual(analyze(pages, ranker("pathology", "lab"))["action"], "Assign")
 
     def test_confirm_only_the_grounded_type_and_preserve_the_first_reading(self):
         pages = packet("Fax cover sheet", REPORT)
         original = analyze(pages)
         engine = ranker("pathology", "consult", "lab")
         plan = analyze(pages, engine)
-        self.assertEqual(plan["action"], "File")
+        self.assertEqual(plan["action"], "Assign")
         for field in ("category", "type", "date", "title", "chart", "recipients", "queue"):
             self.assertEqual(plan[field], original[field])
         analysis = plan["analysis"]
@@ -391,7 +391,7 @@ class SecondReading(SimpleTestCase):
 
     def test_single_reading_when_agreed_outside_shortlist_or_conflicting_mail(self):
         for labels, action in [
-            (("lab", "radiology", "consult"), "File"),
+            (("lab", "radiology", "consult"), "Assign"),
             (("consult", "pathology", "radiology"), "Hold"),
             (("junk", "lab"), "Hold"),
             (("requisition", "lab"), "Hold"),
@@ -412,7 +412,7 @@ class SecondReading(SimpleTestCase):
             ["lab", "unknown"],
             ["lab", "write"],
             ["consult", "other", "lab", "radiology"],
-            [{"action": "File"}],
+            [{"action": "Assign"}],
         ]:
             with self.subTest(labels=labels):
                 engine = ranker(*labels)
@@ -486,7 +486,7 @@ Conclusion et suivi
 Je conseille de poursuivre la physiothérapie."""
         engine = ranker("radiology", "consult", "lab", second="consult")
         plan = analyze(packet(letter), engine)
-        self.assertEqual((plan["category"], plan["action"]), ("consult", "File"))
+        self.assertEqual((plan["category"], plan["action"]), ("consult", "Assign"))
         check = plan["analysis"]["recheck"]
         self.assertIn(check["quote"], letter)
         self.assertNotIn("CRP", str(check["outline"]))
@@ -512,7 +512,7 @@ Je conseille de poursuivre la physiothérapie."""
                 report = f"{top}\n{body}\n{result}"
                 engine = ranker("lab", kind, second=kind)
                 plan = analyze(packet(report), engine)
-                self.assertEqual((plan["category"], plan["action"]), (kind, "File"))
+                self.assertEqual((plan["category"], plan["action"]), (kind, "Assign"))
                 self.assertEqual(plan["analysis"]["recheck"]["quote"], result.splitlines()[1])
                 for pages in [
                     packet(f"{top}\n{body}", f"{top}\n{result}"),
@@ -650,7 +650,7 @@ class SealedDirectory(TestCase):
             self.assertNotContains(sealed, "Haemoglobin 139 g/L")
             workflow.observe(doc, user, doc.work.version, {"action": "Hold"}, "simulated")
             visible = self.client.get(url)
-            self.assertContains(visible, "MOAI review needed. Confirm the patient before filing.")
+            self.assertContains(visible, "MOAI review needed. Confirm the patient before routing.")
             self.assertContains(visible, "Suggested inbox comment")
             self.assertContains(visible, "Recipient check")
             self.assertContains(visible, "Copy · D1")

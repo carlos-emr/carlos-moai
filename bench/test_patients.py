@@ -27,7 +27,7 @@ class PatientFixtures(unittest.TestCase):
         for category in CATEGORIES:
             record = dict(self.rows["safe01"], category=category)
             with self.subTest(category=category):
-                self.assertEqual(expected(record)["action"], "File")
+                self.assertEqual(expected(record)["action"], "Assign")
                 for change in (
                     {"hold": True},
                     {"date": False},

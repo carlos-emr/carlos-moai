@@ -3,11 +3,13 @@ SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
 SPDX-License-Identifier: AGPL-3.0-only
 -->
 
-# CARLOS filing transaction
+# Proposed CARLOS chart-filing transaction
 
 [Integration guide](carlos.md) · [Worklist API](../contracts/carlos-worklists.openapi.yaml) · [Unattended filing](unattended-filing.md)
 
 **Status** — Proposed CARLOS server behavior for `main` **2026.08.0-beta11 or later**. The extension belongs in CARLOS and is released independently. MOAI calls it over HTTPS. Only CARLOS accesses its tables, storage, locks and native business services. No direct database access from MOAI is required or permitted.
+
+This transaction can add chart ownership. It is outside the [provider inbox assignment](functional-spec.md#6-assign-to-the-provider-inbox) workflow. Its examples, authorizations and receipts must never be used to dispatch or verify that workflow.
 
 ## 1. Contract and trust boundary
 

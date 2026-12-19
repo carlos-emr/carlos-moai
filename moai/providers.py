@@ -149,27 +149,57 @@ def _rank(value, query, person):
     return None
 
 
-def destinations(evidence):
-    fields = {m["text"] for m in evidence if m["role"] in DESTINATIONS}
-    if fields:
-        fields.update(
-            m["text"] for m in evidence if m["role"] in {"cover recipient", "continuation"}
-        )
-    return fields
+def _destinations(evidence):
+    """Return the addressee and optional labelled copy, or None on conflicting evidence."""
+    recipients = {m["text"] for m in evidence if m["role"] == "recipient"}
+    copies = {m["text"] for m in evidence if m["role"] == "copy"}
+    if not recipients and not copies:
+        return ()
+    if len(recipients) > 1 or len(copies) > 1:
+        return None
+    # On some reports the only destination field is "Copy to". A cover
+    # or an unlabelled continuation cannot add or change a recipient.
+    for field in evidence:
+        if field["role"] == "continuation":
+            return None
+        if field["role"] == "cover recipient" and field["text"] not in (recipients or copies):
+            return None
+    return (*recipients, *copies)
+
+
+def has_destination(evidence):
+    values = _destinations(evidence)
+    return bool(values) and all(values)
 
 
 def review(evidence, roster):
     """Return a small, serializable review record. Similarity never grants a route."""
-    values = destinations(evidence)
+    values = _destinations(evidence)
     result = dict(mentions=evidence, selected="", candidates=[], status="unmatched")
-    if len(values) > 1:
+    if values is None:
         result["status"] = "conflict"
         return result
-    if not values or not (value := values.pop()):
+    if not values or not all(values):
         return result
     if roster is None:
         result["status"] = "skipped"
         return result
+    result.update(_resolve(values[0], roster))
+    if len(values) == 2:
+        copy = _resolve(values[1], roster)
+        result["copyCandidates"] = copy["candidates"]
+        if not copy["selected"]:
+            # Never send a partial route or substitute a configured default.
+            result.update(selected="", status=copy["status"])
+        elif result["selected"]:
+            result["explicitCopy"] = True
+            if copy["selected"] != result["selected"]:
+                result["copy"] = copy["selected"]
+    return result
+
+
+def _resolve(value, roster):
+    result = dict(selected="", candidates=[], status="unmatched")
     query = normalized_name(value)
     ranked = []
     for person in roster:

@@ -17,6 +17,7 @@ services:
       - /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777
     environment:
       MOAI_DATA: /tmp/benchmark
+      MOAI_COPY_MRP: ${MOAI_COPY_MRP:-1}
       OMP_THREAD_LIMIT: "1"
       PYTHONHASHSEED: "0"
     init: true

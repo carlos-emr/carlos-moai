@@ -387,7 +387,7 @@ components:
         receivedAt: { type: string, format: date-time }
         mediaType: { type: string, minLength: 1 }
         size: { type: integer, minimum: 0 }
-        state: { enum: [eligible, held, filed, withdrawn] }
+        state: { enum: [eligible, held, assigned, filed, withdrawn] }
       if:
         properties: { kind: { const: stored } }
       then:
@@ -431,6 +431,27 @@ components:
             type: { type: string }
             description: { type: string }
             observationDate: { type: string, format: date }
+            assignedProviderNo:
+              $ref: '#/components/schemas/ProviderNo'
+            unreadProviderNos:
+              $ref: '#/components/schemas/ProviderSet'
+            acknowledged: { type: boolean }
+        - if:
+            properties: { state: { const: assigned } }
+          then:
+            description: |
+              Read-only evidence for an unread inbox assignment. The assigned
+              provider must be in providerNos. Both provider sets must match.
+              This state grants no write capability.
+            required: [assignedProviderNo, unreadProviderNos, acknowledged]
+            properties:
+              kind: { const: stored }
+              chartOwners: { maxItems: 0 }
+              memberships: { maxItems: 0 }
+              hasUnassignedRoute: { const: false }
+              acknowledged: { const: false }
+              providerNos: { minItems: 1, maxItems: 2 }
+              unreadProviderNos: { minItems: 1, maxItems: 2 }
     PatientCheck:
       type: object
       additionalProperties: false

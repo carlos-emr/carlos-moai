@@ -26,6 +26,9 @@ if "*" in ALLOWED_HOSTS:
     raise ImproperlyConfigured("Configure explicit hosts")
 CLINIC = os.getenv("MOAI_CLINIC", "Local clinic")
 DEMO = os.getenv("MOAI_DEMO", "0") == "1"
+if os.getenv("MOAI_COPY_MRP", "1") not in ("0", "1"):
+    raise ImproperlyConfigured("MOAI_COPY_MRP must be 0 or 1.")
+COPY_MRP = os.getenv("MOAI_COPY_MRP", "1") == "1"
 ROOT_URLCONF = "moai.urls"
 USE_TZ = True
 TIME_ZONE = os.getenv("MOAI_TIME_ZONE", "America/Toronto")

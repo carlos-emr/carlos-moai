@@ -137,7 +137,7 @@ def assess(pages, categories, model=None):
     facts["holds"] = holds + facts["holds"]
     identity.extract(pages, facts, inference.cover)
     facts["providerMentions"] = providers.extract(pages, inference.cover)
-    if len(providers.destinations(facts["providerMentions"])) != 1:
+    if not providers.has_destination(facts["providerMentions"]):
         facts["holds"].append("Confirm the intended recipient")
     date_checks(facts, pages)
     if (
@@ -156,6 +156,7 @@ def resolve(facts, directory=None):
     facts.pop("route", None)  # Earlier pending assessments lack verified role evidence.
     roster, primary = None, ""
     people = []
+    recipient = ""
     recipients = []
     if facts["mail"] == "Patient" and directory is not None:
         if directory.received_before:
@@ -167,13 +168,22 @@ def resolve(facts, directory=None):
             facts["matchBasis"] = identity.basis(facts["subject"])
         else:
             facts["reviewCharts"] = identity.review_order(facts["subject"], people)
-        if chart and len(providers.destinations(mentions)) == 1:
+        if chart and providers.has_destination(mentions):
             roster, primary = directory.provider_directory(chart)
         if not directory.complete_domain:
             facts["holds"].append("Confirm chart uniqueness with authorized staff")
     if facts["mail"] == "Patient":
         review = facts["providerReview"] = providers.review(mentions, roster)
-        if review["selected"] and primary in {p["providerNo"] for p in roster}:
-            recipients = sorted({primary, review["selected"]})
+        if recipient := review["selected"]:
+            # One explicit copy takes precedence over the default responsible provider.
+            # An explicit repeat of the destination never adds a third person.
+            if review.get("explicitCopy"):
+                copy = review.get("copy") or recipient
+            elif getattr(directory, "copy_primary_provider", True):
+                copy = primary
+            else:
+                copy = recipient
+            if copy and copy in {p["providerNo"] for p in roster}:
+                recipients = sorted({recipient, copy})
     facts["holds"] = list(dict.fromkeys(facts["holds"]))
-    return skills.plan(facts, people, recipients)
+    return skills.plan(facts, people, recipients, provider=recipient)

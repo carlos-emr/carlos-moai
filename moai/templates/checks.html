@@ -5,10 +5,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 {% endcomment %}
 {% block title %}Office checks{% endblock %}
 {% block body %}
-<div class="heading"><div><h1>Office checks</h1><p>Verify the original against the filing receipt.</p></div></div>
-<section class="panel scroll"><table><thead><tr><th>Document</th><th>Chart</th><th>Type</th><th>Recipients</th><th>Filing</th><th></th></tr></thead>
+<div class="heading"><div><h1>Office checks</h1><p>Verify the document and each provider inbox against the receipt.</p></div></div>
+<section class="panel scroll"><table><thead><tr><th>Document</th><th>Patient reference</th><th>Type</th><th>Delivery</th><th>Mode</th><th></th></tr></thead>
 <tbody>{% for item in pending %}<tr><td><a href="{% url 'detail' item.document_id %}" class="doc"><i><svg><use href="#checks"/></svg></i><span>{{ item.plan.title }}<small>{{ item.created|date:"M j, H:i" }} · {{ item.document.reference }}</small></span></a></td>
-<td>{{ item.plan.chart }}</td><td>{{ item.plan.type }}</td><td>{{ item.plan.recipients|join:", " }}</td><td>{{ item.document.mode|capfirst }}</td><td><a href="{% url 'detail' item.document_id %}">Check →</a></td></tr>
-{% empty %}<tr><td colspan="6"><div class="empty"><svg><use href="#checks"/></svg><h2>No outstanding checks</h2><p>Verified simulated filings will appear here for review.</p></div></td></tr>{% endfor %}
+<td>{{ item.plan.chart }}</td><td>{{ item.receipt.committed.type }}</td>
+<td>{% if item.plan.action == 'Assign' %}{{ item.receipt.committed.queue }} · {{ item.receipt.committed.provider }}
+{% for recipient in item.receipt.committed.recipients %}{% if recipient != item.receipt.committed.provider %}<small>Copy · {{ recipient }}</small>{% endif %}{% endfor %}
+{% else %}Historical chart filing{% endif %}</td><td>{{ item.document.mode|capfirst }}</td><td><a href="{% url 'detail' item.document_id %}">Check →</a></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><svg><use href="#checks"/></svg><h2>No outstanding checks</h2><p>Verified simulated assignments will appear here for review.</p></div></td></tr>{% endfor %}
 </tbody></table></section>
 {% endblock %}

@@ -36,7 +36,7 @@ class Rules(SimpleTestCase):
     def test_review_comment_is_fixed_and_prioritizes_time_sensitive_checks(self):
         plan = dict(action="Hold", queue="Retained", holds=["Private content from a fax"])
         self.assertEqual(
-            review_comment(plan), "MOAI review needed. Check the original before filing."
+            review_comment(plan), "MOAI review needed. Check the original before routing."
         )
         plan["holds"] += ["No verified recipient list", "Check priority or changed report"]
         self.assertEqual(
@@ -279,11 +279,54 @@ class Office(TestCase):
         with self.assertRaises(ledger.Conflict):
             ledger.office_check(first, self.staff, "confirmed")
 
+    def test_assignment_is_unread_and_never_adds_a_chart_owner(self):
+        for copying, destinations in ((True, ["A17", "Q04"]), (False, ["A17"])):
+            with self.subTest(copying=copying), self.settings(COPY_MRP=copying):
+                doc = self.sample()
+                op = ledger.reserve(doc, self.staff)
+                self.assertTrue(ledger.dispatch())
+                op.refresh_from_db()
+                receipt = op.receipt
+                self.assertEqual(op.plan["chart"], "73001")
+                self.assertNotIn("reviewComment", op.plan)
+                self.assertEqual(receipt["createdUnreadProviderNos"], destinations)
+                for state in (receipt["committed"], receipt["observed"]):
+                    self.assertEqual(state["action"], "Assign")
+                    self.assertEqual(state["provider"], "A17")
+                    self.assertEqual(state["recipients"], destinations)
+                    self.assertNotIn("chart", state)
+                    self.assertEqual(state["chartOwners"], [])
+                    self.assertFalse(state["acknowledged"])
+                    self.assertFalse(state["inIntake"])
+                self.assertEqual(simulator.assign(doc, op.pk, op.plan), receipt)
+                self.assertEqual(doc.original.read(), self.report)
+
+    def test_policy_change_before_assignment_blocks_both_routes(self):
+        doc = self.sample()
+        ledger.reserve(doc, self.staff)
+        with self.settings(COPY_MRP=False):
+            self.assertFalse(ledger.next_dispatch())
+        self.assertFalse(SimulatedEffect.objects.exists())
+
+    def test_shadow_compares_cc_separately_from_the_assigned_provider(self):
+        doc = self.sample("shadow")
+        fields = doc.prediction.fields
+        for change, expected in [
+            ({}, "Agreement"),
+            ({"provider": "Q04"}, "Discrepancy"),
+            ({"recipients": ["A17"]}, "Discrepancy"),
+            ({"action": "File", "queue": "Completed"}, "Discrepancy"),
+            ({"provider": None}, "Incomplete"),
+        ]:
+            observation = Mock(fields={**fields, **change}, origin="Staff")
+            self.assertEqual(workflow.compare(doc, observation)[0], expected)
+        self.assertFalse(SimulatedEffect.objects.exists())
+
     def test_crash_after_emr_commit(self):
         d = self.sample()
         ledger.reserve(d, self.staff)
         sent = ledger.next_dispatch()
-        simulator.file(d, sent.pk, sent.plan)
+        simulator.assign(d, sent.pk, sent.plan)
         ledger.execute("UPDATE operation SET changed_at=0")
         self.assertTrue(ledger.reconcile())
         self.assertFalse(ledger.reconcile())
@@ -305,11 +348,15 @@ class Office(TestCase):
         d = self.sample()
         ledger.reserve(d, self.staff)
         f = ledger.next_dispatch()
-        r = simulator.file(d, f.pk, f.plan)
+        r = simulator.assign(d, f.pk, f.plan)
         for changes in (
             {"createdUnreadProviderNos": []},
             {"committedAt": f.plan["validUntil"]},
             {"observed": {}},
+            {"observed": dict(r["observed"], acknowledged=True)},
+            {"observed": dict(r["observed"], chartOwners=[73001])},
+            {"observed": dict(r["observed"], provider="Q04")},
+            {"observed": dict(r["observed"], inIntake=True)},
         ):
             self.assertFalse(simulator.verified(f.pk, f.plan, dict(r, **changes)))
 
@@ -427,6 +474,50 @@ class Adapter(SimpleTestCase):
         ]:
             client.get.return_value = dict(filed, **change)
             with self.assertRaises(carlos.Unavailable):
+                carlos.read_current(client, doc)
+
+    def test_inbox_observation_requires_an_explicit_unread_assignment_without_chart_links(self):
+        from types import SimpleNamespace
+
+        seed = simulator.EXAMPLE["item"]
+        client = Mock(catalog=True)
+        for change in ({"chartOwners": [73001]}, {"providerNos": ["A17"]}):
+            client.get.return_value = {**seed, **change}
+            with self.assertRaises(carlos.Unavailable):
+                carlos.worklist_snapshot(client, seed["item"], "201", simulator.DIGEST)
+        client.get.return_value = seed
+        ref = carlos.worklist_snapshot(client, seed["item"], "201", simulator.DIGEST)
+        doc = SimpleNamespace(snapshot={"worklist": ref, "number": "201"}, sha256=simulator.DIGEST)
+        sent = dict(
+            seed,
+            revision='"rev_12"',
+            state="assigned",
+            memberships=[],
+            providerNos=["Q04", "A17"],
+            assignedProviderNo="A17",
+            unreadProviderNos=["A17", "Q04"],
+            acknowledged=False,
+            hasUnassignedRoute=False,
+        )
+        client.get.return_value = sent
+        actual = carlos.read_current(client, doc)
+        self.assertEqual((actual["action"], actual["provider"]), ("Assign", "A17"))
+        self.assertEqual(actual["recipients"], ["A17", "Q04"])
+        self.assertIsNone(actual["chart"])
+        for change in (
+            {"state": "filed"},
+            {"assignedProviderNo": None},
+            {"assignedProviderNo": "B1"},
+            {"chartOwners": [73001]},
+            {"unreadProviderNos": ["A17"]},
+            {"unreadProviderNos": None},
+            {"providerNos": ["A17", "A17"]},
+            {"acknowledged": True},
+            {"hasUnassignedRoute": True},
+            {"memberships": ["pending_Q2"]},
+        ):
+            with self.subTest(change=change), self.assertRaises(carlos.Unavailable):
+                client.get.return_value = {**sent, **change}
                 carlos.read_current(client, doc)
 
     def test_browser_path_is_explicit_and_never_retries_failed_api(self):

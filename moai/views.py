@@ -224,11 +224,11 @@ def detail(request, pk):
         raise Http404()
     status, lines = workflow.compare(doc, observed) if observed else ("", [])
     last = doc.filings.order_by("-created").first()
-    can_file = (
+    can_assign = (
         doc.work.state == "review"
         and doc.mode == "assisted"
         and doc.simulated
-        and fields.get("action") == "File"
+        and fields.get("action") == "Assign"
         and not ledger.binding().stopped
         and prediction.epoch == ledger.binding().control_epoch
     )
@@ -247,7 +247,9 @@ def detail(request, pk):
             "result": status,
             "check": last and last.pk in ledger.checks(),
             "last": last,
-            "can_file": can_file,
+            "can_assign": can_assign,
+            "action_label": workflow.ACTIONS.get(fields.get("action")),
+            "recipient_labels": workflow.recipient_labels(fields),
             "actual_form": forms.Actual(),
             "correct_form": forms.Correction(initial=fields),
         },
@@ -297,7 +299,7 @@ def command(request, pk):
         )
         messages.success(
             request,
-            "Read current filing from CARLOS. Timing of the staff action is unverified.",
+            "Read the current outcome from CARLOS. Timing of the staff action is unverified.",
         )
     elif cmd == "outcome":
         form = forms.Actual(request.POST)
@@ -429,6 +431,7 @@ def setup(request):
             "types": Category.objects.all(),
             "epoch": row.control_epoch,
             "catalog": catalog,
+            "copy_mrp": settings.COPY_MRP,
             "mode": "stopped"
             if row.stopped
             else "automatic"

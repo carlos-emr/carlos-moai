@@ -13,6 +13,8 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
+from django.conf import settings
+
 from moai import __version__
 from moai.inference import excerpt_settings
 
@@ -41,7 +43,6 @@ def main():
     args = parser.parse_args()
     if args.decoded and not args.cases:
         parser.error("--decoded requires --cases")
-    runner = partial(run, cases=args.cases, decoded=args.decoded)
     previous = {}
     if args.compare:
         data = sys.stdin.buffer.read(32 * 1024 * 1024 + 1)
@@ -91,13 +92,16 @@ def main():
     )
     # Initialize Django before forking to avoid a first-use key race in the empty tmpfs.
     prepare_worker()
+    runner = partial(
+        run, cases=args.cases, decoded=args.decoded, copy_primary_provider=settings.COPY_MRP
+    )
     with zipfile.ZipFile(sys.stdout.buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=3) as bundle:
         for iteration, size in sorted({(r["iteration"], len(r["roster"])) for _, r, _ in items}):
             patients, _ = patient_snapshot(args.seed, iteration, size)
             bundle.writestr(f"patient-directories/{iteration}-{size}.json", patients)
         with ProcessPoolExecutor(max_workers=args.jobs, initializer=prepare_worker) as pool:
             for i, (item, output) in enumerate(zip(items, pool.map(runner, items), strict=True), 1):
-                row = result(item, output, previous)
+                row = result(item, output, previous, copy_primary_provider=settings.COPY_MRP)
                 if args.require_ai and (
                     not output[2]
                     or row["analysis"]["status"] in ("disabled", "empty", "failed")
@@ -119,6 +123,7 @@ def main():
             version=VERSION,
             revision=revision,
             replay=bool(args.decoded),
+            copyMRP=settings.COPY_MRP,
             excerptMode=excerpt_settings()[0],
             excerptPages=excerpt_settings()[1],
             suite=args.suite,

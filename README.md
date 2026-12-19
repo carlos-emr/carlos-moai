@@ -17,9 +17,13 @@ With Docker Compose v2 installed, run the following in this checkout.
 
 Create a supervisor account when prompted. Open `http://127.0.0.1:8080/` to try the worklist, document review, shadow comparisons and office checks. Run `./scripts/demo stop` to stop it. The training volume persists between runs.
 
-**Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. The [processing pipeline](docs/document-processing.md) checks every page for safety, sorts the mail and combines deterministic checks with an optional local multilingual classifier. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. Only the built-in simulator can exercise assisted and unattended filing. No CARLOS write path is enabled.
+**Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. The [processing pipeline](docs/document-processing.md) checks every page for safety, sorts the mail and combines deterministic checks with an optional local multilingual classifier. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. The simulator and mock CARLOS exercise inbox assignment. No live CARLOS write path is enabled.
 
-Every enabled patient document type can qualify for unattended filing, including a mapped local type. A successful filing gets no comment. When a document needs review, MOAI leaves it in the original inbox and gives staff a brief reason. The [mock CARLOS benchmark](docs/benchmark.md) tests adding that comment once. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
+**MOAI assigns an eligible document unread to the named clinician’s inbox.** It verifies the patient and preserves the original. It never attaches the document to the chart, marks it read or acknowledges it. Every enabled patient document type can qualify, including a mapped local type.
+
+One explicit, verified CC can receive a copy. Without a separate CC, MOAI copies the patient’s verified most responsible provider (MRP) if different. Clinics can [turn off the default MRP copy](docs/running.md#provider-copies).
+
+Successful assignments receive no comment. When a document needs review, MOAI leaves it in the original inbox and gives staff a brief reason. The [mock CARLOS benchmark](docs/benchmark.md) tests adding that comment once. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
 
 ## Test with Canadian faxes
 
@@ -36,13 +40,13 @@ Review **310 original cases** in three forms each, for **930 PDFs**. The five mo
 
 The following sections describe the platform design. See the running guide for implemented features and limits.
 
-CARLOS MOAI is a standalone, modular platform for medical offices. Clinics can start with the [Report filing or Referral filing profiles](docs/operations.md). Advanced users can configure [skills and tasks](docs/modules.md). Skills gather evidence from documents and authorized records. Tasks propose actions such as filing a report, importing an original, registering a patient or creating a follow-up. Staff can inspect each action and approve it separately.
+CARLOS MOAI is a standalone, modular platform for medical offices. Clinics can start with a [provider inbox profile](docs/operations.md). Advanced users can configure [skills and tasks](docs/modules.md). Skills gather evidence from documents and authorized records. Tasks can propose actions such as assigning a report, importing an original, registering a patient or creating a follow-up. Staff can inspect each action and approve it separately.
 
-A supervisor may authorize **unattended filing** for a selected source and document category. MOAI checks each document, verifies the result and assigns an office check. The clinic chooses how much shadow evidence to review. Other actions require staff approval. Clinical acknowledgement stays with the care team.
+A supervisor may authorize [unattended inbox assignment](docs/unattended-filing.md) for a selected source and document category. MOAI checks each document, verifies delivery and records an office check locally. The clinic chooses how much shadow evidence to review. Other actions require staff approval. Clinical acknowledgement stays with the care team.
 
 **First target** · CARLOS EMR `main`, **2026.08.0-beta11 or later**. Each clinic connects through an EMR adapter. The document workflow, matching rules, review decisions and intake policies work with any adapter that meets the same contract. The [CARLOS adapter](docs/carlos-driver.md) uses the API wherever supported and can implement individual missing paths with Playwright. Setup shows which actions are available, which need staff handoff and which require a CARLOS extension.
 
-**Document classification** · The [CARLOS defaults](defaults/carlos/document-types.json) match its nine patient chart document types. Setup checks them against the clinic's active list. Clinics can add local choices without changing the classifier or granting permission to file.
+**Document classification** · The [CARLOS defaults](defaults/carlos/document-types.json) match its nine patient chart document types. Setup checks them against the clinic's active list. Clinics can add local choices without changing the classifier or granting permission to assign.
 
 **Default storage** · Embedded SQLite on one clinic-controlled host. Each site and EMR deployment pair has its own local ledger. No separate database server is required. The [storage interface](docs/storage.md) leaves room for a future PostgreSQL provider if workers need to share work across hosts.
 
@@ -50,23 +54,23 @@ A supervisor may authorize **unattended filing** for a selected source and docum
 
 ## A fax at the front desk
 
-A three-page fax has a cover sheet, a scanned radiology report and a page of findings. The assistant sees the report beside a suggested chart, the title *Left wrist radiograph*, and two proposed recipients. Selecting the birth date highlights the match on page 2. The referring physician and the patient's primary provider happen to be the same person, so only one clinical copy goes to that inbox. The office review inbox gets the other copy.
+A three-page fax has a cover sheet, a scanned radiology report and a page of findings. The assistant sees the report beside the matched patient, the title *Left wrist radiograph* and the named clinician. Selecting the birth date highlights the match on page 2. If the clinic copies the patient’s primary provider and that clinician is also the addressee, the inbox gets one unread item. The office check creates no extra inbox copy.
 
 If page 3 names a different patient, the assistant sees **Multiple patients** instead. The entire fax stays in its queue for staff to split and check. No chart gets a partial report.
 
-The [example clinic](examples/document-profiles.json) has added a local referral type and assigns referrals and radiology reports to the [same workflow](examples/document-workflow.json). The clinic opted to propose a follow-up after a verified referral. Reassignment keeps the same task. If the follow-up fails, the filing stays complete.
+The [example clinic](examples/document-profiles.json) illustrates a separate, optional [chart-filing workflow](examples/document-workflow.json) with a referral follow-up. Its permissions and receipts do not authorize inbox assignment.
 
 ## Reading guide
 
 | For | Start here | What it settles |
 | --- | --- | --- |
-| Clinic staff and product owners | [Document workflow](docs/functional-spec.md) | Sources, evidence, patient matching, filing, review and recovery |
-| Shadow reviewers | [Shadow dashboard](docs/shadow-dashboard.md) · [Interactive example](examples/shadow-dashboard.html) | Compare proposed and actual filings, investigate differences and see what went unobserved |
+| Clinic staff and product owners | [Document workflow](docs/functional-spec.md) | Sources, evidence, patient matching, inbox assignment, review and recovery |
+| Shadow reviewers | [Shadow dashboard](docs/shadow-dashboard.md) · [Interactive example](examples/shadow-dashboard.html) | Compare destinations, investigate differences and see what went unobserved |
 | Workflow designers | [Workflow modules](docs/modules.md) | Configure document profiles and clinic policies. Reuse action handlers, review components and shadow evaluators under shared safeguards. |
 | Integration teams | [Document history](docs/document-history.md) · [Event example](examples/work-events.json) | Link an arrival to a filed document and identify missed submissions |
 | Engineering teams | [Technical architecture](docs/technical-architecture.md) | Module boundaries, deployment, service contracts, database, identity and recovery |
 | Storage developers | [Storage contract](docs/storage.md) | SQLite defaults, claims, isolation, backups and adding another provider |
-| Clinical and operations leads | [Unattended filing](docs/unattended-filing.md) | Per-document rules, clinic-controlled activation and stop conditions |
+| Clinical and operations leads | [Unattended assignment](docs/unattended-filing.md) | Per-document rules, clinic-controlled activation and stop conditions |
 | Registration staff | [Patient intake](docs/intake.md) | Batch imports, duplicate checks, catchment rules, approvals and notifications |
 | Integration developers | [EMR adapter contract](docs/emr-adapters.md) | Capabilities, records, failures, write guarantees and how to add a target |
 | CARLOS developers | [CARLOS integration](docs/carlos.md) | OAuth, actual REST routes, payloads, native screens and required extensions |
@@ -75,6 +79,8 @@ The [example clinic](examples/document-profiles.json) has added a local referral
 | Testers | [Acceptance scenarios](docs/acceptance.md) | Observable outcomes, duplicate prevention and safety checks |
 
 ### Contracts and examples
+
+The worklist API, filing exchanges and static shadow example below describe a separate chart-filing design. The current simulator and benchmark verify provider inbox delivery without a chart link.
 
 - [Document profile schema](contracts/document-profiles.schema.json) and [two categories sharing a clinic policy](examples/document-profiles.json)
 - [Workflow configuration schema](contracts/workflow.schema.json) and [example with a follow-up](examples/document-workflow.json)
@@ -91,8 +97,8 @@ The [example clinic](examples/document-profiles.json) has added a local referral
 | Preview | Use synthetic files, an authorized original or a simulator. Inspect suggestions with no EMR changes. |
 | Assisted work | Review and hand off work in CARLOS. Stock APIs can support approved external uploads, patient registration and follow-ups. |
 | Shadow review | Compare proposals with actual outcomes using available evidence. An independent arrival register or optional source journal can reveal cases missed between scans. |
-| Queue filing | A compatible CARLOS worklist service can file in place and verify chart, recipient and queue effects. |
-| Unattended filing | The supervisor explicitly activates a scope with current grants, server-side protection and per-document checks. No mandatory score, case count or shadow period applies. |
+| Inbox assignment | Require proof of unread delivery to the intended recipient set, unchanged chart ownership and intact content. Without these guarantees, use a staff handoff. |
+| Unattended assignment | The supervisor explicitly activates a scope with current grants, server-side protection and per-document checks. No mandatory score, case count or shadow period applies. |
 
 The [integration guide](docs/carlos.md) distinguishes stock functionality from proposed CARLOS extensions. Use the capability descriptions for implementation planning. The bundled mock does not prove live interoperability.
 

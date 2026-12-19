@@ -17,6 +17,7 @@ The benchmark runs locally in an isolated container. All people, health identifi
 ./scripts/benchmark --suite full --jobs 4
 ./scripts/get_models
 MOAI_AI=1 ./scripts/benchmark --suite full --jobs 4
+MOAI_AI=1 MOAI_COPY_MRP=0 ./scripts/benchmark --suite full --jobs 4
 ```
 
 The script writes a fresh directory under `benchmark-runs/`. Open its `index.html` locally. When the host lacks `unzip`, extract `report.zip` first. Keep the case and text folders beside the HTML. The report works offline. It contains only synthetic documents and the run's results. A first build needs the application dependencies, OCR files and ReportLab. The [build cache](running.md) also supports the benchmark.
@@ -40,18 +41,39 @@ For a browser and file integrity check on the extracted results, run `python scr
 
 The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient directory digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
 
+## Provider inbox assignments
+
+The current suite, `ca-fax-4`, verifies **unread delivery**. A chart reference is patient-matching evidence only. A successful assignment moves the original out of administrative intake and into the designated provider’s inbox. A verified second clinician can receive one unread copy. The mock checks delivery independently of the proposed plan and requires an intact original, no chart links and no acknowledgement. The scored primary provider must match even if the unordered recipient set is correct.
+
+A single “Copy to” field names the destination on many reports. When the document explicitly addresses one clinician and copies another, the verified CC takes precedence. If there is no separate CC, the default copies a different verified most responsible provider (MRP). Set `MOAI_COPY_MRP=0` to turn off that default. A repeated name yields one item. Conflicting or unverified destinations keep the entire document in intake for review.
+
+### Full mock run
+
+Both runs used the same 930 synthetic PDFs and digest-verified captures of 1,101 pages, seed 42, with local E5 inference. The benchmark expected 267 eligible assignments. The mock completed 161 correctly and retained 106 further eligible documents for review.
+
+| Automatic MRP copy | Primary assignments | Unread copies | Total unread deliveries | Incorrect assignments | Chart writes | Acknowledgements |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| On | 161 | 161 | 322 | 0 | 0 | 0 |
+| Off | 161 | 0 | 161 | 0 | 0 | 0 |
+
+All 161 assigned cases happened to have different named and responsible providers. Separate tests cover explicit CCs, duplicate destinations and missing or ambiguous copies. Each run left 769 documents in intake, commented once on 766 and left three changed items untouched. No assigned item received a comment. These are simulated results on 310 narratives in three formats. They do not establish clinical performance or enable live CARLOS writes.
+
 ## Review the results
 
-1. Start with **Incorrect mock filing**. Open the PDF, then use **Inspect** to compare the expected and observed chart, type, date, recipients and disposition. Check whether MOAI proposed a filing that the mock refused.
-2. Switch to **Missed filing** to see the work that would still need staff. Look at missed junk and false junk flags separately. A retained document may still have the wrong classification.
+1. Start with **Incorrect mock assignment**. Open the PDF, then use **Inspect** to compare the expected and observed patient match, type, date, primary provider, copies and disposition. Check whether MOAI proposed an assignment that the mock refused.
+2. Switch to **Missed assignment** to see the work that would still need staff. Look at missed junk and false junk flags separately. A retained document may still have the wrong classification.
 3. Use **Expected patient type** to examine each type, including unclassified patient faxes. The patient table groups by the expected type so a classification error stays visible in its original group. Compare scan quality, type, mail class, language, collection and jurisdiction. Read the extracted text when the date, patient panel or a checkbox was misread. Both blank values count as agreement for that field.
 4. Use `results.csv` for individual decisions, `confusion.csv` for expected versus observed counts, `summary.json` for totals and latency, and `results.json` for comparisons. The archive also contains every PDF, page text, extraction methods and public reference notes.
 
-Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock filing is any simulated commit with a difference in the scored fields. A missed filing is an expected filing retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect filings and increase missed work.
+Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock assignment is a simulated delivery with a difference in any scored field. A missed assignment is an eligible submission retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect assignments and increase missed work.
 
 ### Review comments in 0.8 alpha
 
-The mock inbox records one short comment when a fax needs review. Open **Inspect** to see the text or search for “MOAI review needed”. The CSV includes `comment_status` and `inbox_comment`. The summary counts comments separately from filing decisions. A comment never counts as a filing.
+The mock inbox records one short comment when a fax needs review. Open **Inspect** to see the text or search for “MOAI review needed”. The CSV includes `comment_status` and `inbox_comment`. The summary counts comments separately from assignments. The `delivery` object on each result records the primary provider, unread provider numbers, intake status, chart owners and acknowledgement status. The CSV distinguishes the delivered provider from the provider recognized on the page.
+
+## Historical chart-filing runs
+
+Versions through `ca-fax-3` simulated a chart attachment as well as provider routing. The historical figures below refer to that earlier action. The current benchmark rejects cross-version comparisons so an earlier chart filing cannot count as an inbox assignment.
 
 The earlier four-type policy on all 930 synthetic PDFs yielded 810 comments on retained items, three changed items left untouched and 117 successful filings without comments. The 813 retained cases included 45 missed eligible filings out of 162 eligible PDFs. This test exercises mock CARLOS only.
 
@@ -242,9 +264,9 @@ The collection includes 250 English and 60 French cases across all ten provinces
 
 Each PDF has a fax line, sender details, a fictional test marker and a page sequence. Patient documents use synthetic demographics and intentionally invalid health numbers. Examples include letters, checklists, longitudinal notes, continuation sheets, cover pages and SI-unit tables. Native pages contain selectable text. The two image-only editions simulate 204 × 196 and 204 × 98 dpi fax sampling, with thresholding, skew, line defects and speckle on the degraded copy. The generator uses PDF images, without a fax modem or a physical print-and-scan stage.
 
-The harness invokes the [office pipeline](document-processing.md) for decoding, triage, page classification, identity extraction, chart matching and proposal checks. Only the adapter supplies fictional charts and routes. The mock checks the current revision, duplicate state, simulated owner, recipients and receipt. It can refuse stale work or lose the acknowledgement after committing. The answer key is derived separately from the case annotations. It describes routine, dated reports with a unique active patient and known recipients as eligible unless marked for review. A real clinic can choose a different policy. The current test policy holds uncorroborated OCR dates, so image-only editions can show missed filings by design.
+The harness invokes the [office pipeline](document-processing.md) for decoding, triage, page classification, identity extraction, chart matching and proposal checks. Only the adapter supplies fictional charts and routes. The mock checks the current revision, duplicate state, simulated owner, recipients and receipt. It can refuse stale work or lose the acknowledgement after committing. The answer key is derived separately from the case annotations. It includes all enabled document types with a date, a unique active patient and verified routing unless marked for review. A real clinic can choose a different policy. The current test policy holds uncorroborated OCR dates, so image-only editions can show missed assignments by design.
 
-Use this corpus for development and regression testing. Local rules have been refined against it. Its results describe this test collection only. Staff still need to evaluate representative local cases under a separately authorized shadow workflow. No pass score, sample count or elapsed period grants filing authority.
+Use this corpus for development and regression testing. Local rules have been refined against it. Its results describe this test collection only. Staff still need to evaluate representative local cases under a separately authorized shadow workflow. No pass score, sample count or elapsed period grants assignment authority.
 
 ## Isolating the effect of inference
 

@@ -3,57 +3,59 @@ SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
 SPDX-License-Identifier: AGPL-3.0-only
 -->
 
-# Unattended filing
+# Unattended inbox assignment
 
-[Project guide](../README.md) · [Technical architecture](technical-architecture.md) · [CARLOS transaction](carlos-transaction.md) · [Example exchange](../examples/unattended-filing.json)
+[Project guide](../README.md) · [Technical architecture](technical-architecture.md) · [Assignment rules](functional-spec.md#6-assign-to-the-provider-inbox) · [Provider copies](running.md#provider-copies)
 
-**Automatic mode files an eligible document without waiting for a person to approve that document.** The clinic authorizes a narrow profile in advance. MOAI evaluates each submission, files it, verifies the exact effects and assigns a subsequent office check. Clinical review and acknowledgement remain with the care team. The office check cannot sign a result or mark a provider's inbox item read.
+**Automatic mode sends an eligible document to the provider’s inbox for review.** The clinic authorizes a profile in advance. MOAI verifies the patient, assigns the original unread to the approved recipients and creates an office check locally. Assignment makes no change to the patient’s chart. Clinical review and acknowledgement remain with the care team. The office check cannot sign a result or mark a provider's inbox item read.
 
-All nine CARLOS patient types and enabled clinic types can qualify. A completed coverage decision and an insurer’s form requesting a signature may identify the same patient and type. Only the completed decision can proceed if the other checks pass. Leave the form in the inbox with a review comment. A successful filing receives no comment.
+All nine CARLOS patient types and enabled clinic types can qualify. A completed coverage decision and an insurer’s form requesting a signature may identify the same patient and type. Only the completed decision can proceed if the other checks pass. Leave the form in the inbox with a review comment. A successful assignment receives no comment.
 
 The current pilot exercises these decisions with the training simulator and mock CARLOS. Live CARLOS access remains read-only.
 
 ### A successful run
 
-A Pending report names the same physician as ordering clinician and MRP. The verified clinic rule also requires a tracking copy. The service verifies the sole chart, adds two distinct unread provider routes, preserves the original document number and completes the one administrative membership. The office sees a verified receipt and one follow-up check. If a second chart becomes a plausible match before the commit, the original remains pending and a person gets the exception.
+A fax is addressed to clinician A and explicitly copies clinician B. The chart lists clinician C as most responsible provider (MRP). MOAI confirms the patient and verifies A and B. The receipt shows unread delivery to A and B, unchanged chart ownership and the original document intact. The explicit CC takes precedence over the default MRP copy. Clinician C receives nothing. The office check stays in MOAI.
+
+If B is ambiguous, leave the original in intake for staff. Never substitute C, silently drop B or assign only part of the fax.
 
 ## 1. What the clinic authorizes
 
 **AUTO-01 · Scope.** An authorized supervisor chooses which deployment, site, source, document family, category and routing policy may operate unattended. Each selection starts disabled. Bind the decision to the exact [document profile, clinic policy and workflow](modules.md), processing and action handler versions, EMR and adapter build, mappings and evidence rules. A shared policy cannot transfer an activation from one category to another. Record the approving actor, time and scope. The clinic may select an end date, limit the rollout or leave it open within the current grant.
 
-The clinic decides how much evidence to review. MOAI imposes no minimum document count, shadow duration, accuracy score, prescribed benchmark, reviewer count or staged rollout. Metrics help the supervisor judge the evidence. They never turn filing on or certify safety. See [Shadow review](shadow-dashboard.md) for what can be measured.
+The clinic decides how much evidence to review. MOAI imposes no minimum document count, shadow duration, accuracy score, prescribed benchmark, reviewer count or staged rollout. Metrics help the supervisor judge the evidence. They never turn assignment on or certify safety. See [Shadow review](shadow-dashboard.md) for what can be measured.
 
 | Source | Automatic action | Protection |
 | --- | --- | --- |
-| Pending | File the existing document in place and complete the selected queue membership | One unassigned stored original with the same verified ID and bytes throughout |
-| Incoming fax | File the exact submission, route and retire the source | One verified report, complete full routing, durable recovery of the original |
-| Incoming file | Attach the original to one chart under the patient-only policy | Explicitly designated source, no new provider routes, local office check |
+| Pending | Assign the existing document unread to the approved provider inboxes | Preserve document ID, original bytes and chart ownership |
+| Incoming fax | Deliver the intact submission to the approved inboxes | Release the intake item only on verified delivery |
+| Incoming file | Apply the same assignment checks | Hold if the adapter would require a new chart link |
 | Mail, refile, local upload, unknown source or known ID without worklist eligibility | Hold for authorized review | No automated create, replacement or correction |
 | Patient registration, follow-up task, clinical action | Outside this grant | Separate authority and the applicable human workflow |
 
-## 2. Safeguards for each filing
+## 2. Safeguards for each assignment
 
 **AUTO-02 · Decision.** After activation, check each submission before reservation, again before dispatch and at the EMR's protected commit. A supervisor's decision cannot supply missing chart evidence, override a permission or make an uncertain write safe to repeat.
 
 | Check | Evidence needed for this document | Otherwise |
 | --- | --- | --- |
 | Source | Stable item and revision, intact original, one eligible membership, known ownership and disposition. No conflicting claim, refile, suspected duplicate or unresolved effect. | Hold and investigate the item history |
-| Packet | Complete readable pages, one patient and one coherent document, no contradictory text or mixed recipients | Quarantine unsafe files or request manual review |
+| Packet | Complete readable pages, one patient and one coherent document, no contradictory text or conflicting destinations | Quarantine unsafe files or request manual review |
 | Patient | `confirmed` under PAT-01–03, one active chart, sufficient exact identifiers, all supplied identifiers consistent and no competing record | Hold for identity review |
 | Description | One active type, factual title and unambiguous observation date supported by the original | Review disputed fields |
-| Routing | All required recipients are unique, active, authorized and supported by evidence. Preserve existing routes. | Hold the whole filing |
+| Routing | A verified named clinician and at most one verified copy under the [copy rules](running.md#provider-copies). Preserve existing routes. | Hold the entire assignment |
 | Execution | Current profile authorization, active grant, healthy storage and audit, valid lease, any clinic-selected limits and all required adapter guarantees | Prevent dispatch and show the reason |
 | Native commit | Atomic population check, stable source and chart facts, active mappings, permission, conditional write, replay protection and verifiable result | Review a proven refusal or reconcile an uncertain effect |
 
-**AUTO-03 · Evidence.** Compare identity and metadata against visible content and current chart facts. Verify structured input provenance. Treat hidden text, tags and model output as untrusted until corroborated. Expose unreadable, missing or conflicting evidence. Never invent a character or infer a missing date. If a clinic chooses to use confidence estimates, document their meaning and calibration. A score alone cannot authorize a filing. The decision path also supports deterministic rules without a confidence setting.
+**AUTO-03 · Evidence.** Compare identity and metadata against visible content and current chart facts. Verify structured input provenance. Treat hidden text, tags and model output as untrusted until corroborated. Expose unreadable, missing or conflicting evidence. Never invent a character or infer a missing date. If a clinic chooses to use confidence estimates, document their meaning and calibration. A score alone cannot authorize an assignment. The decision path also supports deterministic rules without a confidence setting.
 
 **Review needed.** Keep the original in its inbox and follow [DOC-08](functional-spec.md#3-read-the-document) for a single review comment. Quarantining an unsafe local copy must leave the source item in place. Keep clinical escalation procedures active. A comment never acknowledges a report or replaces urgent review.
 
-**AUTO-04 · Execution.** Freeze the plan and random operation key. Enforce the plan's validity period and current grant deadline through commit. A human intervention creates a separate assisted decision under that person's authority. Never silently convert an automatic attempt into an assisted write. Verify the actual chart, bytes, metadata, routes and queue effects. Check that the receipt shows exactly the approved additions were created unread. Record the office check with local closure. CARLOS must implement the [server guarantees](carlos-transaction.md). Other targets must prove equivalent behavior.
+**AUTO-04 · Execution.** Freeze the plan and random operation key. Enforce the plan's validity period and current grant deadline through commit. A human intervention creates a separate assisted decision under that person's authority. Never silently convert an automatic attempt into an assisted write. Verify the original bytes, matched patient, unchanged chart ownership, metadata, destinations and intake effect. Require proof that exactly the approved additions were created unread and that no acknowledgement occurred. Record the office check with local closure. A server that can only [attach a document to a chart](carlos-transaction.md) cannot satisfy this task.
 
 ## 3. Review and activation
 
-**AUTO-05 · Evidence for the clinic.** Offer prospective shadow comparisons, historical replay, synthetic challenges and review of individual cases. The clinic can use any combination. Keep these results separate. Replaying an already filed record cannot become a prospective success. Preserve all arrivals and unknowns in the [coverage report](document-history.md), including cases missed by polling. Show the actual sample and elapsed time, evidence sources, disagreements, safety concerns, exclusions and unreviewed work.
+**AUTO-05 · Evidence for the clinic.** Offer prospective shadow comparisons, historical replay, synthetic challenges and review of individual cases. The clinic can use any combination. Keep these results separate. Replaying a completed assignment cannot become a prospective success. Preserve all arrivals and unknowns in the [coverage report](document-history.md), including cases missed by polling. Show the actual sample and elapsed time, evidence sources, disagreements, safety concerns, exclusions and unreviewed work.
 
 Start with differences, unlinked submissions and cases that need investigation. Staff can review any agreement or hold, select a sample, or request a separate opinion. An independent review uses the original and time-appropriate facts before revealing the prediction. Label the review method. Never treat unreviewed agreement as correctness. The clinic can use assisted operation throughout.
 
@@ -65,7 +67,7 @@ If the clinic configures a daily cap, reserve a slot atomically with the operati
 
 ## 4. Monitoring and recovery
 
-**AUTO-07 · Pause and recovery.** Stop affected dispatch on suspected wrong-chart or unauthorized disclosure, loss of a required guard or grant, an unresolved partial effect, an unverifiable write after the retry budget or failed durable audit. A shared defect warrants a wider stop. Alert the clinic lead without patient data. Continue safe readback and route new work for review. An ordinary `202` remains in flight and follows the site's escalation policy. A proven stale refusal goes to individual review.
+**AUTO-07 · Pause and recovery.** Stop affected dispatch on suspected misdelivery, unexpected chart attachment or unauthorized disclosure, loss of a required guard or grant, an unresolved partial effect, an unverifiable write after the retry budget or failed durable audit. A shared defect warrants a wider stop. Alert the clinic lead without patient data. Continue safe readback and route new work for review. An ordinary `202` remains in flight and follows the site's escalation policy. A proven stale refusal goes to individual review.
 
 Show corrections, disagreements, changing arrival coverage and changes in document mix. The clinic sets any monitoring cadence, alerts and voluntary limits. A dashboard trend cannot make an incident disappear or automatically enable writes.
 

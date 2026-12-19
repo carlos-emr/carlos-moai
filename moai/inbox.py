@@ -16,9 +16,9 @@ _CHECKS = (
     ("Check for missing document content", "Verify the reports and attachments."),
     ("Conflicting reports or incomplete enclosures", "Verify the reports and attachments."),
     ("Check additional pages for another document", "Check for multiple documents."),
-    ("Previously received document", "Check for a duplicate before filing."),
-    ("Identical content seen in another submission", "Check for a duplicate before filing."),
-    ("No confirmed chart match", "Confirm the patient before filing."),
+    ("Previously received document", "Check for a duplicate before routing."),
+    ("Identical content seen in another submission", "Check for a duplicate before routing."),
+    ("No confirmed chart match", "Confirm the patient before routing."),
     ("Confirm chart uniqueness with authorized staff", "Confirm there is only one matching chart."),
     ("No verified recipient list", "Confirm the intended recipient."),
     ("Confirm the intended recipient", "Confirm the intended recipient."),
@@ -53,5 +53,5 @@ def review_comment(plan):
         "Junk": "Possible junk fax. Check all pages.",
         "Office": "Check this office correspondence.",
         "Uncertain": "Check the entire packet before deciding where it belongs.",
-    }.get(plan.get("mail"), "Check the original before filing.")
+    }.get(plan.get("mail"), "Check the original before routing.")
     return f"MOAI review needed. {instruction}"

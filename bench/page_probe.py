@@ -50,7 +50,7 @@ PACKET_TEXT = {
 def cohort(root):
     groups = {}
     for key, record, _ in generate("native", 42, 1):
-        if expected(record)["action"] != "File" or record["id"].startswith("safe"):
+        if expected(record)["action"] != "Assign" or record["id"].startswith("safe"):
             continue
         pages = json.loads((root / (key + ".json")).read_text())
         body = [p for p in pages if not inference.COVER.search(fold(p["text"][:1000]))]

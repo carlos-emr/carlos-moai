@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from moai import ledger, workflow
+from moai.adapters import simulator
 from moai.models import Document
 
 
@@ -30,22 +31,23 @@ class Command(BaseCommand):
             [
                 None,
                 {},
-                {"recipients": ["A17"]},
-                {"action": "Hold", "queue": "Retained"},
+                {"action": "File", "provider": None, "queue": "Completed"},
+                {"action": "Hold", "provider": None, "recipients": [], "queue": "Retained"},
                 {"chart": None},
-                {"date": "2026-04-11"},
+                {"provider": "Q04", "recipients": ["A17", "Q04"]},
             ]
         ):
             doc = self.add(user, "shadow")
             if delta is not None:
                 actual = dict(
-                    action="File",
+                    action="Assign",
                     chart="73001",
                     date="2026-04-12",
                     type="radiology",
                     title="Left wrist radiograph",
-                    queue="Completed",
-                    recipients=["A17", "Q04"],
+                    queue="Provider inbox",
+                    provider=simulator.ADDRESSEE,
+                    recipients=simulator.recipients(),
                 )
                 workflow.observe(
                     doc, user, doc.work.version, {**actual, **delta}, f"SIM-{index}", "Simulator"

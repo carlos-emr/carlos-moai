@@ -15,6 +15,7 @@ x-app: &app
     - clinic:/data
   environment:
     MOAI_DEMO: ${MOAI_DEMO:-0}
+    MOAI_COPY_MRP: ${MOAI_COPY_MRP:-1}
     MOAI_CLINIC: ${MOAI_CLINIC:-Local clinic}
     MOAI_HOSTS: ${MOAI_HOSTS:-localhost,127.0.0.1,[::1]}
     MOAI_HTTPS: ${MOAI_HTTPS:-0}

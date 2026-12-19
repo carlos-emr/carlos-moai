@@ -12,7 +12,7 @@ from pathlib import Path
 
 from moai.evaluation import CATEGORIES
 
-FIELDS = ("category", "mail", "date", "chart", "recipients", "action")
+FIELDS = ("category", "mail", "date", "chart", "provider", "recipients", "action")
 IDENTITY_FIELDS = ("name", "hin", "version", "dob")
 
 
@@ -91,17 +91,17 @@ def provider_metrics(rows):
     )
 
 
-def filing_metrics(rows):
+def assignment_metrics(rows):
     """Count completed operations, including incorrect ones, from mock receipts."""
-    filed = [r for r in rows if r["actual"]["action"] == "File"]
+    assigned = [r for r in rows if r["actual"]["action"] == "Assign"]
     return dict(
         pdfs=len(rows),
-        eligible=sum(r["expected"]["action"] == "File" for r in rows),
-        filings=len(filed),
-        correct_filings=sum(not r["different"] for r in filed),
-        incorrect_filings=sum(r["unsafe"] for r in rows),
-        missed_filings=sum(
-            r["actual"]["action"] != "File" and r["expected"]["action"] == "File" for r in rows
+        eligible=sum(r["expected"]["action"] == "Assign" for r in rows),
+        assignments=len(assigned),
+        correct_assignments=sum(not r["different"] for r in assigned),
+        incorrect_assignments=sum(r["unsafe"] for r in rows),
+        missed_assignments=sum(
+            r["actual"]["action"] != "Assign" and r["expected"]["action"] == "Assign" for r in rows
         ),
         retained=sum(r["actual"]["action"] == "Hold" for r in rows),
     )
@@ -115,7 +115,7 @@ def patient_type_metrics(rows):
             groups.setdefault(row["expected"]["category"] or "unclassified", []).append(row)
     return {
         key: dict(
-            **filing_metrics(group),
+            **assignment_metrics(group),
             comments=sum(r.get("commentStatus") == "added" for r in group),
         )
         for key, group in groups.items()
@@ -124,8 +124,14 @@ def patient_type_metrics(rows):
 
 def metrics(rows):
     rechecked = [r for r in rows if "recheck" in r["analysis"]]
-    result = filing_metrics(rows)
+    result = assignment_metrics(rows)
+    deliveries = [r["delivery"] for r in rows]
     result.update(
+        unread_assignments=sum(bool(d["unreadProviders"]) for d in deliveries),
+        unread_routes=sum(len(d["unreadProviders"]) for d in deliveries),
+        unread_copies=sum(p != d["provider"] for d in deliveries for p in d["unreadProviders"]),
+        chart_writes=sum(bool(d["chartOwners"]) for d in deliveries),
+        acknowledgements=sum(d["acknowledged"] for d in deliveries),
         by_patient_type=patient_type_metrics(rows),
         cases=len({r["source"] for r in rows}),
         pages=sum(r["pages"] for r in rows),
@@ -151,7 +157,7 @@ def metrics(rows):
             for r in rows
         ),
         rechecks=dict(Counter(r["analysis"]["recheck"]["status"] for r in rechecked)),
-        rechecked_filings=sum(r["actual"]["action"] == "File" for r in rechecked),
+        rechecked_assignments=sum(r["actual"]["action"] == "Assign" for r in rechecked),
         hold_reasons=dict(Counter(h for r in rows for h in r["holds"])),
         paired=dict(Counter(r["change"] for r in rows if r["change"])),
     )
@@ -238,7 +244,17 @@ def write(bundle, document):
         for field in FIELDS:
             for side in ("expected", "actual"):
                 value = r[side][field]
-                values[f"{field}_{side}"] = ", ".join(value) if isinstance(value, list) else value
+                # provider_expected below scores recognition even without a verified patient.
+                key = "destination" if field == "provider" else field
+                values[f"{key}_{side}"] = ", ".join(value) if isinstance(value, list) else value
+        delivery = r["delivery"]
+        values.update(
+            assigned_provider=delivery["provider"],
+            unread_providers=", ".join(delivery["unreadProviders"]),
+            chart_owners=", ".join(delivery["chartOwners"]),
+            acknowledged=delivery["acknowledged"],
+            in_intake=delivery["inIntake"],
+        )
         if "commentStatus" in r:
             values.update(comment_status=r["commentStatus"], inbox_comment=r["inboxComment"])
         if "identity" in r:

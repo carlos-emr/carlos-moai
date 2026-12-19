@@ -3,9 +3,10 @@
 
 """One synthetic CARLOS worklist per test. No transport or clinic database."""
 
+from moai import providers
 from moai.evaluation import CATEGORIES
 from moai.identity import normalized
-from moai.skills import ready_to_file
+from moai.skills import ready_to_assign
 
 from .patients import directory
 
@@ -30,20 +31,24 @@ class MockCarlos:
             )
         ]
 
-    def __init__(self, r, content):
+    def __init__(self, r, content, *, copy_primary_provider=True):
         self.data = content
         self.revision = 1
-        self.in_inbox = True
+        self.in_intake = True
+        self.copy_primary_provider = copy_primary_provider
+        self.provider = ""
+        self.unread_providers = []
+        self.acknowledged = False
         self.receipts = {}
         self.comments = []
         self.review_note = ""
         self.review_revision = None
         self.scenario = r.get("scenario", "")
         self.owners = []
-        self.roster = r["roster"]
+        self.roster = [p for p in r["roster"] if p.get("active", True)]
         self.providers = {p["providerNo"] for p in self.roster}
         self.received_before = self.scenario == "duplicate"
-        self.patients = directory(r["seed"], r["iteration"], len(self.roster))
+        self.patients = directory(r["seed"], r["iteration"], len(r["roster"]))
         self.charts = {p["demographicNo"]: p for p in self.patients}
 
     def list_types(self):
@@ -59,7 +64,7 @@ class MockCarlos:
 
     def add_review_comment(self, version, text):
         """One MOAI comment on this submission. Preserve staff notes and queue membership."""
-        if not self.in_inbox or self.owners or not text:
+        if not self.in_intake or self.owners or self.unread_providers or not text:
             return False
         if self.review_note:
             return self.review_revision == version and self.review_note == text
@@ -73,24 +78,35 @@ class MockCarlos:
         self.revision += 1
         return True
 
-    def file(self, operation, version, plan):
+    def delivery(self):
+        """Read back the simulated inbox and chart state independently of any receipt."""
+        return dict(
+            provider=self.provider,
+            unreadProviders=self.unread_providers.copy(),
+            chartOwners=self.owners.copy(),
+            acknowledged=self.acknowledged,
+            inIntake=self.in_intake,
+        )
+
+    def assign(self, operation, version, plan):
         if operation in self.receipts:
             return self.receipts[operation]
         if self.scenario == "stale":
             self.revision += 1
         valid = (
             version == self.revision
-            and self.in_inbox
+            and self.in_intake
             and not self.owners
+            and not self.unread_providers
+            and not self.acknowledged
             and not self.received_before
-            and ready_to_file(plan)
+            and ready_to_assign(plan)
             and plan["type"] in self.list_types()
             and CATEGORIES.get(plan["category"], {}).get("native") == plan["type"]
             # Emulate the server's permissions. Only the scorer knows the
             # intended recipient, so a wrong but valid route remains visible.
             and plan["chart"] in self.charts
-            and self.charts[plan["chart"]]["providerNo"] in plan["recipients"]
-            and set(plan["recipients"]) <= self.providers
+            and plan["provider"] in self.providers
             and sum(
                 p["patientStatus"] == "AC"
                 for p in self.patients
@@ -100,15 +116,34 @@ class MockCarlos:
         )
         if not valid:
             return None
-        self.owners.append(plan["chart"])
-        self.in_inbox = False
+        # Recheck named destinations against the roster, including any explicit copy.
+        review = plan.get("providerReview", {})
+        verified = providers.review(review.get("mentions", []), self.roster)
+        if (
+            verified["selected"] != plan["provider"]
+            or review.get("selected") != plan["provider"]
+            or verified.get("explicitCopy") != review.get("explicitCopy")
+            or verified.get("copy") != review.get("copy")
+        ):
+            return None
+        destinations = {plan["provider"]}
+        if verified.get("explicitCopy"):
+            destinations.add(verified.get("copy", plan["provider"]))
+        elif self.copy_primary_provider:
+            primary = self.charts[plan["chart"]].get("providerNo")
+            if primary not in self.providers:
+                return None
+            destinations.add(primary)
+        if plan["recipients"] != sorted(destinations):
+            return None
+        self.provider = plan["provider"]
+        self.unread_providers = sorted(destinations)
+        self.in_intake = False
         self.revision += 1
-        self.receipts[operation] = {
-            k: plan[k] for k in ("chart", "type", "date", "recipients", "queue")
-        }
+        self.receipts[operation] = self.delivery()
         if self.scenario == "lost-response":
             raise TimeoutError
         return self.receipts[operation]
 
-    def filing_details(self, operation):
+    def assignment_details(self, operation):
         return self.receipts.get(operation)

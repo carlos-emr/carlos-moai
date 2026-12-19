@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 {% endcomment %}
 {% block title %}Shadow review{% endblock %}
 {% block body %}
-<div class="heading"><div><h1>Shadow review</h1><p>Compare sealed proposals with independently recorded outcomes.</p></div>
+<div class="heading"><div><h1>Shadow review</h1><p>Compare provider inbox assignments, chart filings and holds against sealed proposals.</p></div>
 <button data-open="intake"><svg><use href="#plus"/></svg>Add document</button></div>
 <div class="metrics">
 <a href="?tab=all"><span>Shadow cases</span><strong>{{ counts.total|default:0 }}</strong></a>
@@ -23,8 +23,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 <section class="panel scroll"><table>
 <thead><tr><th>Case</th><th>MOAI</th><th>Actual</th><th>Comparison</th><th>Review</th><th></th></tr></thead><tbody>
 {% for r in rows %}<tr><td><a class="doc" href="{% url 'detail' r.doc.pk %}"><i><svg><use href="#compare"/></svg></i><span>{{ r.doc.reference }}<small>{{ r.doc.created|date:"M j, H:i" }} · {{ r.doc.source|capfirst }}</small></span></a></td>
-<td>{% if r.observation %}{{ r.doc.prediction.fields.action }}{% else %}Sealed{% endif %}</td>
-<td>{{ r.observation.fields.action|default:"—" }}{% if r.observation %}<small>{{ r.observation.origin }}</small>{% endif %}</td>
+<td>{% if r.observation %}{{ r.proposal|default:"Unknown" }}{% else %}Sealed{% endif %}</td>
+<td>{{ r.actual|default:"—" }}{% if r.observation %}<small>{{ r.observation.origin }}</small>{% endif %}</td>
 <td><span class="pill {{ r.key }}">{{ r.status }}</span>{% if r.diffs %}<small>{{ r.diffs|join:", " }}</small>{% endif %}</td>
 <td>{% if r.finding %}{{ r.finding.finding|capfirst }}{% elif r.observation %}Unreviewed{% else %}—{% endif %}</td>
 <td><a class="icon" aria-label="Compare {{ r.doc.reference }}" href="{% url 'detail' r.doc.pk %}"><svg><use href="#arrow"/></svg></a></td></tr>

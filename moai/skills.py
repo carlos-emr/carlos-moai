@@ -475,49 +475,53 @@ def match_patient(facts, candidates):
     return identity.match(facts.pop("subject"), candidates)
 
 
-def propose(pages, categories, *, trusted=False, candidates=(), recipients=()):
-    return plan(describe(pages, categories, trusted), candidates, recipients)
+def propose(pages, categories, *, trusted=False, candidates=(), recipients=(), provider=""):
+    return plan(describe(pages, categories, trusted), candidates, recipients, provider=provider)
 
 
-def ready_to_file(plan):
-    """Check the complete proposal independently of which patient type is enabled."""
+def ready_to_assign(plan):
+    """A patient match is evidence. Only a provider inbox can be the destination."""
     if not isinstance(plan, dict):
         return False
     recipients = plan.get("recipients")
-    required = ("category", "type", "title", "chart", "date")
+    required = ("category", "type", "title", "chart", "date", "provider")
     return bool(
         plan.get("mail") == "Patient"
-        and plan.get("action") == "File"
-        and plan.get("queue") == "Completed"
+        and plan.get("action") == "Assign"
+        and plan.get("queue") == "Provider inbox"
         and plan.get("holds") == []
         and not plan.get("reviewComment")
+        and not plan.get("inboxComment")
         and all(isinstance(plan.get(k), str) and plan[k].strip() for k in required)
         and plan["category"].strip().casefold() not in ("office", "junk", "uncertain", "unknown")
         and dates.normalized(plan["date"]) == plan["date"]
         and isinstance(recipients, list)
-        and recipients
-        and all(isinstance(r, str) and r.strip() for r in recipients)
+        and 1 <= len(recipients) <= 2
+        and all(isinstance(r, str) and r.strip() and r not in ("0", "-1") for r in recipients)
+        and len(set(recipients)) == len(recipients)
+        and plan["provider"] in recipients
     )
 
 
-def plan(facts, candidates, recipients):
+def plan(facts, candidates, recipients, *, provider):
     if facts.get("basis") == "triage" or facts["mail"] != "Patient":
         facts.pop("subject")
-        facts.update(chart="", recipients=[], queue="Retained", action="Hold")
+        facts.update(chart="", provider="", recipients=[], queue="Retained", action="Hold")
         return facts
     chart = match_patient(facts, candidates)
     if not chart:
         facts["holds"].append("No confirmed chart match")
-    if not recipients:
+    if not recipients or provider not in recipients:
         facts["holds"].append("No verified recipient list")
     facts.update(
         chart=chart,
+        provider=provider if recipients else "",
         recipients=sorted(set(recipients)),
-        queue="Completed",
-        action="Hold" if facts["holds"] else "File",
+        queue="Provider inbox",
+        action="Hold" if facts["holds"] else "Assign",
     )
-    if not ready_to_file(facts):
+    if not ready_to_assign(facts):
         if not facts["holds"]:
-            facts["holds"].append("Check the patient filing details")
+            facts["holds"].append("Check the inbox assignment details")
         facts.update(action="Hold", queue="Retained")
     return facts

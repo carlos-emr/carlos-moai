@@ -5,6 +5,7 @@ from django import forms
 from django.core.validators import RegexValidator
 
 from .models import Category
+from .workflow import ACTIONS
 
 
 class Correction(forms.Form):
@@ -25,22 +26,38 @@ class Actual(forms.Form):
         required=False,
     )
     action = forms.ChoiceField(
-        choices=[("File", "Filed"), ("Hold", "Held")], label="Staff decision"
+        choices=[("", "Choose an outcome"), *ACTIONS.items()], label="Staff decision"
     )
-    chart = forms.CharField(required=False, max_length=60, label="Chart reference")
+    chart = forms.CharField(
+        required=False,
+        max_length=60,
+        label="Patient reference",
+        help_text="For an inbox assignment, enter the patient match used for verification.",
+    )
     type = forms.CharField(required=False, max_length=60, label="Recorded type")
     title = forms.CharField(required=False, max_length=255, label="Description")
     date = forms.DateField(
         required=False, widget=forms.DateInput(attrs={"type": "date"}), label="Observation date"
     )
+    provider = forms.CharField(
+        required=False,
+        max_length=60,
+        label="Assigned provider number",
+        help_text="Enter the main recipient of an unread provider inbox assignment.",
+    )
     recipients = forms.CharField(
         required=False,
         max_length=300,
-        label="Recipients",
-        help_text="Separate provider numbers with commas.",
+        label="All recipient numbers",
+        help_text="Include the assigned provider and any copies, separated by commas.",
     )
     queue = forms.ChoiceField(
-        choices=[("", "Unknown"), ("Completed", "Completed"), ("Retained", "Retained")],
+        choices=[
+            ("", "Unknown"),
+            ("Provider inbox", "Provider inbox"),
+            ("Completed", "Completed"),
+            ("Retained", "Retained"),
+        ],
         required=False,
     )
     reference = forms.CharField(

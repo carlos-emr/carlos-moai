@@ -5,7 +5,7 @@
 
 from collections import Counter
 
-from .workflow import compare
+from .workflow import ACTIONS, compare
 
 
 def results(docs, view="all"):
@@ -30,13 +30,18 @@ def results(docs, view="all"):
         totals[key] += 1
         if finding:
             totals["reviewed"] += 1
+        proposal = None
         if obs and hasattr(doc, "prediction"):
-            totals[doc.prediction.fields["action"]] += 1
+            action = doc.prediction.fields["action"]
+            totals[action] += 1
+            proposal = ACTIONS.get(action)
         if view in ("all", key) or (view == "open" and obs and not finding):
             rows.append(
                 {
                     "doc": doc,
                     "observation": obs,
+                    "proposal": proposal,
+                    "actual": ACTIONS.get(obs.fields.get("action")) if obs else None,
                     "finding": finding,
                     "status": status,
                     "key": key,

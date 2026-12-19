@@ -153,14 +153,16 @@ def reserve(doc, actor=None, changes=None, session_expiry=None):
         or doc.mode != mode
         or doc.work.state != "review"
     ):
-        raise Conflict("This item cannot be filed in the current mode.")
+        raise Conflict("This item cannot be assigned in the current mode.")
     if automatic and (not automatic_enabled() or doc.snapshot.get("epoch") != auth.control_epoch):
         raise Conflict("Automation is paused or the profile changed.")
     if not automatic and not (actor.is_active and actor.is_staff):
         raise Conflict("A current reviewer account is required.")
     proposal = doc.prediction.fields
-    if doc.prediction.epoch != auth.control_epoch or not skills.ready_to_file(proposal):
+    if doc.prediction.epoch != auth.control_epoch or not skills.ready_to_assign(proposal):
         raise Conflict("The proposal is on hold or the configuration changed.")
+    if not simulator.valid_route(proposal):
+        raise Conflict("The inbox destination or copy policy changed.")
     if not active_type(doc, proposal):
         raise Conflict("The selected document type is no longer active.")
     if execute(
@@ -169,7 +171,7 @@ def reserve(doc, actor=None, changes=None, session_expiry=None):
         auth.pk,
         doc.work.submission,
     ):
-        raise Conflict("This submission already has a filing. Check its receipt.")
+        raise Conflict("This submission already has a recorded action. Check its receipt.")
     now = timezone.now()
     expiry = now + timedelta(minutes=5 if automatic else 15)
     if session_expiry is not None:
@@ -186,15 +188,17 @@ def reserve(doc, actor=None, changes=None, session_expiry=None):
         if automatic or set(changes) - {"title", "date"}:
             raise Conflict("Invalid change to the approved plan.")
         plan.update(changes)
-        if not skills.ready_to_file(plan):
+        if not skills.ready_to_assign(plan):
             raise Conflict("Review the title and observation date.")
+    # Existing SQLite ledgers use the file family as the exclusive document slot.
+    # The distinct step, action and dispatch checks exclude legacy chart-filing plans.
     filing = Filing.objects.create(document=doc, reviewer=actor, plan=plan)
     ref = filing.pk.bytes
     activation = Policy.objects.get(pk=1).activation.bytes if automatic else None
     execute(
         """INSERT INTO decision(scope_id,work_id,decision_id,profile_revision,step_key,effect,purpose,
                 control_epoch,mode,principal_id,reviewer_id,activation_id,plan_ref,plan_digest,issued_at,expires_at)
-                VALUES(%s,%s,%s,%s,'file-document','file',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                VALUES(%s,%s,%s,%s,'assign-provider-inbox','file',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
         auth.pk,
         doc.work_id,
         ref,
@@ -225,7 +229,7 @@ def reserve(doc, actor=None, changes=None, session_expiry=None):
         doc.reason = ""
         doc.save(update_fields=["reason"])
     advance(doc, "applying")
-    audit("file.reserve", actor, doc, mode, filing.pk)
+    audit("inbox.reserve", actor, doc, mode, filing.pk)
     return filing
 
 
@@ -251,11 +255,13 @@ def refused(filing, prior, code):
     doc.reason = "No change was made. The approval expired or was withdrawn."
     doc.save(update_fields=["reason"])
     advance(doc, "review")
-    audit("file.refused", None, doc, code, filing.pk)
+    audit("inbox.refused", None, doc, code, filing.pk)
 
 
 @transaction.atomic
 def next_dispatch():
+    from .adapters import simulator
+
     rows = execute("""SELECT operation_id,control_epoch,expires_at,plan_digest FROM operation
                     JOIN decision USING(scope_id,decision_id) WHERE state='reserved'
                     ORDER BY changed_at LIMIT 1""")
@@ -276,14 +282,15 @@ def next_dispatch():
         or not settings.DEMO
         or not doc.simulated
         or doc.mode not in ("automatic", "assisted")
-        or not skills.ready_to_file(filing.plan)
+        or not skills.ready_to_assign(filing.plan)
+        or not simulator.valid_route(filing.plan)
         or not active_type(doc, filing.plan)
     ):
         refused(filing, "reserved", "invalidated")
         return False
     mark(filing, "reserved", "sending")
     advance(doc, "verify")
-    audit("file.send", actor, doc, "simulator", filing.pk)
+    audit("inbox.send", actor, doc, "simulator", filing.pk)
     return filing
 
 
@@ -318,7 +325,7 @@ def record(filing, receipt):
             clock() + 86400000,
         )
         advance(doc, "closed")
-        audit("file.verified", None, doc, "verified", filing.pk)
+        audit("inbox.verified", None, doc, "verified", filing.pk)
     else:
         mark(filing, row, "uncertain")
         advance(doc, "reconcile")
@@ -326,7 +333,7 @@ def record(filing, receipt):
         row.stopped = True
         row.control_epoch += 1
         row.save(update_fields=["stopped", "control_epoch"])
-        audit("file.hold", None, doc, "uncertain", filing.pk)
+        audit("inbox.hold", None, doc, "uncertain", filing.pk)
 
 
 def reconcile():
@@ -352,7 +359,7 @@ def dispatch():
     if not filing:
         return filing is False
     try:
-        receipt = simulator.file(filing.document, filing.pk, filing.plan)
+        receipt = simulator.assign(filing.document, filing.pk, filing.plan)
     except Exception:
         receipt = simulator.lookup(filing.pk)
     record(filing, receipt)

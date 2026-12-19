@@ -73,6 +73,7 @@ class Access(TestCase):
             "title",
             "date",
             "chart",
+            "provider",
             "recipients",
             "queue",
         ):
@@ -83,6 +84,11 @@ class Access(TestCase):
                 with self.assertRaises(ledger.Conflict):
                     ledger.reserve(doc)
         for change in (
+            {"action": "File", "queue": "Completed"},
+            {"provider": "Q04"},
+            {"recipients": ["A17", "Q04", "X"]},
+            {"recipients": ["A17", "A17"]},
+            {"recipients": ["Q04"]},
             {"mail": "Junk"},
             {"mail": "Office"},
             {"mail": "Uncertain"},

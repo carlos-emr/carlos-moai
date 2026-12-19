@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 [Project guide](../README.md) · [Architecture](technical-architecture.md) · [Example workflow](../examples/document-workflow.json) · [Adapter contract](emr-adapters.md)
 
-The example clinic has added a `referral` category and confirmed a matching local type. It files referrals and radiology reports from the same queue. Both use the same routing policy. Only a verified referral leads to a proposed follow-up for staff approval. The [document profiles](../examples/document-profiles.json) and [workflow](../examples/document-workflow.json) show this setup.
+The default task is [provider inbox assignment](functional-spec.md#6-assign-to-the-provider-inbox). It preserves chart ownership. The example clinic illustrates a separate chart-filing design. It has added a `referral` category and confirmed a matching local type. It files referrals and radiology reports from the same queue. Both use the same routing policy. Only a verified referral leads to a proposed follow-up for staff approval. The [document profiles](../examples/document-profiles.json) and [workflow](../examples/document-workflow.json) show this setup.
 
 **One application owns the safeguards.** MOAI enforces authentication, access and privacy, patient identity, mandatory holds, approvals, duplicate protection, transaction boundaries, audit, reconciliation and emergency stops. The receiving EMR still enforces its own permissions and commit checks. Modules can add restrictions. None can grant authority, override a refusal, silence an incident or mark its own operation complete.
 
@@ -30,12 +30,13 @@ OCR engines and model providers sit behind skills. Keep identity confirmation, r
 
 | Built-in task | Inputs and result | Allowed live behavior |
 | --- | --- | --- |
+| `assign-provider-inbox` | Verified patient, original, named provider and optional authorized copy → unread delivery | Simulation and mock only in the pilot. No chart link or clinical acknowledgement. |
 | `file-document` | Verified source, identity, description and routing → `file` | Assisted or explicitly authorized unattended filing. Pending and incoming are variants of the same task. |
 | `import-document` | Proven new external original and destination → `import` | Assisted only. Mutually exclusive with filing the same original. |
 | `register-patient` | Reviewed intake, duplicate search and assignment → `register` | Assisted only. Never inferred from an unmatched fax. |
 | `create-follow-up` | Verified chart, purpose, approved recipient and template → `task` | Assisted only. Reusable after filing or intake. Verify the exact task, or show a separate local handoff. |
 
-Keep attachment, routing, queue completion and byte preservation together in the protected filing transaction. The local office check stays part of verified filing. An EMR follow-up is separate.
+For the separate chart-filing design, keep attachment, routing, queue completion and byte preservation together in the protected filing transaction. The local office check stays part of verified filing. An EMR follow-up is separate.
 
 **MOD-03 · Workflows order the steps.** A workflow connects skills and tasks. Steps can also run alone when their inputs are available. Staff can start a follow-up on a verified existing document without filing it again.
 

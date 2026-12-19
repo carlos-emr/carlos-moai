@@ -19,9 +19,17 @@ Choose a local supervisor username, optional email and a strong password. No pre
 
 1. Open **Shadow review**. Compare a discrepancy with the original and record a finding. On a new case, staff record the outcome before MOAI reveals its proposal. Later observations preserve earlier evidence.
 2. Use **Add document** to upload a synthetic PDF, JPEG, PNG or TIFF up to 25 MiB. Try [the synthetic report](../examples/synthetic-report.pdf). Even a byte-identical upload cannot become a trusted simulation. Archive only the local preview.
-3. Check **Possible junk** for flagged uploads. Inspect the page evidence. Marketing signals mixed with patient details require review. A flag cannot file, discard or delete a fax. In shadow mode, record the actual mail class to expose a false flag even when both dispositions are held.
-4. Choose **Use sample report** to simulate assisted filing, then check the receipt in **Office checks**. A supervisor can choose **Enable unattended simulation** in Settings and add a new sample. The built-in sample is a radiology report. The same policy applies to all enabled patient types. Use the [mock benchmark](benchmark.md) to test other documents. Flag a correction to pause. Older approvals cannot cross a configuration change.
+3. Check **Possible junk** for flagged uploads. Inspect the page evidence. Marketing signals mixed with patient details require review. A flag cannot route, discard or delete a fax. In shadow mode, record the actual mail class to expose a false flag even when both dispositions are held.
+4. Choose **Use sample report** to simulate inbox assignment, then check the receipt in **Office checks**. Verify the unread destination and the absence of a chart attachment. A supervisor can choose **Enable unattended simulation** in Settings and add a new sample. The built-in sample is a radiology report. The same policy applies to all enabled patient types. Use the [mock benchmark](benchmark.md) to test other documents. Flag a correction to pause. Older approvals cannot cross a configuration change.
 5. Open **Settings** to review the [nine CARLOS types](../defaults/carlos/document-types.json). Add local terms as literal comma-separated phrases. Guidance is descriptive. The rules use the phrases. Unclear documents stay unclassified. Junk and office mail have separate labels outside the chart taxonomy.
+
+### Provider copies
+
+Use the verified addressee as the primary destination. When **Copy to** is the only named destination, that clinician is the addressee. An explicit CC alongside the addressee overrides the default copy policy. If the two names resolve to different clinicians, send one unread copy to the verified CC. If they resolve to the same clinician, deliver only once. Never add a third recipient.
+
+Without a separate CC field, the default `MOAI_COPY_MRP=1` copies the patient’s verified most responsible provider (MRP) if different from the addressee. Deduplicate by provider number. If any required destination cannot be verified, keep the original in intake for review. The MRP cannot substitute for a missing addressee or an unresolved CC.
+
+Set `MOAI_COPY_MRP=0` at startup to disable the default MRP copy. This leaves explicit CCs in effect. Use the same value for the web and worker processes. In the training fixture, `A17` is the addressee and `Q04` is the additional clinician. The local office check creates no inbox copy. The simulator and mock exercise delivery only. The connected app cannot write to CARLOS.
 
 ## Local inference
 
@@ -78,9 +86,9 @@ export MOAI_CARLOS_FILE=/absolute/protected/carlos-read.json
 docker compose -f compose.yaml -f compose.carlos.yaml up -d --no-build --wait web worker
 ```
 
-Only the web service receives the file. The adapter checks the expected provider using `GET /oauth/info` and reads an authorized stored ID with `GET /document/{id}/content` beneath the deployment's `/ws/services` root. A site with the proposed worklist extension may explicitly set `worklists` to true for the catalog and exact stored-item readback. Current readback leaves filing chronology unknown. Staff can always record an independently observed outcome locally.
+Only the web service receives the file. The adapter checks the expected provider using `GET /oauth/info` and reads an authorized stored ID with `GET /document/{id}/content` beneath the deployment's `/ws/services` root. A site with the proposed worklist extension may explicitly set `worklists` to true for the catalog and exact stored-item readback. The optional [assigned-state readback](carlos-driver.md#2-beta-11-mappings) can supply inbox evidence for a stored document. Current chart metadata alone cannot verify unread assignment or establish its timing. Staff can always record an independently observed outcome locally.
 
-Before enabling provider matching, set `providerRoster` to the clinic-approved CARLOS provider numbers, each mapped to a list of approved full-name aliases. Include the responsible providers for charts at this clinic. Use an empty list when a doctor has no aliases. In the example, only Q04 and A17 are eligible, and the clinic has verified that Kate Patel is an alias for A17. Replace all example values. Keep this file protected and review it when providers join, leave or change names. Never put a billing number or an initial in the alias list.
+Before enabling provider matching, set `providerRoster` to the clinic-approved CARLOS provider numbers, each mapped to a list of approved full-name aliases. Include authorized recipients and any clinicians who may receive a copy. Use an empty list when a doctor has no aliases. In the example, only Q04 and A17 are eligible, and the clinic has verified that Kate Patel is an alias for A17. Replace all example values. Keep this file protected and review it when providers join, leave or change names. Never put a billing number or an initial in the alias list.
 
 Leaving the map empty or absent keeps recipients unverified. A missing configured account, a malformed response or a duplicate provider number prevents the lookup from completing. Check that the approved accounts are still active and visible to the reader before retrying.
 
@@ -90,7 +98,7 @@ The optional [Playwright reader](../moai/adapters/stored_view.py) covers missing
 
 ## Scope and storage
 
-The pilot handles manual input, local suggestions, read-only directory checks, original page review, per-case shadow evidence and simulated filing. The benchmark exercises fictional chart matching in isolation. The office app cannot sweep native queues, import charts, register patients, create follow-ups or write to CARLOS. The design documents cover these future workflows, the broader module registry and additional storage providers. No remote inference is configured.
+The pilot handles manual input, local suggestions, read-only directory checks, original page review, per-case shadow evidence and simulated inbox assignment. The benchmark exercises fictional chart matching in isolation. The office app cannot sweep native queues, import charts, register patients, create follow-ups or write to CARLOS. The design documents cover these future workflows, the broader module registry and additional storage providers. No remote inference is configured.
 
 Each installation stores its SQLite ledger, session signing key and protected document vault together in the local `/data` volume. Do not share a volume between deployments or place it on a network drive. Stop web and worker before copying the complete volume for an offline backup. The example Compose files provide no disk encryption or external TLS endpoint. Before any clinical use, validate the integration and access model, configure encrypted storage and backups, test restore and retention, and complete the clinic's privacy and operational review. Only set `MOAI_HTTPS=1` behind a trusted HTTPS proxy that overwrites the forwarded protocol header. Set `MOAI_HOSTS` to the permitted host names.
 

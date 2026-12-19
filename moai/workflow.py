@@ -25,13 +25,19 @@ from .models import Category, Document, Observation, Prediction, Review, Work
 
 Conflict = ledger.Conflict
 MODES = ("preview", "shadow")
+ACTIONS = {
+    "Assign": "Assign to provider inbox",
+    "File": "File to chart",
+    "Hold": "Hold for review",
+}
 FIELDS = (
     ("action", "Disposition"),
     ("mail", "Mail classification"),
-    ("chart", "Chart"),
+    ("chart", "Patient reference"),
     ("type", "Document type"),
     ("title", "Description"),
     ("date", "Observation date"),
+    ("provider", "Assigned provider"),
     ("recipients", "Recipients"),
     ("queue", "Queue"),
 )
@@ -138,7 +144,8 @@ def extract(doc, path):
             doc.snapshot["categories"],
             trusted=True,
             candidates=[simulator.PATIENT],
-            recipients=simulator.PROVIDERS,
+            provider=simulator.ADDRESSEE,
+            recipients=simulator.recipients(),
         )
     else:
         facts = pipeline.assess(pages, doc.snapshot["categories"], inference.configured())
@@ -212,7 +219,7 @@ def process(job):
                     ledger.reserve(doc)
                 except Conflict:
                     doc.reason = (
-                        "MOAI review needed. Check the current filing permissions and settings."
+                        "MOAI review needed. Check the current assignment permissions and settings."
                     )
                     doc.save(update_fields=["reason"])
                     ledger.audit("automatic", None, doc, "held")
@@ -254,6 +261,20 @@ def tick():
     return False
 
 
+def recipient_labels(fields, *, show_copies=True):
+    """Highlight copies only when the primary assignment is known."""
+    recipients = fields.get("recipients")
+    if recipients is None:
+        return None
+    if not recipients:
+        return "None"
+    primary = fields.get("provider") if show_copies and fields.get("action") == "Assign" else None
+    return ", ".join(
+        f"{recipient} (copy)" if primary and recipient != primary else recipient
+        for recipient in sorted(recipients)
+    )
+
+
 def compare(doc, observation):
     if not observation:
         return "Awaiting outcome", []
@@ -271,15 +292,27 @@ def compare(doc, observation):
             and predicted["action"] == observation.fields.get("action") == "Hold"
         ):
             continue
+        # Previous chart filings did not distinguish an addressee from a copy.
+        if key == "provider" and "Assign" not in (
+            predicted["action"],
+            observation.fields.get("action"),
+        ):
+            continue
         a = predicted.get(key)
         b = observation.fields.get(key)
         if key == "recipients":
-            a = ", ".join(sorted(a)) if a else None
-            b = ", ".join(sorted(b)) if b is not None else None
-        state = "Unknown" if a in (None, "") or b is None else "Match" if a == b else "Different"
+            show_copies = all(
+                side.get("action") == "Assign" and side.get("provider")
+                for side in (predicted, observation.fields)
+            )
+            a = recipient_labels(predicted, show_copies=show_copies) if a else None
+            b = recipient_labels(observation.fields, show_copies=show_copies)
+        state = "Unknown" if not a or b is None or b == "" else "Match" if a == b else "Different"
+        if key == "action":
+            a, b = ACTIONS.get(a, a), ACTIONS.get(b, b)
         lines.append((label, a, b, state))
     if observation.origin == "CARLOS":
-        lines.append(("Filing time", "After prediction", None, "Unknown"))
+        lines.append(("Action time", "After prediction", None, "Unknown"))
     statuses = {line[-1] for line in lines}
     return (
         "Discrepancy"

@@ -7,7 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 [Shadow dashboard](shadow-dashboard.md) · [Adapter contract](emr-adapters.md) · [CARLOS paths](carlos-driver.md) · [Event example](../examples/work-events.json)
 
-**Two different questions need evidence.** Did MOAI see each arrival in time to help? Which record did staff actually file? A queue snapshot can miss a fax that arrived and was filed between scans. Even a complete arrival list may tell us nothing about its destination.
+**Two different questions need evidence.** Did MOAI see each arrival in time to help? Where did staff send each document? A queue snapshot can miss a fax that arrived and was filed between scans. Even a complete arrival list may tell us nothing about its destination.
+
+For inbox assignments, the history must distinguish the named clinician, any copy and the original unread delivery. A chart-filing event alone cannot verify those facts. Preserve a later provider decision to file to the chart as a separate event. The proposed journal examples below describe chart filing.
 
 ## 1. Establish the evidence available at this clinic
 

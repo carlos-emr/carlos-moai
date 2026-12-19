@@ -15,7 +15,8 @@ from .patients import directory
 from .render import PROFILES, make_case
 
 ROOT = Path(__file__).parent
-VERSION = "ca-fax-3"
+# Version 4 measures unread delivery, which is incompatible with chart filing.
+VERSION = "ca-fax-4"
 
 
 def corpus():
@@ -61,7 +62,7 @@ def printed(r):
     )
 
 
-def expected(r):
+def expected(r, *, copy_primary_provider=True):
     fault = r.get("scenario", "")
     cat = r["category"]
     mail = r.get("mail", "Patient")
@@ -78,9 +79,12 @@ def expected(r):
             "unknown-patient",
         )
     )
-    routes = (
-        sorted({r["provider"], r["primary"]}) if possible and r["provider"] and r["primary"] else []
-    )
+    routes = []
+    if possible and r["provider"]:
+        if not copy_primary_provider:
+            routes = [r["provider"]]
+        elif r["primary"]:
+            routes = sorted({r["provider"], r["primary"]})
     eligible = bool(
         possible
         and routes
@@ -94,20 +98,21 @@ def expected(r):
         date=day,
         mail=mail,
         chart=r["chart"] if possible else "",
+        provider=r["provider"] if routes else "",
         recipients=routes,
-        action="File" if eligible else "Hold",
+        action="Assign" if eligible else "Hold",
     )
 
 
-def result(item, output, previous):
+def result(item, output, previous, *, copy_primary_provider=True):
     pk, r, profile = item
     _, data, pages, plan, applied, ms = output
 
     digest = hashlib.sha256(data).hexdigest()
-    expected_fields = expected(r)
+    expected_fields = expected(r, copy_primary_provider=copy_primary_provider)
     actual = {k: plan.get(k, "") for k in expected_fields}
     actual["proposed"] = actual["action"]
-    actual["action"] = "File" if applied else "Hold"
+    actual["action"] = "Assign" if applied else "Hold"
     different = [key for key in expected_fields if expected_fields[key] != actual[key]]
     if not pages:
         different.append("decode")
@@ -165,6 +170,7 @@ def result(item, output, previous):
         ocr=sum(page["method"] == "OCR" for page in pages),
         expected=expected_fields,
         actual=actual,
+        delivery=plan["delivery"],
         holds=plan.get("holds", []),
         inboxComment=plan.get("inboxComment", ""),
         commentStatus=plan.get("commentStatus", "none"),

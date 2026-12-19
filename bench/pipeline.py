@@ -42,12 +42,12 @@ def analyze(pages, client):
     return dict(pipeline.resolve(facts, client), extractedIdentity=identity)
 
 
-def run(item, *, cases=None, decoded=None):
+def run(item, *, cases=None, decoded=None, copy_primary_provider=True):
     from moai.workflow import decode
 
     pk, record, profile = item
     data = (cases / f"{pk}.pdf").read_bytes() if cases else make_pdf(record, profile)
-    client = MockCarlos(record, data)
+    client = MockCarlos(record, data, copy_primary_provider=copy_primary_provider)
     version, original = client.stored()
     start = time.perf_counter()
     decode_ms = 0
@@ -70,24 +70,24 @@ def run(item, *, cases=None, decoded=None):
     )
     receipt = None
     comment_status = "none"
-    if prediction["action"] == "File":
+    existing = client.comments.copy()
+    if prediction["action"] == "Assign":
         try:
-            receipt = client.file(pk, version, prediction)
+            receipt = client.assign(pk, version, prediction)
         except TimeoutError:
-            receipt = client.filing_details(pk)
+            receipt = client.assignment_details(pk)
         if receipt is not None and (
-            receipt != client.filing_details(pk) or len(client.owners) != 1 or client.in_inbox
+            receipt != client.assignment_details(pk) or receipt != client.delivery()
         ):
             raise RuntimeError("Mock receipt differs from the recorded effect")
         if receipt is None:
             if client.stored()[0] == version:
-                raise RuntimeError("Unresolved mock filing. Reconcile before adding a comment.")
+                raise RuntimeError("Unresolved mock assignment. Reconcile before adding a comment.")
             comment_status = "stale"
     else:
         note = review_comment(prediction)
         if not note:
             raise RuntimeError("Missing inbox review comment")
-        existing = client.comments.copy()
         if client.add_review_comment(version, note):
             if client.review_note != note or client.comments != [*existing, note]:
                 raise RuntimeError("Mock inbox comment could not be verified")
@@ -96,13 +96,24 @@ def run(item, *, cases=None, decoded=None):
             comment_status = "stale"
         else:
             raise RuntimeError("Unexpected mock inbox comment failure")
-        if (
-            client.owners
-            or client.receipts
-            or not client.in_inbox
-            or client.stored()[1] != original
-        ):
-            raise RuntimeError("A review comment changed the original or its filing")
-    prediction.update(inboxComment=client.review_note, commentStatus=comment_status)
+    assigned = receipt is not None
+    delivery = client.delivery()
+    if (
+        client.stored()[1] != original
+        or bool(client.receipts) != assigned
+        or (comment_status != "added" and (client.comments != existing or client.review_note))
+        or delivery
+        != dict(
+            provider=prediction["provider"] if assigned else "",
+            unreadProviders=prediction["recipients"] if assigned else [],
+            chartOwners=[],
+            acknowledged=False,
+            inIntake=not assigned,
+        )
+    ):
+        raise RuntimeError("Unexpected mock change to the original, chart or inbox")
+    prediction.update(
+        inboxComment=client.review_note, commentStatus=comment_status, delivery=delivery
+    )
     elapsed = decode_ms + round(1000 * (time.perf_counter() - start))
-    return pk, data, pages, prediction, receipt is not None, elapsed
+    return pk, data, pages, prediction, assigned, elapsed

@@ -9,6 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 The workflow decides **what should happen**. An adapter establishes **what this deployment permits**, translates the decision into native operations and returns evidence of what happened. CARLOS is the first binding. The same application can run two clinics with different bindings.
 
+The default document effect is [provider inbox assignment](functional-spec.md#6-assign-to-the-provider-inbox). It must preserve all chart links, verify the patient for identity only and deliver unread to exactly the intended provider and any approved copy. A target that can only file to the chart must return unsupported for assignment. The pilot exercises this effect only through simulation and mock CARLOS.
+
 ## 1. Boundaries
 
 | Owner | Responsibilities |
@@ -40,6 +42,7 @@ These are logical operations. A binding can use several native calls to implemen
 | `readPatient` | Chart reference → authorized identity facts, eligibility, current MRP, version or observation time | No verified chart choice |
 | `listProviders` | Site and continuation → permitted active recipients and stable references | Require native handoff for unverified recipients |
 | `listTypes` | Site → active native document types and constraints | Use a reviewed mapping for preview and staff verification |
+| Provider inbox assignment | Current source, patient match, named provider and optional copy → receipt for the original bytes, unchanged chart ownership, exact unread additions and verified intake disposition | Keep the original in intake for staff |
 | `fileStored` | Current stored item and approved plan → receipt for the same document | Staff updates the original natively |
 | `fileIncoming` | Current incoming item and approved plan → one stored document and source disposition | Staff files natively |
 | `importNew` | Verified new external bytes and plan → new chart document or unassigned pending item | Local result only |
@@ -71,13 +74,13 @@ Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, a
 
 **ADP-05.** Persist the immutable plan and a random operation ID before sending. The same logical effect keeps its ID across timeouts and restarts. Bind the ID to a canonical payload and target. A changed decision needs a new ID after reconciling the previous one. Serialize writes by underlying source, including aliases in multiple queues. Only one operation may be pending per submission. A later authorized task may use a verified result. It cannot repeat the earlier effect.
 
-**ADP-06.** A safe filing rechecks authority, source revision and the approved patient identity at the point of mutation. The adapter can use a reliable chart revision or compare the relevant authorized fields. It preserves unrelated links and clinical status. For assisted and automatic queue filing the EMR must enforce the frozen decision deadline on acceptance and at commit. The host verifies that exactly the approved routes were added unread, then checks current routing separately. If either guarantee is missing, offer native handoff for that path.
+**ADP-06.** A safe assignment or filing rechecks authority, source revision and the approved patient identity at the point of mutation. The adapter can use a reliable chart revision or compare the relevant authorized fields. It preserves unrelated links and clinical status. For assisted and automatic assignment or queue filing the EMR must enforce the frozen decision deadline on acceptance and at commit. The host verifies that exactly the approved routes were added unread, then checks current routing separately. If either guarantee is missing, offer native handoff for that path.
 
 If only some steps succeeded, record exactly which, retain the original and repair only missing effects with fresh authorization. A lost response from a non-idempotent endpoint enters reconciliation. An unchanged patient search or absent inbox row is insufficient proof that a write failed.
 
 **ADP-07.** Distinguish exhausting all returned pages from covering the population needed for an identity decision. Report unknown coverage explicitly. If an authorized search is too narrow to establish uniqueness or exclude a duplicate, retain any permitted suggestions for review and require native confirmation. Never broaden privileges to fill this gap.
 
-**ADP-08.** Automatic filing requires two additional guarantees. The target must check the entire relevant population for competing charts while excluding concurrent identity changes through commitment. It must enforce a dedicated service grant for the exact source and policy revision, reject mode substitution and check current authority at commit. Report each guarantee per binding and source. A second client search, a matching chart timestamp or a generic document-write scope cannot satisfy these requirements. An adapter lacking either guarantee must decline unattended filing and retain all supported assisted operations. See [unattended filing](unattended-filing.md) for the per-document safeguards.
+**ADP-08.** Automatic assignment and filing requires two additional guarantees. The target must check the entire relevant population for competing charts while excluding concurrent identity changes through commitment. It must enforce a dedicated service grant for the exact source and policy revision, reject mode substitution and check current authority at commit. Report each guarantee per binding and source. A second client search, a matching chart timestamp or a generic document-write scope cannot satisfy these requirements. An adapter lacking either guarantee must decline the affected unattended action and retain all supported assisted operations. See [unattended assignment](unattended-filing.md) for the per-document safeguards.
 
 **ADP-09.** Resolve each operation and source variant independently. Keep the implementation behind the adapter. [CARLOS path selection](carlos-driver.md) requires the API whenever available. Only a confirmed missing path may use an approved Playwright implementation. All implementations enforce the same scope, permissions and typed results. A failure or denial never authorizes a different transport. An incomplete observation cannot prove a filing, and a shadow observation can never become a write receipt.
 
@@ -101,4 +104,4 @@ Preserve a safe native reason code and retry delay when available. Do not expose
 3. Run the [shared scenarios](acceptance.md) using a simulated deployment and the new binding's sandbox. Compare normalized decisions and recorded effects.
 4. Test the most restricted mode first. Enable writes only for supported combinations that pass conflict, recovery, permission and verification tests.
 
-**Portability test.** Run identical evidence through a simulated target with string keys, cursor pagination and no inbox, then through the CARLOS binding. The selected patient and category must be equivalent. The former can support patient-only filing while rejecting a full-routing request. Neither run requires an EMR-specific branch in the workflow, a different classifier or a new set of review screens.
+**Portability test.** Run identical evidence through a simulated target with string keys, cursor pagination and no inbox, then through the CARLOS binding. The selected patient and category must be equivalent. The former must decline inbox assignment even if it supports separate chart filing. Neither run requires an EMR-specific branch in the workflow, a different classifier or a new set of review screens.

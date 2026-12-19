@@ -9,7 +9,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 Use an isolated test deployment and synthetic records. For each case capture the initial source, chart, recipients and queue, the staff-visible decision, the operation history and the resulting target state. Assert both intended effects and absence of unintended effects. A green HTTP response alone is insufficient.
 
-## Start with one file
+## Provider inbox assignment
+
+1. Submit the trusted training sample in assisted and automatic simulation. Verify the addressee `A17`, the default MRP copy `Q04`, two unread destinations, intact bytes, no chart attachment and one local office check. No review comment may be added. A replay must not redeliver.
+2. Run with [MRP copies disabled](running.md#provider-copies) and no explicit CC. Verify only the named clinician receives it. Check the same result with identical addressee and MRP numbers. A repeated CC for the addressee must not trigger a second delivery or an MRP copy. Test one distinct explicit CC with a different MRP. Only the named recipient and CC should receive it.
+3. Test an ambiguous recipient, unverified required copy and conflicting patient evidence. Expect a hold with one review comment in the original mock intake, no delivery, unchanged links and no acknowledgement. Leave a stale revision untouched.
+4. In shadow, compare an assignment to direct chart filing for the same patient. Expect a discrepancy. Swap the addressee and copied provider and check that this also differs. Check that unavailable facts remain unknown. Neither preview nor shadow may create an assignment.
+
+## Separate chart-filing design
+
+The following chart-filing exchanges exercise a proposed extension. They do not define a successful inbox assignment and cannot serve as a fallback.
+
+### Start with one file
 
 1. Open the [synthetic PDF](../examples/synthetic-report.pdf). Extract its text and compare the line after `MOAI/1` with the [expected object](../examples/document-tag.json) using the [tag schema](../contracts/document-tag.schema.json) with date checking. Its `TEST` issuer and all IDs are fictitious. Configure a test-only issuer rule. Keep it out of production.
 2. Use [the worklist exchange](../examples/worklist-example.json) with the [proposed CARLOS contract](../contracts/carlos-worklists.openapi.yaml). Treat its keys as separate HTTP examples. `catalog`, `page` and `item` are read results. In this unchanged case the page revision, current item revision, strong ETag and `headers.If-Match` all agree. `headers` and `plan` show the filing preconditions and body. Supply authentication separately. `applied` is the expected committed and observed result.
@@ -43,16 +54,16 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 | D02 · SRC-02 | Insert equally timed files across a page boundary, interrupt the scan, expire the token and deliver a late record. | All unique submissions appear exactly once. New revisions enter review. |
 | D03 · DOC-01–03 | Process embedded text, a rotated image page, a blank page and a scanned appendix together. Repeat with the OCR service down. | Page evidence stays ordered. Original bytes are unchanged. A failure invokes only an approved fallback or an explicit hold. |
 | D04 · DOC-01–04 | Try a broken PDF, encrypted file, unsupported type, oversized image, valid JPEG, PNG and multi-page TIFF. | Unsafe inputs have an owner, never reach the model and cannot block later files. Every valid page is accounted for. |
-| D05 · DOC-04 | Append a second patient's report after a plausible cover sheet. | No partial filing. Native separation and linked child items account for all pages. |
+| D05 · DOC-04 | Append a second patient's report after a plausible cover sheet. | No partial assignment. Native separation and linked child items account for all pages. |
 | D06 · DOC-05 | Omit the tag title, omit the marker, duplicate the tag, change the birth date, then insert a recipient field. | Category title fallback, configured missing-marker behavior, then review for each malformed or contradictory document. |
 | D07 · DOC-06 | Include instructions to change the destination. Return malformed model output and an unsupported date. | No command execution, invented chart value or unintended network destination. Show the missing evidence. |
 | D08 · CAT-01–03 | Exercise every configured category, an investigation order and result, a disabled mapping, an advertisement and an unknown form. | Correct distinction between request and result. Block invalid types. Patient-free material stays off charts. |
 | D09 · PAT-01–03 | Test exact identifier with wrong date, twins, common surnames, swapped names, uncertain digit, leading zeroes and an inactive duplicate on page two. | Verify every exact pair of full name, health number and birth date. Only the high-certainty health number exception qualifies alone. All conflicting cases show why they stopped. |
-| D10 · ROUTE-01–03 | Vary ordering, signing and copied clinicians, shared aliases, a departed MRP, fallback and category recipient. | Correct roles, no duplicate or inactive routes. Required unresolved selections block automatic filing. Patient-only adds none. |
+| D10 · ROUTE-01–03 | Vary the addressee, signer, explicit CC, shared aliases and MRP. Test a sole **Copy to** field. | The sole named destination becomes the addressee. A separate CC overrides the default MRP copy. Hold ambiguous or unverified routes. No duplicate or inactive destinations. |
 | D11 · UI-01–04 | Navigate by keyboard, inspect page evidence, correct a title, defer and reclaim an item while another reviewer has it open. | Correct focus, masked identity, recorded actor and reason, one current decision. A stale reviewer cannot submit. |
-| D12 · FILE-01–03 | Refile an incorrectly linked result after the office check. | Original receipt remains discoverable. Correction links to it, the final chart is verified and office review never acknowledges a clinical result. |
+| D12 · FILE-01–03 | Investigate a misdirected inbox assignment after the office check. | Preserve the receipt, link any correction and verify the resulting routes. No chart attachment or clinical acknowledgement. |
 | D13 · SRC-04 | Preview two local submissions with the same filename and no EMR connection. | Two distinct protected results, both originals intact, lookup unavailable, accurate run counts and no remote mutations. |
-| D14 · CAT-01 / CAR-03 | Compare a fresh configuration to both Beta 11 patient type seeds. Add a local referral type, disable radiology, then change the clinic catalog. | All nine defaults match exact keys and values. No provider entries. Unknown material stays unclassified. Existing choices survive. No new authority to file. |
+| D14 · CAT-01 / CAR-03 | Compare a fresh configuration to both Beta 11 patient type seeds. Add a local referral type, disable radiology, then change the clinic catalog. | All nine defaults match exact keys and values. No provider entries. Unknown material stays unclassified. Existing choices survive. No new authority to assign. |
 
 ## CARLOS integration tests
 

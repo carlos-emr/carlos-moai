@@ -106,6 +106,10 @@ class Carlos:
     complete_domain = False
     received_before = False
 
+    @property
+    def copy_primary_provider(self):
+        return settings.COPY_MRP
+
     def _search(self, kind, term, active):
         start = 0
         total = None
@@ -214,8 +218,8 @@ class Carlos:
 
     def provider_directory(self, chart):
         """Refresh approved physicians using the same reader who checked the chart."""
-        primary = getattr(self, "primary", {}).get(chart)
-        if not self.directory or not primary or not self.approved:
+        primary = getattr(self, "primary", {}).get(chart, "")
+        if not self.directory or not self.approved:
             return [], ""
         response = self.get("/providerService/providers_json")
         records = response.get("content")
@@ -339,6 +343,8 @@ def worklist_snapshot(client, key, number, digest):
         item.get("item") != key
         or item.get("kind") != "stored"
         or item.get("state") != "eligible"
+        or item.get("chartOwners") != []
+        or item.get("providerNos") != []
         or item.get("sha256") != digest
         or item.get("documentId") != int(number)
         or not re.fullmatch(r'"[A-Za-z0-9_-]{1,128}"', str(item.get("revision", "")))
@@ -347,11 +353,16 @@ def worklist_snapshot(client, key, number, digest):
         or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", str(item["memberships"][0]))
     ):
         raise Unavailable()
-    return {"item": key, "source": item["memberships"][0], "revision": item["revision"]}
+    return {
+        "item": key,
+        "source": item["memberships"][0],
+        "revision": item["revision"],
+        "unrouted": True,
+    }
 
 
 def read_current(client, doc):
-    """An observed filing is current evidence. It cannot establish historical sequence."""
+    """Read the observed disposition. Never infer unread delivery from a chart link."""
     ref = doc.snapshot["worklist"]
     key = ref["item"]
     if not client.catalog or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", key):
@@ -360,19 +371,54 @@ def read_current(client, doc):
     if (
         item.get("item") != key
         or item.get("kind") != "stored"
-        or item.get("state") != "filed"
+        or item.get("state") not in ("filed", "assigned")
         or item.get("sha256") != doc.sha256
         or item.get("documentId") != int(doc.snapshot["number"])
-        or not isinstance(item.get("revision"), str)
+        or not re.fullmatch(r'"[A-Za-z0-9_-]{1,128}"', str(item.get("revision", "")))
         or item["revision"] == ref["revision"]
         or not isinstance(item.get("memberships"), list)
         or ref["source"] in item["memberships"]
         or not isinstance(item.get("chartOwners"), list)
-        or len(item["chartOwners"]) != 1
+        or not isinstance(item.get("providerNos"), list)
+        or any(
+            not isinstance(p, str) or not re.fullmatch(r"\S+", p) or p in ("0", "-1")
+            for p in item["providerNos"]
+        )
+        or len(set(item["providerNos"])) != len(item["providerNos"])
+    ):
+        raise Unavailable()
+    if item["state"] == "assigned":
+        # Optional proposed worklist evidence. A recipient list alone does not
+        # identify the primary clinician or establish unread delivery.
+        recipients = item["providerNos"]
+        unread = item.get("unreadProviderNos")
+        if (
+            ref.get("unrouted") is not True
+            or item["chartOwners"]
+            or item["memberships"]
+            or item.get("hasUnassignedRoute") is not False
+            or item.get("acknowledged") is not False
+            or not 1 <= len(recipients) <= 2
+            or item.get("assignedProviderNo") not in recipients
+            or not isinstance(unread, list)
+            or not all(isinstance(p, str) for p in unread)
+            or sorted(unread) != sorted(recipients)
+        ):
+            raise Unavailable()
+        return {
+            "action": "Assign",
+            "chart": None,
+            "provider": item["assignedProviderNo"],
+            "recipients": sorted(recipients),
+            "queue": "Provider inbox",
+            "type": item.get("type") or None,
+            "title": item.get("description") or None,
+            "date": item.get("observationDate"),
+        }
+    if (
+        len(item["chartOwners"]) != 1
         or type(item["chartOwners"][0]) is not int
         or item["chartOwners"][0] < 1
-        or not isinstance(item.get("providerNos"), list)
-        or any(not isinstance(p, str) or p in ("", "0", "-1") for p in item["providerNos"])
     ):
         raise Unavailable()
     if not all(isinstance(item.get(k), str) and item[k].strip() for k in ("type", "description")):

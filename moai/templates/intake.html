@@ -9,9 +9,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 <label>Review mode<select name="mode"><option value="preview">Preview suggestions</option><option value="shadow" {% if section == "dashboard" %}selected{% endif %}>Shadow comparison</option></select></label>
 <button>Process document</button></form>
 {% if demo %}<hr><h3>Training report</h3>
-<form method="post" action="/sample/">{% csrf_token %}<label>Simulate a filing workflow<select name="mode"><option value="assisted">Assisted</option><option value="shadow" {% if section == 'dashboard' %}selected{% endif %}>Shadow</option>{% if automatic %}<option value="automatic">Unattended simulation</option>{% endif %}</select></label><button class="secondary">Use sample report</button></form>{% endif %}
+<form method="post" action="/sample/">{% csrf_token %}<label>Simulate an inbox assignment<select name="mode"><option value="assisted">Assisted</option><option value="shadow" {% if section == 'dashboard' %}selected{% endif %}>Shadow</option>{% if automatic %}<option value="automatic">Unattended simulation</option>{% endif %}</select></label><button class="secondary">Use sample report</button></form>{% endif %}
 {% if connected %}<hr><form method="post" action="/carlos/stored/">{% csrf_token %}<label>Authorized CARLOS document ID<input required name="number" pattern="[1-9][0-9]{0,9}"></label>
 <label>Worklist item key (optional)<input name="item" maxlength="128"></label>
-<small>Only for sites with the worklist API. Enables readback of a stored filing.</small>
+<small>Only for sites with the worklist API. Enables readback of a document outcome.</small>
 <label>Review mode<select name="mode"><option value="preview">Preview</option><option value="shadow">Shadow</option></select></label><button class="secondary">Read from CARLOS</button></form>{% endif %}
 </dialog>
