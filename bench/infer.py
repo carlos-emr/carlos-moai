@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Classify decoded synthetic cases without access to the benchmark answer key."""
 
 import argparse

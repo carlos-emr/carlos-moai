@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 class Privacy:
     def __init__(self, get_response):
         self.get_response = get_response

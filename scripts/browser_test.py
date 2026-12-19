@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Run against a disposable local demo. Requires Python Playwright and Chromium."""
 
 import os
@@ -107,15 +110,22 @@ with sync_playwright() as p:
                 page.select_option('select[name="mail"]', "Patient")
                 page.fill('input[name="reference"]', "synthetic-consult")
                 click("Record and compare")
-                page.get_by_text("First suggestion referral").wait_for()
-                page.get_by_text("Second reading consult").wait_for()
+                page.get_by_text("First suggestion").wait_for()
+                if page.get_by_text("Second reading").count():
+                    page.get_by_text("Second reading consult").wait_for()
+                    page.get_by_text("Agrees with the report structure").wait_for()
+                    page.get_by_text("Report result ·").click()
+                else:
+                    page.get_by_text("First suggestion consult").wait_for()
+                    page.get_by_text("Copy ·").first.click()
                 page.get_by_text("Recipient check").wait_for()
                 page.get_by_text("Copy ·").first.wait_for()
-                page.get_by_text("Agrees with the report structure").wait_for()
-                page.get_by_text("Report result ·").click()
                 assert page.url.endswith("?page=1")
                 page.get_by_text("No confirmed chart match").wait_for()
-                print("Second reading sealed, compared and linked to source page", flush=True)
+                print(
+                    "Classification and recipient sealed, compared and linked to source page",
+                    flush=True,
+                )
         demo_path = Path(os.environ["MOAI_BENCHMARK_RUN"]) / "cases" / "safe10-001-native.pdf"
         go("/")
         click("Add document")

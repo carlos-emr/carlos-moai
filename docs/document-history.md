@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Document history and shadow coverage
 
 [Shadow dashboard](shadow-dashboard.md) · [Adapter contract](emr-adapters.md) · [CARLOS paths](carlos-driver.md) · [Event example](../examples/work-events.json)

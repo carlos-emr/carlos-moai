@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management import call_command

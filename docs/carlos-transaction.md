@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # CARLOS filing transaction
 
 [Integration guide](carlos.md) · [Worklist API](../contracts/carlos-worklists.openapi.yaml) · [Unattended filing](unattended-filing.md)

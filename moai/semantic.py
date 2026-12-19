@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Local multilingual purpose classification by nearest label description."""
 
 import hashlib

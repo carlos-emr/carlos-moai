@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Exercise the shared decoder, classifier and matching logic with a fictional directory."""
 
 import hashlib
@@ -25,7 +28,17 @@ def prepare_worker():
 def analyze(pages, client):
     categories = {key: CATEGORIES[key] for key in client.list_types()}
     facts = pipeline.assess(pages, categories, inference.configured())
-    return pipeline.resolve(facts, client)
+    # Evaluate only the values read from the page. Keep raw identity fields
+    # inside the synthetic harness and never backfill them from a found chart.
+    person = facts["subject"]
+    card = person.get("healthId", {})
+    identity = dict(
+        name=f"{person['family']}, {person['given']}".casefold() if person.get("family") else "",
+        hin=f"{card['issuer']} {card['number']}".strip() if card.get("number") else "",
+        version=card.get("version", ""),
+        dob=person.get("birthDate", ""),
+    )
+    return dict(pipeline.resolve(facts, client), extractedIdentity=identity)
 
 
 def run(item, *, cases=None, decoded=None):

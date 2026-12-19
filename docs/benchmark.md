@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Canadian fax benchmark
 
 [Project guide](../README.md) · [Training application](running.md) · [Shadow review](shadow-dashboard.md)
@@ -33,7 +38,7 @@ To compare a change with a prior run, pass its extracted `results.json` on stand
 
 For a browser and file integrity check on the extracted results, run `python scripts/check_benchmark.py benchmark-runs/PRIOR_RUN` with Python Playwright and Chromium. This checks every PDF digest, page count and extraction method plus the review filters and responsive layout.
 
-The benchmark pairs only rows whose case ID, PDF digest, roster digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
+The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient directory digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
 
 ## Review the results
 
@@ -44,9 +49,54 @@ The benchmark pairs only rows whose case ID, PDF digest, roster digest and answe
 
 Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock filing is any simulated commit with a difference in the scored fields. A missed filing is an expected filing retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect filings and increase missed work.
 
+## Patient directory and excerpt results
+
+The full seed 42 run of `ca-fax-3` at processing revision `45fece8d7776` used mock CARLOS. The five clinics had 2,733 fictional charts in total. Each fax uses the same clinic directory as its neighbours, including same-name patients born a day apart, same-DOB siblings, similar numbers, inactive charts and duplicates. A chart's primary provider comes from that chart. The PDF carries no routing answer or chart key. Each result names the associated `patient-directories/{iteration}-{size}.json` file.
+
+Of 244 patient narratives, 193 had all three identifiers, 33 omitted DOB, eight omitted the health number, six omitted the name and four contained only a health number. The other 66 narratives were office mail or possible junk. Each was rendered as native text, regular fax and degraded fax. The 930 PDFs had distinct digests, matched a second rendering and produced 367 native and 734 OCR pages. The full pass used fresh captures bound to the original PDFs by digest. Staff can inspect expected and extracted identity fields separately in the report.
+
+Ontario and BC fixtures use ten-digit numeric strings deliberately failing both provincial checks. The mock can compare these test numbers as part of an exact pair. Production checksums stay enabled. The twelve synthetic HIN-only renditions remained unconfirmed. Separate in-memory tests verified that a checksum-valid number can qualify on native text alone and that a lone OCR reading cannot qualify. Other provinces retain obvious synthetic test identifiers. Do not submit the fixtures to a clinical service.
+
+| Measure | Ontario | BC | Entire corpus |
+| --- | --- | --- | --- |
+| Exact printed issuer and number | 99 / 108 | 71 / 78 | 646 / 705 |
+| Exact printed birth date | 79 / 84 | 72 / 75 | 591 / 618 |
+| Correct chart confirmations | 89 / 105 | 76 / 81 | 637 / 708 |
+| Incorrect chart selections | 0 | 0 | 0 |
+
+The number and DOB denominators include only fields actually printed for a single patient. One degraded BC fax produced a wrong PHN. The chart remained unconfirmed. Twenty-two full names were misread. The shared matching policy produced 483 matches using three identifiers, 92 using name and number, 45 using name and DOB and 17 using number and DOB. Zero wrong recipients and zero incorrect mock filings were observed. Of 162 eligible filings, 117 completed and 45 were held.
+
+### Choosing a page limit
+
+The classifier ran on 752 PDFs and triage bypassed it on 178. It used one substantive page on 747 and two on five. Among the original 310 narratives, only eight had two substantive pages and none had three. On these PDFs, changing the cap from one to two or three did not change the number of correct types or filings for either line or compact selection.
+
+To test later report pages, `python -m bench.page_probe benchmark-runs/PRIOR_RUN` uses an extracted full seed 42 run and the local encoder configured by `MOAI_E5_MODELS`. The probe places 32 native reports in each of three positions behind zero to two short generic enclosure sheets. It adds four unrelated trailing sheets and alternates cover sheets. It scores the initial model purpose on 96 text packets, separately from the 930 PDF filing benchmark.
+
+| Selection | 1 page | Up to 2 pages | Up to 3 pages |
+| --- | --- | --- | --- |
+| Line excerpts | 24 / 96 | 42 / 96 | 60 / 96 |
+| Compact spaCy throughout | 27 / 96 | 49 / 96 | 71 / 96 |
+| Fuller opening with spaCy on extra pages | 24 / 96 | 46 / 96 | 68 / 96 |
+
+The default preserved the full corpus filing count and improved on line excerpts in the position test. None of the trailing sheets entered the model in that test. The small number of templates limits generalization to actual long faxes.
+
+### CPU model comparison
+
+All runs used the same 930 captured documents and mock workflow. Model sizes include the SentencePiece tokenizer, expressed in decimal MB. The time column is median CPU time for one warmed first ranking over the same 180 sampled model inputs on one test host. It excludes PDF decoding, model initialization, rechecks and filing. Results are development measurements on synthetic material.
+
+| INT8 model | MB | CPU time | Correct types | Correct filings | Incorrect filings |
+| --- | --- | --- | --- | --- | --- |
+| [Multilingual E5-small](https://huggingface.co/intfloat/multilingual-e5-small/tree/main/onnx) | 123.4 | 12.3 ms | 514 / 615 | 117 / 162 | 0 |
+| [Multilingual E5-base](https://huggingface.co/intfloat/multilingual-e5-base/tree/main/onnx) | 283.8 | 39.7 ms | 504 / 615 | 92 / 162 | 0 |
+| [Paraphrase multilingual MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/main/onnx) | 123.5 | 14.3 ms | 514 / 615 | 95 / 162 | 0 |
+
+The two alternative encoders were tested offline. The shipped model remains E5-small. With that model, compact 180-character spaCy excerpts on every page delivered 501 correct types and 110 correct filings. Expanding the selection to 300 or 450 characters produced 502 and 500 correct types, with 104 and 103 correct filings. A 390-character trial explicitly labelling headings, requests, findings, conclusions, status and clinical context produced 491 correct types and 107 correct filings. None of these trials made a wrong mock filing.
+
+The [multilingual E5 technical report](https://arxiv.org/abs/2402.05672) describes model size tradeoffs. [SetFit](https://arxiv.org/abs/2209.11055) is a possible future test with reviewed training examples. Keep every rendering of a narrative together and reserve unseen senders for evaluation. [Natural language inference](https://arxiv.org/abs/2312.17543) offers a way to compare a small number of disputed labels. These papers provide design ideas and do not establish performance on clinical faxes.
+
 ## Checking provider selection
 
-Version `ca-fax-2` uses five synthetic clinic rosters of 15, 25, 40, 60 and 100 providers. Each roster stays fixed across its cases for a given seed. Every patient report includes a separate signer on the same roster. The patient’s responsible provider comes from the mock chart. The fax contains names in place of internal recipient codes. The mock checks permission to use the selected numbers and the presence of the chart provider. Only the scorer checks the intended addressee, so the mock can expose a wrong but authorized route.
+Starting with version `ca-fax-2`, the benchmark uses five synthetic clinic rosters of 15, 25, 40, 60 and 100 providers. Each roster stays fixed across its cases for a given seed. Every patient report includes a separate signer on the same roster. The patient’s responsible provider comes from the mock chart. The fax contains names in place of internal recipient codes. The mock checks permission to use the selected numbers and the presence of the chart provider. Only the scorer checks the intended addressee, so the mock can expose a wrong but authorized route.
 
 Use the clinic size and recipient filters in the dashboard. **Inspect** shows the printed name, page evidence, candidates, expected and selected provider IDs and the complete recipient list. The report distinguishes three questions.
 
@@ -54,9 +104,9 @@ Use the clinic size and recipient filters in the dashboard. **Inspect** shows th
 - Did the intended physician appear in the shortlist or rank first? This includes a separate group of unique initials and missing accents that must stay in review. Shared initials, absent names and external physicians have no unique candidate in the key.
 - Was the complete filing correct? This requires the responsible provider alongside the intended addressee and agreement on the remaining scored fields. A correct match alone cannot release a document.
 
-The PDFs and eligibility criteria changed from `ca-fax-1`. Generate fresh PDFs and capture fresh OCR when moving between versions. Earlier results below use a different answer key.
+The PDFs and eligibility criteria changed with each corpus version. Generate fresh PDFs and capture fresh OCR when moving between versions. Earlier results below use a different answer key.
 
-## Physician roster results
+## Earlier physician roster results
 
 The full seed 42 run of `ca-fax-2` used processing revision `0c8c8e0d375c`. All 930 PDF digests were distinct and matched a second rendering. Fresh decoding produced 367 text pages and 734 OCR pages. The isolated container verified each PDF digest before using those captures with mock CARLOS. The local multilingual E5 model ran on 752 documents and triage skipped 178. The 930 PDFs represent 310 fictional narratives in three scan conditions.
 

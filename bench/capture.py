@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Run the bounded office decoder on an existing set of synthetic PDFs for replay."""
 
 import argparse

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Synthetic data only. These tests have no CARLOS connection or model service."""
 
 import tempfile
@@ -25,7 +28,7 @@ from moai.models import Prediction
 REPORT = """Laboratory medicine
 Laboratory report
 Patient DEMO, Alex DOB 1981-01-01
-OHIP on 0123456789 xT Copy to D1
+OHIP on 0123456782 xT Copy to D1
 Date of service 2026-04-15
 Blood count
 Test Result Units Interval
@@ -36,7 +39,7 @@ Final results"""
 PERSON = {
     "firstName": "Alex",
     "lastName": "Demo",
-    "hin": "0123456789",
+    "hin": "0123456782",
     "ver": "XT",
     "hcType": "ON",
     "birthDate": "1981-01-01",
@@ -148,12 +151,12 @@ class Decisions(SimpleTestCase):
             packet("Fax cover sheet", "Attachment", "Summary", REPORT, REPORT)
         )
         self.assertEqual([s["page"] for s in items], [2, 3, 4])
-        self.assertNotIn("0123456789", str(items))
+        self.assertNotIn("0123456782", str(items))
         self.assertNotIn("1981-01-01", str(items))
 
     def test_identified_cover_is_skipped_only_for_classification(self):
         pages = packet(
-            "Confidential fax\nPatient OTHER, Alex DOB 1981-01-01\nOHIP ON 0123456789 XT", REPORT
+            "Confidential fax\nPatient OTHER, Alex DOB 1981-01-01\nOHIP ON 0123456782 XT", REPORT
         )
         result = analyze(pages)
         self.assertEqual(result["analysis"]["pages"], [2])
@@ -286,7 +289,7 @@ class SecondReading(SimpleTestCase):
         self.assertIn("Test Result Units Interval", outline)
         self.assertIn("Laboratory report", outline)
         self.assertNotIn("lab", outline)
-        for field in ("0123456789", "1981", "Alex", "D1", "Haemoglobin", "2026-04"):
+        for field in ("0123456782", "1981", "Alex", "D1", "Haemoglobin", "2026-04"):
             self.assertNotIn(field, str(outline))
 
     def test_single_reading_when_agreed_outside_shortlist_or_conflicting_mail(self):

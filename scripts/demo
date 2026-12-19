@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 # A separate Docker project keeps simulator data away from the read-only installation.
 set -eu
 cd "$(dirname "$0")/.."

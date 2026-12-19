@@ -1,3 +1,7 @@
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
 <dialog id="intake"><div class="dialog-title"><h2>Add a document</h2><button type="button" data-close class="icon" aria-label="Close">×</button></div>
 <p>Use synthetic documents for testing. Only a local record will be created.</p>
 <form method="post" enctype="multipart/form-data" action="/upload/">{% csrf_token %}

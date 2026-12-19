@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Original letter-size Canadian mock faxes. Every page is marked as test material."""
 
 import hashlib
@@ -12,6 +15,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
+from .patients import patient_fields
 from .rosters import CLINIC_SIZES, provider_fields
 
 WIDTH, HEIGHT = 612, 792
@@ -58,17 +62,16 @@ def make_case(record, seed, iteration):
     sender = AREA[record["province"]]
     # Reuse the original provider draw to preserve patient and layout seeds.
     size = CLINIC_SIZES[rng.randint(10, 99) % len(CLINIC_SIZES)]
+    # Keep the existing fax layout and noise draws independent of patient names.
+    rng.randrange(7)
+    rng.randrange(5)
     return dict(
         record,
         sequence=code,
-        birth=dob.isoformat(),
+        **patient_fields(record, seed, iteration, dob),
         observed=day.isoformat(),
         transmitted=(day + timedelta(days=1)).isoformat(),
         **provider_fields(record, seed, iteration, size),
-        given=rng.choice(["Alex", "Robin", "Sam", "Ari", "Jo", "Charlie", "Dominique"]),
-        family=rng.choice(["FICTIF", "EXAMPLE", "TESTER", "SAMPLE", "EXEMPLE"]),
-        card=f"TEST{code}",
-        chart=str(8000000 + code),
         fax=f"{sender} 555 01{rng.randrange(100):02d}",
         target=f"{sender} 555 01{rng.randrange(100):02d}",
         variant=rng.randrange(4),
@@ -275,19 +278,21 @@ class Sheet:
         if r.get("mail", "Patient") not in ("Junk", "Office"):
             other = n and r.get("scenario") == "mixed-patients"
             name = "DISTINCT, Jessie" if other else f"{r['family']}, {r['given']}"
-            birth = "1999-04-05" if other else r["birth"]
-            card = "TEST99999" if other else r["card"]
-            if r.get("scenario") == "missing-card":
-                card = "---"
+            if not r["hasName"]:
+                name = "---"
+            birth = "1999-04-05" if other else r["dobText"]
+            card = "TEST99999 XT" if other else r["cardText"]
+            label = r["cardLabel"] or f"{CARD[r['province']]} {r['province']}"
             self.box(575, 67, "#f7f7f7", 1)
-            self.text(x + 9, 624, "Patient   " + name, 11, "Helvetica-Bold")
-            self.text(339, 624, ("Naissance   " if self.fr else "DOB   ") + birth, 11)
+            self.text(x + 9, 624, "Patient   " + name, 11, "Helvetica-Bold", w=313 - x)
+            self.text(339, 624, r["dobLabel"] + "   " + birth, 11, w=WIDTH - x - 348)
             self.text(
                 x + 9,
                 604,
-                f"{CARD[r['province']]}   {r['province']}   {card}   XT",
+                f"{label}   {card}",
                 11,
                 "Courier-Bold",
+                w=313 - x,
             )
             self.text(
                 339,

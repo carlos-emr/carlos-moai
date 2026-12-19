@@ -1,3 +1,7 @@
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
 <form method="post">{% csrf_token %}<input type="hidden" name="command" value="type"><input type="hidden" name="epoch" value="{{ epoch }}">
 {% if t %}<input type="hidden" name="existing" value="{{ t.key }}">{% endif %}
 <div class="pair"><label>Category key<input name="key" required pattern="[a-z][a-z0-9_\-]*" maxlength="40" {% if t %}readonly{% endif %} value="{{ t.key }}"></label>

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Bootstrap schema v3 inside the same transaction as application metadata."""
 import json
 import sqlite3

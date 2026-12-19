@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """CARLOS Beta 11 read-only adapter. Settings and credentials stay on the server."""
 
 import hashlib
@@ -11,7 +14,7 @@ import requests
 from django.conf import settings
 from requests_oauthlib import OAuth1
 
-from .. import identity, providers
+from .. import identity, patient_fields, providers
 
 
 class Unavailable(Exception):
@@ -144,41 +147,51 @@ class Carlos:
             yield from ids
 
     def patients_for(self, subject):
-        if not self.directory:
+        if not self.directory or not identity.basis(subject):
             raise Unavailable()
-        self.check()
-        card = subject["healthId"]["number"]
-        dob = subject["birthDate"]
-        family, given = subject["family"], subject["given"]
-        if (
-            not re.fullmatch(r"[A-Z]{0,4}[0-9]{5,12}", card)
-            or card.startswith("TEST")
-            or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", dob)
-            or not all(len(v) <= 80 and re.fullmatch(identity.NAME, v) for v in (family, given))
+        health = subject.get("healthId", {})
+        card = health.get("number", "")
+        dob = subject.get("birthDate", "")
+        family, given = subject.get("family", ""), subject.get("given", "")
+        if card and not patient_fields.valid_for_lookup(health["issuer"], card):
+            raise Unavailable()
+        if given and not all(
+            len(v) <= 80 and re.fullmatch(identity.NAME, v) for v in (family, given)
         ):
             raise Unavailable()
-        try:
-            date.fromisoformat(dob)
-        except ValueError as exc:
-            raise Unavailable() from exc
-        by_query = []
-        for kind, term in (("HIN", card), ("DOB", dob), ("Name", f"{family}, {given}")):
-            by_query.append(
-                {number for flag in (True, False) for number in self._search(kind, term, flag)}
-            )
-        # A same-card competitor always matters. A name competitor must also
-        # share the calendar DOB. No detail fetch for unrelated DOB hits.
-        finalists = by_query[0] | (by_query[1] & by_query[2])
+        if dob:
+            try:
+                if date.fromisoformat(dob).isoformat() != dob:
+                    raise Unavailable()
+            except ValueError as exc:
+                raise Unavailable() from exc
+        self.check()
+
+        # Search the card when present. A name or DOB on its own need not
+        # disclose other charts. Intersect those searches only for a complete pair.
+        def search(kind, term):
+            return {number for flag in (True, False) for number in self._search(kind, term, flag)}
+
+        finalists = search("HIN", card) if card else set()
+        if given and dob:
+            finalists |= search("DOB", dob) & search("Name", f"{family}, {given}")
         if len(finalists) > 10:
             raise Unavailable()
         people = []
         self.primary = {}
         for number in sorted(finalists):
             record = self.get(f"/demographics/{number}")
-            keys = ("firstName", "lastName", "patientStatus", "hcType", "hin", "ver")
+            keys = ("firstName", "lastName", "patientStatus")
+            if any(
+                record.get(k) is not None and not isinstance(record[k], str)
+                for k in ("ver", "hin", "hcType")
+            ):
+                raise Unavailable()
             if str(record.get("demographicNo")) != number or not all(
                 isinstance(record.get(k), str) and record[k].strip() for k in keys
             ):
+                raise Unavailable()
+            if card and not (record.get("hin") and record.get("hcType")):
                 raise Unavailable()
             try:
                 birth = date(
@@ -187,7 +200,16 @@ class Carlos:
             except (KeyError, ValueError, TypeError, OverflowError) as exc:
                 raise Unavailable() from exc
             self.primary[number] = str(record.get("providerNo") or "")
-            people.append(dict({k: record[k] for k in keys}, demographicNo=number, birthDate=birth))
+            people.append(
+                dict(
+                    {k: record[k] for k in keys},
+                    demographicNo=number,
+                    birthDate=birth,
+                    hin=record.get("hin") or "",
+                    hcType=record.get("hcType") or "",
+                    ver=record.get("ver") or "",
+                )
+            )
         return people
 
     def provider_directory(self, chart):

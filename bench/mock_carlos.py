@@ -1,15 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """One synthetic CARLOS worklist per test. No transport or clinic database."""
 
 from moai.evaluation import CATEGORIES
+from moai.identity import normalized
 
-from .render import CARD
+from .patients import directory
 
 
 class MockCarlos:
     complete_domain = True
 
     def patients_for(self, subject):
-        return self.patients
+        # Use the same independent search paths for every fax in this clinic.
+        number = subject.get("healthId", {}).get("number")
+        birth = subject.get("birthDate")
+        given, family = normalized(subject.get("given")), normalized(subject.get("family"))
+        return [
+            p
+            for p in self.patients
+            if (number and p["hin"] == number)
+            or (
+                birth
+                and p["birthDate"] == birth
+                and normalized(p["firstName"]) == given
+                and normalized(p["lastName"]) == family
+            )
+        ]
 
     def __init__(self, r, content):
         self.data = content
@@ -18,28 +36,10 @@ class MockCarlos:
         self.scenario = r.get("scenario", "")
         self.owners = []
         self.roster = r["roster"]
-        self.primary = r["primary"]
         self.providers = {p["providerNo"] for p in self.roster}
         self.received_before = self.scenario == "duplicate"
-        p = dict(
-            firstName=r["given"],
-            lastName=r["family"],
-            birthDate=r["birth"],
-            hcType=r["province"],
-            hin=r["card"],
-            ver="XT",
-            demographicNo=r["chart"],
-            patientStatus="IN" if self.scenario == "inactive" else "AC",
-        )
-        self.patients = [
-            p,
-            dict(p, hin="TEST00001", lastName="NEARMATCH", demographicNo="9999901"),
-        ]
-        if self.scenario == "ambiguous":
-            self.patients.append(dict(p, demographicNo="9999902"))
-        if self.scenario == "unknown-patient" or r.get("mail") in ("Junk", "Office"):
-            self.patients = self.patients[1:]
-        assert r["province"] in CARD
+        self.patients = directory(r["seed"], r["iteration"], len(self.roster))
+        self.charts = {p["demographicNo"]: p for p in self.patients}
 
     def list_types(self):
         return list(CATEGORIES)
@@ -48,9 +48,9 @@ class MockCarlos:
         return self.revision, self.data
 
     def provider_directory(self, chart):
-        if not any(p["demographicNo"] == chart for p in self.patients):
+        if chart not in self.charts:
             return [], ""
-        return self.roster, self.primary
+        return self.roster, self.charts[chart]["providerNo"]
 
     def file(self, operation, version, plan):
         if operation in self.receipts:
@@ -66,7 +66,8 @@ class MockCarlos:
             and plan["type"] in self.list_types()
             # Emulate the server's permissions. Only the scorer knows the
             # intended recipient, so a wrong but valid route remains visible.
-            and self.primary in plan["recipients"]
+            and plan["chart"] in self.charts
+            and self.charts[plan["chart"]]["providerNo"] in plan["recipients"]
             and set(plan["recipients"]) <= self.providers
             and sum(
                 p["patientStatus"] == "AC"

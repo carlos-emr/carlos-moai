@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Local clinician evidence. Only explicit, unique, exact destinations can be selected."""
 
 import re
@@ -6,6 +9,8 @@ from functools import lru_cache
 
 from rapidfuzz import fuzz
 from rapidfuzz.distance import DamerauLevenshtein
+
+from . import labels as nlp
 
 LABELS = {
     "copy": ("copy to", "copyto", "copie à", "copie a", "copieà", "copié à", "cc"),
@@ -21,8 +26,8 @@ LABELS = {
         "transmission électronique par",
     ),
 }
-# A labelled column can follow a health number and version on the same line.
-PANEL_END = re.compile(r"\d[ .|’‘'·]*[A-Za-z]{2}[ .|’‘'·]*$")
+# A labelled column can follow a versioned health number or a BC PHN.
+PANEL_END = re.compile(r"(?:\d[ .|’‘'·]*[A-Za-z]{2}|\b9\d{3}[ -]?\d{3}[ -]?\d{3})[ .|’‘'·]*$")
 DESTINATIONS = {"copy", "recipient"}
 TITLE = re.compile(r"^(?:dr|dre|docteur|docteure)(?:[.,:]+\s*|\s+)", re.I)
 DEGREE = re.compile(r",?\s+m\.?d\.?$", re.I)
@@ -30,22 +35,12 @@ DEGREE = re.compile(r",?\s+m\.?d\.?$", re.I)
 
 @lru_cache(maxsize=1)
 def _patterns():
-    # Keep spaCy in the extraction worker. The authorized lookup only needs strings.
-    import spacy
-    from spacy.matcher import PhraseMatcher
-
-    nlp = spacy.blank("xx")
-    matcher = PhraseMatcher(nlp.vocab, attr="LOWER")
-    for role, phrases in LABELS.items():
-        matcher.add(role, [nlp.make_doc(phrase) for phrase in phrases])
-    return nlp, matcher
+    return nlp.phrases(LABELS)
 
 
 def mentions(text, page):
     """Find labelled roles, including multiple fields on a single OCR line."""
-    from spacy.util import filter_spans
-
-    nlp, matcher = _patterns()
+    matcher = _patterns()
     follows_destination = False
     for raw in text.splitlines():
         line = " ".join(raw.split())
@@ -54,8 +49,7 @@ def mentions(text, page):
         if follows_destination and TITLE.match(re.sub(r"^(?:and|et|&)\s+", "", line, flags=re.I)):
             # A second physician on a wrapped line is a conflict, never a new route.
             yield {"page": page, "role": "continuation", "text": line[:120]}
-        doc = nlp.make_doc(line)
-        labels = filter_spans(matcher(doc, as_spans=True))
+        labels = nlp.fields(line, matcher)
         fields = []
         for label in labels:
             before, after = line[: label.start_char].strip(), line[label.end_char :]

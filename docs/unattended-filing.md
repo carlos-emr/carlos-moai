@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Unattended filing
 
 [Project guide](../README.md) · [Technical architecture](technical-architecture.md) · [CARLOS transaction](carlos-transaction.md) · [Example exchange](../examples/unattended-filing.json)

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # CARLOS MOAI technical architecture
 
 [Project guide](../README.md) · [Workflow](functional-spec.md) · [Adapter interface](emr-adapters.md) · [Unattended filing](unattended-filing.md)

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Running the pilot
 
 [Project guide](../README.md) · [Canadian benchmark](benchmark.md) · [Integration design](carlos.md)
@@ -79,7 +84,7 @@ Before enabling provider matching, set `providerRoster` to the clinic-approved C
 
 Leaving the map empty or absent keeps recipients unverified. A missing configured account, a malformed response or a duplicate provider number prevents the lookup from completing. Check that the approved accounts are still active and visible to the reader before retrying.
 
-Setting `directory` to true enables the optional chart and provider check for an imported patient document with a complete labelled identity. It requires the individual reader's `demographic.read` and `provider.read` permissions. The importing staff member chooses **Check directory** or **Finish without lookup**. The web service reauthorizes the stored original and verifies its digest. Each search covers both active and inactive results. The adapter reads current details and checks the named recipient against the approved clinic roster. A failed lookup leaves the decision pending. Finishing without a lookup keeps the document on hold. The final proposal is sealed once and shadow results remain hidden until staff record the outcome.
+Setting `directory` to true enables the optional chart and provider check for an imported patient document that meets the [identity rules](document-processing.md#how-moai-identifies-the-patient). It requires the individual reader's `demographic.read` and `provider.read` permissions. The importing staff member chooses **Check directory** or **Finish without lookup**. The web service reauthorizes the stored original and verifies its digest. Each search covers both active and inactive results. The adapter reads current details and checks the named recipient against the approved clinic roster. A failed lookup leaves the decision pending. Finishing without a lookup keeps the document on hold. The final proposal is sealed once and shadow results remain hidden until staff record the outcome.
 
 The optional [Playwright reader](../moai/adapters/stored_view.py) covers missing type-list and filing-detail paths. An integration must provision an isolated authorized page separately. The default app never opens a browser or watches a staff session. API errors, access denial and ambiguous pages stop the operation.
 

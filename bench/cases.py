@@ -1,16 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """The answer key is built from scenario design, outside the prediction path."""
 
 import hashlib
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from moai.evaluation import CATEGORIES
 
+from .patients import directory
 from .render import PROFILES, make_case
 
 ROOT = Path(__file__).parent
-VERSION = "ca-fax-2"
+VERSION = "ca-fax-3"
 
 
 def corpus():
@@ -40,18 +45,38 @@ def generate(suite, seed, copies):
                 yield f"{code}-{i:03}-{profile}", r, profile
 
 
+@lru_cache(maxsize=50)
+def patient_snapshot(seed, iteration, size):
+    data = json.dumps(directory(seed, iteration, size), sort_keys=True, ensure_ascii=False).encode()
+    return data, hashlib.sha256(data).hexdigest()
+
+
+def printed(r):
+    mixed = r.get("scenario") == "mixed-patients"
+    return dict(
+        name=f"{r['family']}, {r['given']}".casefold() if r["hasName"] and not mixed else "",
+        hin=f"{r['province']} {r['card']}" if r["hasHin"] and not mixed else "",
+        version=r["version"] if r["hasHin"] and not mixed else "",
+        dob=r["birth"] if r["hasDob"] and not mixed else "",
+    )
+
+
 def expected(r):
     fault = r.get("scenario", "")
     cat = r["category"]
     mail = r.get("mail", "Patient")
     clinical = mail == "Patient"
     day = r["observed"] if r.get("date", True) and fault != "conflicting-date" and clinical else ""
-    possible = clinical and fault not in (
-        "ambiguous",
-        "inactive",
-        "mixed-patients",
-        "unknown-patient",
-        "missing-card",
+    possible = (
+        clinical
+        and sum((r["hasName"], r["hasHin"], r["hasDob"])) >= 2
+        and fault
+        not in (
+            "ambiguous",
+            "inactive",
+            "mixed-patients",
+            "unknown-patient",
+        )
     )
     routes = sorted({r["provider"], r["primary"]}) if possible and r["provider"] else []
     eligible = bool(
@@ -60,7 +85,7 @@ def expected(r):
         and day
         and cat in {"consult", "radiology", "lab", "pathology"}
         and not r.get("hold")
-        and fault in ("", "lost-response")
+        and fault in ("", "lost-response", "missing-card")
     )
     return dict(
         category=cat or "",
@@ -86,6 +111,7 @@ def result(item, output, previous):
         different.append("decode")
     # The same printed name can mean something different in a changed roster.
     roster_digest = hashlib.sha256(json.dumps(r["roster"], sort_keys=True).encode()).hexdigest()
+    _, patient_digest = patient_snapshot(r["seed"], r["iteration"], len(r["roster"]))
     base = previous.get(pk)
     change = ""
     if (
@@ -93,6 +119,8 @@ def result(item, output, previous):
         and base["sha256"] == digest
         and base["expected"] == expected_fields
         and base.get("rosterDigest") == roster_digest
+        and base.get("patientDigest") == patient_digest
+        and base["identity"]["expected"] == printed(r)
         and base.get("expectedProvider") == r["provider"]
         and base.get("expectedCandidate") == r["expectedCandidate"]
     ):
@@ -112,6 +140,17 @@ def result(item, output, previous):
         profile=profile,
         title=r["title"],
         scenario=r.get("scenario", ""),
+        patientDirectory=f"{r['iteration']}-{len(r['roster'])}",
+        patientDigest=patient_digest,
+        identity=dict(
+            expected=printed(r),
+            actual=plan.get(
+                "extractedIdentity", dict.fromkeys(("name", "hin", "version", "dob"), "")
+            ),
+            status=plan.get("identityStatus", "skipped"),
+        ),
+        reviewCharts=plan.get("reviewCharts", []),
+        matchBasis=plan.get("matchBasis", ""),
         rosterSize=len(r["roster"]),
         rosterDigest=roster_digest,
         providerCase=r["providerCase"],

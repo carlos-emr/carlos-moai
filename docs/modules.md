@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Skills, tasks and workflow modules
 
 [Project guide](../README.md) · [Architecture](technical-architecture.md) · [Example workflow](../examples/document-workflow.json) · [Adapter contract](emr-adapters.md)

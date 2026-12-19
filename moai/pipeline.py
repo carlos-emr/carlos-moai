@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Shared read-only assessment, followed by centralized filing eligibility checks."""
 
 import re
@@ -157,10 +160,12 @@ def resolve(facts, directory=None):
     if facts["mail"] == "Patient" and directory is not None:
         if directory.received_before:
             facts["holds"].append("Previously received document")
-        if facts["subject"]:
+        if identity.basis(facts["subject"]):
             people = directory.patients_for(facts["subject"])
         chart = identity.match(facts["subject"], people)
-        if not chart:
+        if chart:
+            facts["matchBasis"] = identity.basis(facts["subject"])
+        else:
             facts["reviewCharts"] = identity.review_order(facts["subject"], people)
         if chart and len(providers.destinations(mentions)) == 1:
             roster, primary = directory.provider_directory(chart)

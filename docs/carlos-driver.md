@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # CARLOS adapter path selection
 
 [CARLOS binding](carlos.md) · [EMR interface](emr-adapters.md) · [Shadow dashboard](shadow-dashboard.md) · [Acceptance](acceptance.md)

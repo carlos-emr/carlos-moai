@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Document workflow
 
 [Project guide](../README.md) · [Intake](intake.md) · [EMR adapters](emr-adapters.md) · [Acceptance](acceptance.md)
@@ -101,13 +106,14 @@ Clinics can add distinctions such as the following through configuration. Enable
 
 **PAT-01.** Retain separate candidates for family name, given names, date of birth, health identifier, issuer and version. Represent dates as calendar dates. Reject impossible dates and flag ambiguous numeric dates. Preserve leading zeroes. Apply the issuer's format and check-digit rules when available. Separate version letters according to the issuer. Never silently repair uncertain digits. Compare names using Unicode normalization, case folding, trimmed spacing and approved punctuation equivalences. A nickname, transliteration, initial or approximate spelling is a search clue only.
 
-**PAT-02.** Search the smallest relevant patient set using the strongest available identifier, then corroborate by birth date and name. Without a usable identifier, search by exact date of birth, family and given names, or both. Include inactive duplicate checks when permitted. Follow all relevant pages up to the configured bound, deduplicate by target reference and verify details of finalists. Surface partial, stale, inaccessible and capped results as incomplete. A denied search never counts as zero matches.
+**PAT-02.** Search the smallest relevant patient set using the eligible [identifier combinations](document-processing.md#how-moai-identifies-the-patient). Search by health number when available and intersect the name and birth-date searches when both fields are present. Include inactive duplicate checks when permitted. Follow all relevant pages up to the configured bound, deduplicate by target reference and verify details of finalists. Surface partial, stale, inaccessible and capped results as incomplete. A denied search never counts as zero matches.
 
 | Evidence after verification | Decision |
 | --- | --- |
-| One active eligible chart, exact issuer and valid number, exact full birth date and matching given and family names, no contradictory or alternative identity | `confirmed`, eligible for the remaining automatic checks |
-| One eligible chart with compatible name and birth date but no verifiable number, or an alias, spelling or version discrepancy | `candidate`, staff must verify independently |
-| Competing matches, different identifiers across fields, inconsistent date, inactive or merged candidate, unresolved duplicate, incomplete search | `conflict`, block automation and investigate |
+| One unique active chart with any two exact matches among full name, health number with issuer, and date of birth. Every other supplied field agrees. | `confirmed`, eligible for the remaining checks |
+| Sole identifier is a labelled, checksum-valid Ontario or BC health number from native text, verified against one unique active chart with no conflicting evidence | `confirmed`, eligible for the remaining checks |
+| A possible alias or approximate name without sufficient exact evidence | `candidate`, staff must verify independently |
+| Competing matches, different identifiers across fields, inconsistent version or date, inactive or merged candidate, unresolved duplicate, incomplete search | `conflict`, block automation and investigate |
 | No eligible result or insufficient evidence | `unmatched`, hold without attaching to a chart |
 | A document with no patient subject | `office`, administrative handling only |
 

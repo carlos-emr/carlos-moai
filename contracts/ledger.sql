@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+-- SPDX-License-Identifier: AGPL-3.0-only
 -- SQLite reference schema for one MOAI deployment and site on local disk.
 -- Bootstrap an empty file only. Validate its binding before opening it for work.
 -- On every connection enable foreign keys, recursive triggers, FULL sync and

@@ -1,3 +1,7 @@
+/*
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+*/
 document.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;

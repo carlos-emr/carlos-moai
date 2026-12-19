@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 # Optional Linux x86-64 build cache when only the host can download dependencies.
 set -eu
 cd "$(dirname "$0")/.."

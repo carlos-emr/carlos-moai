@@ -1,4 +1,8 @@
 {% extends 'base.html' %}
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
 {% block title %}Document review{% endblock %}
 {% block body %}
 <a class="back" href="{% if shadow %}/shadow/{% else %}/{% endif %}">← {% if shadow %}Shadow review{% else %}Worklist{% endif %}</a>
@@ -74,6 +78,7 @@
 <small>{{ check.outline|join:" · " }}</small></p>
 {% endif %}{% endwith %}
 {% endif %}
+{% if fields.matchBasis %}<p>Patient identifiers matched <strong>{{ fields.matchBasis|upper }}</strong></p>{% endif %}
 {% if fields.reviewCharts %}<p>Unconfirmed chart candidates <strong>{{ fields.reviewCharts|join:", " }}</strong></p>{% endif %}
 {% with review=fields.providerReview %}{% if review %}
 <h3>Recipient check</h3>

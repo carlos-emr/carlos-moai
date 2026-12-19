@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Clinic operations
 
 [Project guide](../README.md) · [Document workflow](functional-spec.md) · [Patient intake](intake.md) · [Acceptance](acceptance.md)

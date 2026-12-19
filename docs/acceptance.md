@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Acceptance scenarios
 
 [Project guide](../README.md) · [Adapter contract](emr-adapters.md) · [CARLOS binding](carlos.md)
@@ -42,7 +47,7 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 | D06 · DOC-05 | Omit the tag title, omit the marker, duplicate the tag, change the birth date, then insert a recipient field. | Category title fallback, configured missing-marker behavior, then review for each malformed or contradictory document. |
 | D07 · DOC-06 | Include instructions to change the destination. Return malformed model output and an unsupported date. | No command execution, invented chart value or unintended network destination. Show the missing evidence. |
 | D08 · CAT-01–03 | Exercise every configured category, an investigation order and result, a disabled mapping, an advertisement and an unknown form. | Correct distinction between request and result. Block invalid types. Patient-free material stays off charts. |
-| D09 · PAT-01–03 | Test exact identifier with wrong date, twins, common surnames, swapped names, uncertain digit, leading zeroes and an inactive duplicate on page two. | Only the fully corroborated unique active chart qualifies automatically. All conflicting cases show why they stopped. |
+| D09 · PAT-01–03 | Test exact identifier with wrong date, twins, common surnames, swapped names, uncertain digit, leading zeroes and an inactive duplicate on page two. | Verify every exact pair of full name, health number and birth date. Only the high-certainty health number exception qualifies alone. All conflicting cases show why they stopped. |
 | D10 · ROUTE-01–03 | Vary ordering, signing and copied clinicians, shared aliases, a departed MRP, fallback and category recipient. | Correct roles, no duplicate or inactive routes. Required unresolved selections block automatic filing. Patient-only adds none. |
 | D11 · UI-01–04 | Navigate by keyboard, inspect page evidence, correct a title, defer and reclaim an item while another reviewer has it open. | Correct focus, masked identity, recorded actor and reason, one current decision. A stale reviewer cannot submit. |
 | D12 · FILE-01–03 | Refile an incorrectly linked result after the office check. | Original receipt remains discoverable. Correction links to it, the final chart is verified and office review never acknowledges a clinical result. |

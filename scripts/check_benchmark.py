@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Check the files, scores and interactive dashboard of one extracted benchmark."""
 
 import csv
@@ -41,6 +44,55 @@ for row in rows:
         else:
             assert row["actual"]["action"] == "Hold"
             assert "Classifier and report evidence disagree" in row["holds"]
+
+identity = summary.get("identity")
+if any("identity" in r for r in rows):
+    assert identity and identity["pdfs"] == len(rows)
+    fields = ("name", "hin", "version", "dob")
+    regions = identity["by_region"]
+    assert set(regions) == {"ON", "BC", "other"}
+    groups = {key: [] for key in regions}
+    with (root / "results.csv").open(newline="") as stream:
+        for row, record in zip(rows, csv.DictReader(stream), strict=True):
+            groups.get(row["province"], groups["other"]).append(row)
+            evidence = row["identity"]
+            assert row["id"] == record["id"]
+            assert record["identity_status"] == evidence["status"]
+            assert json.loads(record["review_charts"]) == row.get("reviewCharts", [])
+            errors = [k for k in fields if evidence["actual"][k] != evidence["expected"][k]]
+            assert record["identity_differences"] == ", ".join(errors)
+            for side in ("actual", "expected"):
+                for key in fields:
+                    value = evidence[side][key]
+                    safe = "'" + value if value.startswith(("+", "-", "=", "@")) else value
+                    assert record[f"identity_{key}_{side}"] == safe
+    for subset, stats in [(rows, identity), *((groups[k], regions[k]) for k in regions)]:
+        assert stats["pdfs"] == len(subset)
+        assert stats["status"] == Counter(r["identity"]["status"] for r in subset)
+        for key in fields:
+            values = [
+                (r["identity"]["expected"][key], r["identity"]["actual"][key]) for r in subset
+            ]
+            field = stats["fields"][key]
+            assert field["correct"] == sum(bool(e) and e == a for e, a in values)
+            assert field["missed"] == sum(bool(e) and not a for e, a in values)
+            assert field["expected"] == sum(bool(e) for e, _ in values)
+            assert field["wrong"] == field["expected"] - field["correct"] - field["missed"]
+            assert field["false_positives"] == sum(not e and bool(a) for e, a in values)
+        charts = stats["chart"]
+        assert charts["expected"] == sum(bool(r["expected"]["chart"]) for r in subset)
+        assert charts["confirmed"] == sum(
+            bool(r["expected"]["chart"]) and "chart" not in r["different"] for r in subset
+        )
+        assert charts["wrong"] == sum(
+            bool(r["actual"]["chart"]) and "chart" in r["different"] for r in subset
+        )
+        assert charts["missed"] == sum(
+            not r["actual"]["chart"] and "chart" in r["different"] for r in subset
+        )
+        assert charts["wrong_without_target"] == sum(
+            not r["expected"]["chart"] and "chart" in r["different"] for r in subset
+        )
 
 providers = summary.get("providers")
 if any("rosterSize" in row for row in rows):
@@ -129,6 +181,44 @@ with sync_playwright() as p:
                 if key in ("recheck", "confirmed"):
                     assert "Second reading" in page.locator("details[open]").first.inner_text()
     page.click("#reset")
+    if identity:
+        assert page.locator("#regions tr").count() == len(regions) + 1
+        for key, stats in regions.items():
+            page.select_option("#region", key)
+            assert page.locator("#found").inner_text() == f"{stats['pdfs']} of {len(rows)} PDFs"
+        page.click("#reset")
+        for key, total in [
+            ("missed", identity["chart"]["missed"]),
+            ("wrong", identity["chart"]["wrong"]),
+            ("review", sum(bool(r.get("reviewCharts")) for r in rows)),
+            ("conflict", identity["status"].get("conflict", 0)),
+            ("any", sum(r["identity"]["expected"] != r["identity"]["actual"] for r in rows)),
+            (
+                "unexpected",
+                sum(
+                    any(
+                        not r["identity"]["expected"][k] and r["identity"]["actual"][k]
+                        for k in fields
+                    )
+                    for r in rows
+                ),
+            ),
+            *(
+                (k, v["expected"] - v["correct"] + v["false_positives"])
+                for k, v in identity["fields"].items()
+            ),
+        ]:
+            page.select_option("#identity", key)
+            assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
+        page.click("#reset")
+        example = next((r for r in rows if r.get("reviewCharts")), rows[0])
+        page.fill("#find", example["id"])
+        page.locator("details summary").first.click()
+        body = page.locator("details[open]").first.inner_text()
+        assert "Patient identity" in body
+        for value in [*example["identity"]["expected"].values(), *example.get("reviewCharts", [])]:
+            assert value in body
+        page.click("#reset")
     if providers:
         assert page.locator("#rosters tr").count() == len(sizes) + 1
         for size, total in sizes.items():

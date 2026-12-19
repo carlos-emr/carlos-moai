@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Storage contract
 
 [Architecture](technical-architecture.md) · [SQLite schema](../contracts/ledger.sql) · [Operations](operations.md) · [Acceptance](acceptance.md)

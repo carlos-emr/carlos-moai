@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Optional Beta 11 read paths for a clinic-provisioned, isolated Playwright page.
 
 The adapter must establish and verify the signed-in reader separately. This reader

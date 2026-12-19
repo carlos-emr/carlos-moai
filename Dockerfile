@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 FROM python:3.13-slim-trixie@sha256:8babce8949bb000dab731bfbba037feafc24364b72a509d4d7ef925dd4ac8fac AS dependencies
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 MOAI_DATA=/data MOAI_TESSDATA=/opt/tessdata
 WORKDIR /app
@@ -35,7 +37,7 @@ FROM dependencies AS runtime
 ENV OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 RUN --mount=type=bind,source=.,target=/src <<'SH'
 set -eu
-cp -R /src/manage.py /src/moai /src/tests /src/contracts /src/defaults /src/examples /src/requirements-ai.txt /app/
+cp -R /src/LICENSE /src/manage.py /src/moai /src/tests /src/contracts /src/defaults /src/examples /src/requirements-ai.txt /app/
 mkdir public && chmod -R a+rX /app
 SH
 USER 10001:10001

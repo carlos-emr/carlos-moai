@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Bounded document decoder. Invoked in a child process, with no Django or adapter imports."""
 
 import io

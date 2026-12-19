@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Bounded local purpose suggestions. Optional rankers can read a second excerpt."""
 
 import hashlib
@@ -11,6 +14,7 @@ from typing import Literal, Protocol, runtime_checkable
 
 from pydantic import TypeAdapter
 
+from . import statements
 from .mail import fold
 
 Purpose = Literal[
@@ -67,7 +71,12 @@ COVER = re.compile(
     r"\b(?:confidential fax|telecopie confidentielle|fax cover (?:sheet|page)|page de garde)\b"
 )
 SKIP = re.compile(
-    r"(?i)(?:\b(?:fax|télécopie|tx|page|canada|synthetic|fictif|dossier|record sim|copy\s*to|copi[eé]\s*[aà]|recipient|destinataire|attention|dob|naissance|ohip|ramq|health card|patient name|date of service|date du service|electronically signed|transmission électronique)\b|^patient\b|@|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{5,})"
+    r"(?i)(?:\b(?:fax|télécopie|tx|page|canada|synthetic|fictif|dossier|record sim|"
+    r"copy\s*to|copi[eé]\s*[aà]|recipient|destinataire|attention|dob|d[.]o[.]b|"
+    r"date of birth|birth date|naissance|ohip|ramq|health card|health number|hin|phn|"
+    r"phin|hcn|nom du patient|patient name|signed by|dictated by|signé par|dr|dre|"
+    r"date of service|date du service|electronically signed|transmission électronique)\b|"
+    r"^patient\b|@|\b\d{3,4}[ -]\d{3}[ -]\d{3,4}\b|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{5,})"
 )
 CLUES = re.compile(
     r"\b(?:findings|impression|results?|interpretation|diagnos\w+|recommend\w+|advice|opinion|assessment|plan|conclusion|reference|units|resultat\w*|avis|motif|requested|demande|expires|offre)\b"
@@ -81,8 +90,16 @@ def cover(text):
     )
 
 
+def excerpt_settings():
+    mode = os.getenv("MOAI_FOCUSED_EXCERPTS", "auto")
+    cap = os.getenv("MOAI_EXCERPT_PAGES", "3")
+    return mode if mode in ("0", "1", "auto") else "auto", int(cap) if cap in ("1", "2", "3") else 3
+
+
 def excerpt(pages, limit=3):
     """Prefer one substantive page. Add context only for sparse or generic openings."""
+    mode, cap = excerpt_settings()
+    limit = min(limit, cap)
     selected = []
     for index, page in enumerate(pages, 1):
         # A cover bearing an identifier is excluded from the model but still
@@ -90,16 +107,30 @@ def excerpt(pages, limit=3):
         if len(pages) > 1 and COVER.search(fold(page["text"][:1000])):
             continue
         lines = []
+        header_end = None
         for line in page["text"].splitlines():
             # Fax stamps often share a line with the sending specialty.
             s = re.sub(r"(?i)\s+(?:TX\s+\d+|[A-Z]{2}\s+CANADA)\s*$", "", line).strip(" |")
-            if s and not SKIP.search(s) and sum(c.isalpha() for c in s) >= 3:
+            if header_end is None and re.match(
+                r"(?i)^(?:patient|nom du patient|dob|date of birth|naissance)\b", s
+            ):
+                header_end = len(lines)
+            if (
+                s
+                and not SKIP.search(s)
+                and (sum(c.isalpha() for c in s) >= 3 or s.casefold() in {"no", "ne"})
+            ):
                 lines.append(s)
         if not lines:
             continue
         clues = [s for s in lines[3:] if len(s) < 62 and CLUES.search(fold(s))]
         snippets = list(dict.fromkeys(lines[:4] + clues[:5] + lines[4:6]))
-        selected.append({"page": index, "text": "\n".join(s[:90] for s in snippets)[:300]})
+        text = "\n".join(s[:90] for s in snippets)[:300]
+        # Preserve the richer first reading. When it does not establish
+        # purpose, spend the remaining pages on headings and key statements.
+        if mode == "1" or (mode == "auto" and selected):
+            text = statements.select(lines, header_end) or text
+        selected.append({"page": index, "text": text})
         if len(selected) >= limit or (
             len(lines) >= 6
             and (clues or len(" ".join(lines[:4])) >= 65)

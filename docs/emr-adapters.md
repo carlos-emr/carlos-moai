@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # EMR adapter contract
 
 [Project guide](../README.md) · [Document rules](functional-spec.md) · [CARLOS binding](carlos.md) · [Conformance cases](../examples/adapter-cases.json)

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # CARLOS integration
 
 [Project guide](../README.md) · [Adapter contract](emr-adapters.md) · [Worklist extension](../contracts/carlos-worklists.openapi.yaml) · [Acceptance](acceptance.md)
@@ -72,6 +77,8 @@ Request only the capabilities in use. An enforced domain write grant includes it
 ```
 
 Use `HIN` with the normalized number as a string, `DOB` with a complete date, or `Name` with `family, given`. Reject search operators and wildcards from OCR or model text. Search terms can match more than one record. Verify exact values after retrieval. Run a separate `active: false` query for inactive candidates when checking duplicates. On this build that value selects inactive records.
+
+Use the [shared identity policy](document-processing.md#how-moai-identifies-the-patient) to decide which searches are appropriate. When present, a validated health number supplies the HIN search. Run the separate Name and DOB searches only when both fields are available. Unite the HIN results with the intersection of Name and DOB results before confirming details. Never issue a blank or partial search. A missing BC `ver` is normal. Keep the Ontario version separate from the number and verify any printed version.
 
 Advance `startIndex` by the number of rows received **before** deduplication. CARLOS may return the surviving chart for a merged record. Compare current details and collapse repeated references only after paging. A repeated page, changed total, unexpected status or early end makes the search incomplete. A search result's `dob` can be an epoch value. Use the calendar fields on the detail record for identity checks.
 

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Standalone review report. No remote resources, spreadsheet macros or patient data."""
 
 import csv
@@ -8,6 +11,35 @@ from collections import Counter
 from pathlib import Path
 
 FIELDS = ("category", "mail", "date", "chart", "recipients", "action")
+IDENTITY_FIELDS = ("name", "hin", "version", "dob")
+
+
+def identity_metrics(rows):
+    """Score printed identity evidence independently of the chart decision."""
+    fields = {}
+    for field in IDENTITY_FIELDS:
+        pairs = [(r["identity"]["expected"][field], r["identity"]["actual"][field]) for r in rows]
+        printed = [(e, a) for e, a in pairs if e]
+        fields[field] = dict(
+            expected=len(printed),
+            correct=sum(e == a for e, a in printed),
+            missed=sum(not a for _, a in printed),
+            wrong=sum(bool(a) and a != e for e, a in printed),
+            false_positives=sum(bool(a) and not e for e, a in pairs),
+        )
+    charts = [(r["expected"]["chart"], r["actual"]["chart"]) for r in rows]
+    return dict(
+        pdfs=len(rows),
+        fields=fields,
+        status=dict(Counter(r["identity"]["status"] for r in rows)),
+        chart=dict(
+            expected=sum(bool(e) for e, _ in charts),
+            confirmed=sum(bool(e) and e == a for e, a in charts),
+            missed=sum(bool(e) and not a for e, a in charts),
+            wrong=sum(bool(a) and a != e for e, a in charts),
+            wrong_without_target=sum(bool(a) and not e for e, a in charts),
+        ),
+    )
 
 
 def provider_outcome(row):
@@ -119,6 +151,15 @@ def metrics(rows):
             str(size): provider_metrics([r for r in routed if r["rosterSize"] == size])
             for size in sorted({r["rosterSize"] for r in routed})
         }
+    identities = [r for r in rows if "identity" in r]
+    if identities:
+        result["identity"] = identity_metrics(identities)
+        regions = {"ON": [], "BC": [], "other": []}
+        for row in identities:
+            regions.get(row["province"], regions["other"]).append(row)
+        result["identity"]["by_region"] = {
+            region: identity_metrics(group) for region, group in regions.items()
+        }
     return result
 
 
@@ -164,6 +205,18 @@ def write(bundle, document):
             for side in ("expected", "actual"):
                 value = r[side][field]
                 values[f"{field}_{side}"] = ", ".join(value) if isinstance(value, list) else value
+        if "identity" in r:
+            identity = r["identity"]
+            values["identity_status"] = identity["status"]
+            values["review_charts"] = json.dumps(r.get("reviewCharts", []))
+            for field in IDENTITY_FIELDS:
+                for side in ("expected", "actual"):
+                    values[f"identity_{field}_{side}"] = identity[side][field]
+            values["identity_differences"] = ", ".join(
+                field
+                for field in IDENTITY_FIELDS
+                if identity["expected"][field] != identity["actual"][field]
+            )
         if r.get("rosterSize"):
             routing = r["providerReview"]
             values.update(
@@ -215,6 +268,8 @@ def write(bundle, document):
         ),
     )
     html = Path(__file__).with_name("report.html").read_text()
+    if "identity" in summary:
+        document = dict(document, identity=summary["identity"])
     if "providers" in summary:
         document = dict(
             document,

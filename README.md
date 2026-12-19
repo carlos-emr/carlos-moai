@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # CARLOS MOAI
 
 Standalone medical office document review for CARLOS EMR `main` **2026.08.0-beta11 or later**. This repository includes a runnable training application, an offline Canadian fax benchmark and the target design.
@@ -23,7 +28,7 @@ MOAI_AI=1 ./scripts/benchmark --suite full
 
 The model download is separate from inference. The worker and benchmark run offline. Omit `MOAI_AI=1` to run the rules and Tesseract baseline. See [local inference setup](docs/running.md#local-inference).
 
-Review **310 original cases** in three forms each, for **930 PDFs**. The mock clinics have 15 to 100 fictional physicians, with bilingual recipient labels, similar names and separate signers. The [benchmark guide](docs/benchmark.md) describes the mock CARLOS adapter, report filters, scan variants and comparisons. No login, network connection to CARLOS or model key is needed. The [running guide](docs/running.md) covers configuration and automated tests.
+Review **310 original cases** in three forms each, for **930 PDFs**. The five mock clinics each have 15 to 100 fictional physicians and hundreds of linked patient charts. The faxes include Ontario and BC health numbers, incomplete demographics, similar names and separate signers. The [benchmark guide](docs/benchmark.md) describes the mock CARLOS adapter, report filters, scan variants and comparisons. No login, network connection to CARLOS or model key is needed. The [running guide](docs/running.md) covers configuration and automated tests.
 
 ## Target design
 
@@ -89,4 +94,4 @@ The [example clinic](examples/document-profiles.json) has added a local referral
 
 The [integration guide](docs/carlos.md) distinguishes stock functionality from proposed CARLOS extensions. Use the capability descriptions for implementation planning. The bundled mock does not prove live interoperability.
 
-[License](LICENSE)
+Copyright © 2026 CARLOS Contributors. Licensed under the [GNU Affero General Public License, version 3 only](LICENSE).

@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 # The container has no clinic mounts or network. Its stdout is one self-contained ZIP.
 set -eu
 cd "$(dirname "$0")/.."

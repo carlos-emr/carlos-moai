@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Local document processing
 
 [Running the pilot](running.md) · [Canadian fax benchmark](benchmark.md) · [Shadow review](shadow-dashboard.md)
@@ -12,10 +17,34 @@ A return-to-work form and a prescription renewal are patient-related even when n
 | 2. Sort the mail | Inspect the entire packet for patient identifiers, clinical terms, office notices and commercial signals. | Patient material mixed with a promotion stays uncertain. Office mail, possible junk and uncertain mail bypass chart lookup and remain available for review. A standalone flyer may have no page counter. |
 | 3. Identify the purpose | For patient material, skip apparent cover sheets and start with the first substantive page. A sparse or generic opening can add context from up to three substantive pages in total. The classifier sees short excerpts from those pages. | A request, conflicting reports, a disabled type, an unavailable configured model or an unresolved disagreement about a routine report blocks unattended filing. A suggestion supported only by the model needs review. |
 | 4. Verify the facts | Scan all pages for other reports, patient conflicts, requested recipients and labelled service dates. Normalize casing, separators and spacing. Use a short heading from the document for the description when available. | Different patients, incomplete identity, uncertain routing, ambiguous dates and later conflicting evidence remain on hold. MOAI does not split or discard a mixed packet. |
-| 5. Check the directory | Look for an exact match on full name, birth date, issuer, health number and version. Check active status, competitors and the explicit recipient. CARLOS also checks the responsible provider. | A partial or similar name can help order a review list. An approximate match cannot select a chart. Restricted visibility cannot establish uniqueness across the clinic. |
+| 5. Check the directory | Compare every available patient identifier under the matching rules below. Check active status, competitors and the explicit recipient. CARLOS also checks the responsible provider. | A partial or similar name can help order a review list. An approximate match cannot select a chart. Restricted visibility cannot establish uniqueness across the clinic. |
 | 6. Apply policy | Require a configured routine result, independent evidence of completion, a confirmed patient, verified recipients and no outstanding holds. Recheck the submission and verify any simulated receipt. | The mock can refuse stale or duplicate work. The office pilot allows simulated writes only for the built-in training fixture. Uploads and CARLOS reads remain read-only. |
 
 An urgent or incomplete fax remains in the staff workflow. A notice that a report or result is pending blocks filing before classification, including when the classifier agrees with the rules. A priority marker is a reason to review. It cannot guarantee clinical urgency detection or replace the clinic's existing urgent-result process.
+
+## Selecting classifier input
+
+The default reads the opening of the first substantive page, retaining the department, title and supporting text. A sparse or generic opening allows up to two more substantive pages. For those pages a local spaCy sentence splitter and bilingual phrase matcher select section names and supporting statements, including negation. The excerpt controls only the model suggestion. Identity, changed results, conflicting reports, recipients and other safety signals are checked separately across the packet. The direct model input excludes recognized demographic and routing lines. This filter cannot guarantee de-identification of arbitrary prose.
+
+Two optional settings are available on the AI worker and benchmark. `MOAI_EXCERPT_PAGES` sets a cap from 1 to 3, default 3. `MOAI_FOCUSED_EXCERPTS=auto` uses a fuller opening and selected statements on additional pages. Set it to `0` for line excerpts throughout or `1` for compact spaCy selection throughout. Compare the [benchmark results](benchmark.md#patient-directory-and-excerpt-results) before changing these settings.
+
+## How MOAI identifies the patient
+
+The [field reader](../moai/patient_fields.py) uses a local spaCy phrase matcher for English and French labels on **every page**. It separates dates of birth from service dates, validates calendar dates, accepts named months and rejects ambiguous numeric day/month order. The patient's full given and family names count together as one identifier. A version code qualifies a health number and never counts as a separate identifier.
+
+The [matching policy](../moai/identity.py) allows any one of these pairs to confirm a single active chart when the third field is absent.
+
+| Fields on the fax | Directory check |
+| --- | --- |
+| Full name and health number | Require the same issuer, number and full name. |
+| Full name and date of birth | Intersect the name and DOB searches and verify both exact values. |
+| Health number and date of birth | Require the same issuer, number and calendar date. |
+
+Every additional field read, including a printed Ontario version, must agree. Matching two fields cannot override a third conflicting field. A second chart with the same number or the same supplied full name and DOB blocks selection, including an inactive competitor. Conflicting page identities cannot be combined into a match. Spelling similarity is confined to staff review.
+
+**Health number alone** is the sole exception. Require a labelled Ontario or BC number with explicit issuer, a valid provincial check digit, native PDF text throughout, no other patient identifier, and exactly one active chart without a competing result. A single OCR reading cannot qualify. Check digits detect some transcription errors and do not establish that the number was issued or belongs to the sender. A PDF text layer can itself originate from an earlier scan. The same chart access, duplicate, provider and filing safeguards still apply.
+
+Ontario numbers retain all ten digits and keep the version separate. A BC personal health number starts with 9, has ten digits and needs no Ontario version. A bare PHN label does not identify the province. Production lookups validate Ontario MOD 10 and BC MOD 11 before sending any number to CARLOS. See [BC Teleplan, sections 1.14.2 and 2.4.1](https://www2.gov.bc.ca/assets/gov/health/practitioner-pro/medical-services-plan/teleplan_specifications_version_48_-_full_manual.pdf) and the [Ontario Health Card Validation specification](https://www.health.gov.on.ca/en/pro/publications/ohip/docs/techspec_hcv_ebs.pdf).
 
 ## How MOAI checks the recipient
 

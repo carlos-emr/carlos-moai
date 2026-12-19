@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Stream one portable archive to stdout. Progress and errors go to stderr."""
 
 import argparse
@@ -10,7 +13,9 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from .cases import ROOT, VERSION, generate, result
+from moai.inference import excerpt_settings
+
+from .cases import ROOT, VERSION, generate, patient_snapshot, result
 from .pipeline import prepare_worker, run
 
 
@@ -61,6 +66,10 @@ def main():
         "moai/purpose.py",
         "moai/recheck.py",
         "moai/identity.py",
+        "moai/labels.py",
+        "moai/patient_fields.py",
+        "moai/statements.py",
+        "bench/patients.py",
         "moai/providers.py",
         "requirements-ai.txt",
         "moai/extract.py",
@@ -81,6 +90,9 @@ def main():
     # Initialize Django before forking to avoid a first-use key race in the empty tmpfs.
     prepare_worker()
     with zipfile.ZipFile(sys.stdout.buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=3) as bundle:
+        for iteration, size in sorted({(r["iteration"], len(r["roster"])) for _, r, _ in items}):
+            patients, _ = patient_snapshot(args.seed, iteration, size)
+            bundle.writestr(f"patient-directories/{iteration}-{size}.json", patients)
         with ProcessPoolExecutor(max_workers=args.jobs, initializer=prepare_worker) as pool:
             for i, (item, output) in enumerate(zip(items, pool.map(runner, items), strict=True), 1):
                 row = result(item, output, previous)
@@ -104,12 +116,15 @@ def main():
             version=VERSION,
             revision=revision,
             replay=bool(args.decoded),
+            excerptMode=excerpt_settings()[0],
+            excerptPages=excerpt_settings()[1],
             suite=args.suite,
             seed=args.seed,
             copies=args.copies,
             elapsed=round(time.monotonic() - start, 1),
             rows=results,
         )
+        bundle.write(ROOT.parent / "LICENSE", "LICENSE")
         bundle.writestr("results.json", json.dumps(document, indent=2, ensure_ascii=False))
         bundle.writestr(
             "references.txt",

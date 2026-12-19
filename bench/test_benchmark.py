@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 import io
 import json
 import unittest
@@ -62,10 +65,22 @@ class Benchmark(unittest.TestCase):
         item = self.items["safe01"]
         pk, r, profile = item
         blind = {
-            k: v for k, v in r.items() if k not in ("provider", "expectedCandidate", "providerCase")
+            k: v
+            for k, v in r.items()
+            if k
+            not in (
+                "provider",
+                "expectedCandidate",
+                "providerCase",
+                "primary",
+                "chart",
+                "card",
+                "birth",
+            )
         }
         output = run((pk, blind, profile))
         self.assertTrue(output[4])
+        self.assertEqual(output[3]["chart"], r["chart"])
         self.assertEqual(output[3]["providerReview"]["selected"], r["provider"])
         wrong = next(
             p["providerNo"]
@@ -90,7 +105,6 @@ class Benchmark(unittest.TestCase):
             "safe12",
             "safe13",
             "safe14",
-            "safe15",
             "safe17",
             "safe18",
         ):
@@ -99,6 +113,9 @@ class Benchmark(unittest.TestCase):
                 observed = run(item)
                 self.assertTrue(observed[2])
                 self.assertFalse(observed[4])
+        without_card = run(self.items["safe15"])[3]
+        self.assertEqual(without_card["matchBasis"], "name+dob")
+        self.assertEqual(without_card["chart"], self.items["safe15"][1]["chart"])
         self.assertTrue(run(self.items["safe16"])[4])
 
     def test_idempotent_mock(self):

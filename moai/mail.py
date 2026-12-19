@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Classify non-chart mail independently of the clinic's chart document types."""
 
 import re
@@ -294,7 +297,7 @@ def classify(visible):
 # The first decision concerns patient relevance, including patient-specific forms
 # and requests that aren't completed clinical reports.
 IDENTIFIERS = re.compile(
-    r"\b(?:dob|naissance|date of birth|health card|ohip|ramq|date of service|date du service|study date|patient (?:name|id)|phn|mrn|hin|observation date)\b"
+    r"\b(?:dob|naissance|date of birth|birth date|personal health number|bc services card|health card|ohip|ramq|date of service|date du service|study date|patient (?:name|id)|phn|mrn|hin|observation date)\b"
     r"|(?:^|\n)patient\s+[^\n,]{1,60},"
 )
 CLINICAL = re.compile(

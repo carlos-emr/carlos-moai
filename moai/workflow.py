@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Intake, document processing, review and reconciliation. No remote writes here."""
 
 import hashlib
@@ -14,6 +17,7 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Q
 
+from . import identity as patient_identity
 from . import inference, ledger, pipeline, skills
 from .adapters import simulator
 from .models import Category, Document, Observation, Prediction, Review, Work
@@ -142,7 +146,10 @@ def extract(doc, path):
         directory_step = (
             doc.source == "carlos"
             and doc.snapshot.get("directory")
-            and (doc.mode == "shadow" or (facts["subject"] and facts["mail"] == "Patient"))
+            and (
+                doc.mode == "shadow"
+                or (patient_identity.basis(facts["subject"]) and facts["mail"] == "Patient")
+            )
         )
         if not directory_step:
             facts = pipeline.resolve(facts)

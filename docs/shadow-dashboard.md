@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
 # Shadow review dashboard
 
 [Project guide](../README.md) · [Interactive example](../examples/shadow-dashboard.html) · [CARLOS integration](carlos.md) · [Supervisor controls](unattended-filing.md)
