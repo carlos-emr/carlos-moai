@@ -13,7 +13,7 @@ PRIORITY = re.compile(
 PAGE = re.compile(r"(?i)\bpage\s+(\d+)\s*(?:/|of|sur)\s*(\d+)\b")
 PENDING = re.compile(
     r"\b(?:(?:results?|report|interpretation|diagnosis|status)[\s:.-]+"
-    r"(?:(?:is|are|still|currently)\s+)*(?:pending|to follow|not (?:yet )?available)|"
+    r"(?:(?:is|are|still|currently)\s+)*(?:pending|(?:to|will) follow|not (?:yet )?available)|"
     r"awaiting (?:final )?(?:results?|report|interpretation)|"
     r"(?:resultats?|rapport|interpretation|diagnostic|statut)[\s:.-]+"
     r"(?:(?:final|finaux|est|sont)\s+)*(?:en attente|a venir|non disponible\w*))\b"
@@ -141,7 +141,7 @@ def assess(pages, categories, model=None):
         facts["holds"].append("Confirm the intended recipient")
     date_checks(facts, pages)
     if (
-        facts["category"] in purpose.ROUTINE
+        facts["category"] in purpose.REPORT_TYPES
         and analysis["status"] == "ok"
         and analysis["purpose"] != facts["category"]
         and not recheck.confirm(facts, pages, model)

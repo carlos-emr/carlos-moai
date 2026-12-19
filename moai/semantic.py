@@ -41,6 +41,8 @@ DEFINITIONS = {
     ),
     "hospital": (
         "Hospital admission, discharge summary, emergency department visit or transfer to another unit.",
+        "Hospital emergency department. Triage, diagnosis, treatment and discharge after an emergency visit.",
+        "Endoscopy suite. Procedure report, operative record and postoperative care for a surgical intervention.",
         "Surgery operative note, procedure, nursing progress notes and discharge instructions.",
         "Hôpital. Résumé de séjour, sommaire de congé, note opératoire ou visite aux urgences.",
     ),
@@ -50,6 +52,9 @@ DEFINITIONS = {
     ),
     "insurance": (
         "Insurance company, claim for benefits or disability, prior authorization and drug coverage forms, work injury compensation.",
+        "Health insurance carrier. Prescription benefits and drug coverage, copayment or deductible. Payment of a pharmacy claim by the provincial insurer.",
+        "Disability insurer. Employee unable to work, occupational injury claim, functional limitations for return to work and modified duties.",
+        "Régime privé ou public d’assurance maladie. Franchise et remboursement des médicaments.",
         "Régime d'assurance, invalidité, prestations, remboursement et autorisation de médicament.",
     ),
     "legal": (
@@ -58,6 +63,9 @@ DEFINITIONS = {
     ),
     "photo": (
         "Clinical photographs, patient photo, skin lesion or wound images for the medical record.",
+        "Medical photography. Transfer of clinical images from a skin or wound examination. Photographic views, consent, body site and scale.",
+        "Retinal photography. Colour fundus images sent to a secure repository.",
+        "Photographies médicales. Transmission de clichés de plaie ou de la peau. Prise de vue et envoi d’images cliniques.",
         "Photographie clinique de la peau ou d'une plaie.",
     ),
     "oldchart": (

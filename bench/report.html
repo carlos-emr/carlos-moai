@@ -39,6 +39,11 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <div class="line"><h2>Performance by group</h2><select aria-label="Group results by" id="group"><option value="profile">Scan quality</option><option value="category">Expected chart type</option><option value="mail">Expected mail class</option><option value="group">Collection</option><option value="language">Language</option><option value="province">Province or territory</option></select></div>
 <div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Chart</th><th>Recipients</th><th>File / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
 <small>Each percentage is the share of PDFs matching that field, including expected blanks. The final decision reflects the mock receipt. Timings exclude PDF generation.</small>
+<h2>Patient filings by expected type</h2>
+<div class="panel"><table><thead>
+<tr><th>Patient type</th><th>PDFs</th><th>Eligible</th><th>Filed</th><th>Correct</th><th>Missed</th><th>Incorrect</th><th>Retained</th><th>Comments added</th></tr>
+</thead><tbody id="patientFilings"></tbody></table></div>
+<small>Includes patient faxes even if triage missed them. Filed counts mock receipts. Missed counts eligible faxes retained for review. Comments count successful additions to the original inbox item.</small>
 <section id="patients" hidden>
 <h2>Patient identification</h2>
 <div class="panel"><table><thead>
@@ -61,6 +66,7 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <p id="readings" hidden></p>
 <div class="filters">
 <select aria-label="Issue" id="issue"><option value="all">All results</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock filing</option><option value="miss">Missed filing</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Decision difference</option><option value="exact">Decision match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Expected patient type" id="patientType"><option value="">All document types</option></select>
 <select aria-label="Quality" id="quality"><option value="">All scan qualities</option></select>
 <select aria-label="Collection" id="collection"><option value="">All collections</option></select>
 <select aria-label="Patient region" id="region" hidden><option value="">All regions</option><option value="ON">Ontario</option><option value="BC">British Columbia</option><option value="other">Other regions</option></select>
@@ -93,6 +99,12 @@ $('cards').innerHTML=card('Document type',fieldPct(rows,'category'),n(rows,r=>!r
 const eligible=n(rows,r=>r.expected.action==='File'),ok=n(rows,r=>r.actual.action==='File'&&!r.different.length)
 const patientTypes=rows.filter(r=>r.expected.category)
 $('cards').innerHTML+=card('Eligible filings completed',percent(ok,eligible),ok+' of '+eligible+' correct')+card('Expected chart types',fieldPct(patientTypes,'category'),patientTypes.length+' labelled PDFs')+card('Model suggestions',n(rows,r=>r.analysis.status==='ok'),n(rows,r=>r.analysis.status==='skipped')+' bypassed at triage')+card('Incorrect chart proposals',n(rows,r=>r.actual.chart&&r.different.includes('chart')),n(rows,r=>r.actual.chart)+' chart proposals')
+$('patientFilings').innerHTML=Object.entries(run.patientTypes).map(([key,s])=>{
+ const label=key==='unclassified'?'Unclassified':s.label
+ $('patientType').add(new Option(label,key))
+ const values=[s.pdfs,s.eligible,s.filings,s.correct_filings,s.missed_filings,s.incorrect_filings,s.retained,run.comments?s.comments:'—']
+ return '<tr><td><b>'+esc(label)+'</b></td>'+values.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>'
+}).join('')
 const rechecked=rows.filter(r=>r.analysis.recheck)
 const confirmed=r=>r.analysis.recheck?.status==='confirmed'
 if(run.comments){
@@ -181,7 +193,7 @@ function groups(){
  }).join('')
 }
 let page=0
-const issue={all:r=>true,recheck:r=>r.analysis.recheck,confirmed,disagree:r=>r.holds.includes('Classifier and report evidence disagree'),triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='File'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
+const issue={all:r=>true,recheck:r=>r.analysis.recheck,confirmed,disagree:r=>r.holds.includes('Classifier and report evidence disagree')||r.holds.includes('Classifier and document heading disagree'),triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='File'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
 function fields(s){return esc(s.category||'Unclassified')+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
 function detail(r){
  let body='<details><summary>Inspect</summary><div class="info">'
@@ -205,7 +217,9 @@ function detail(r){
 }
 function render(){
  const search=$('find').value.toLowerCase().trim()
+ const type=$('patientType').value
  const filtered=rows.filter(r=>issue[$('issue').value](r)&&matchProvider(r)&&matchIdentity(r)&&
+  (!type||(r.expected.mail==='Patient'&&(r.expected.category||'unclassified')===type))&&
   (!$('quality').value||$('quality').value===r.profile)&&(!$('collection').value||$('collection').value===r.group)&&
   (!search||[r.id,r.province,r.title,r.language,r.scenario,r.expected.category,r.actual.category,r.expected.mail,r.actual.mail,
    r.providerCase,r.recipientName,r.expectedProvider,r.expectedCandidate,r.providerReview?.selected,
@@ -220,7 +234,7 @@ function render(){
  $('prev').disabled=page===0
 }
 for (const [id,field] of [['collection','group'],['quality','profile']]) for (const v of unique(rows,field)) $(id).add(new Option(v,v))
-const filters=['quality','collection','identity','region','issue','routing','size']
+const filters=['patientType','quality','collection','identity','region','issue','routing','size']
 for (const id of ['find',...filters]) $(id).oninput=()=>{page=0;render()}
 $('group').onchange=groups
 $('reset').onclick=()=>{$('find').value='';for(let k of filters)$(k).selectedIndex=0;page=0;render()}

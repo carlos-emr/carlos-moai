@@ -25,6 +25,9 @@ from moai.adapters import carlos
 from moai.evaluation import CATEGORIES
 from moai.models import Prediction
 
+PATIENT_HEADER = """Patient DEMO, Alex DOB 1981-01-01
+OHIP on 0123456782 XT Copy to D1
+Date of service 2026-04-15"""
 REPORT = """Laboratory medicine
 Laboratory report
 Patient DEMO, Alex DOB 1981-01-01
@@ -89,6 +92,100 @@ def analyze(pages, engine=None, client=None):
 
 
 class Decisions(SimpleTestCase):
+    def test_each_patient_type_can_file_with_document_evidence(self):
+        examples = {
+            "lab": ("Laboratory report", "Serum Glucose 6.5 mmol/L"),
+            "pathology": ("Surgical pathology", "Diagnosis\nBenign skin lesion."),
+            "consult": ("Consultation report", "Assessment\nStable recovery."),
+            "radiology": ("Radiology report", "Findings\nNo fracture."),
+            "insurance": ("Coverage decision", "Benefits approved for the current year."),
+            "legal": ("Legal correspondence", "The case was closed by agreement."),
+            "photo": ("Clinical photograph", "The wound image was captured at this visit."),
+            "oldchart": ("Historical chart", "Transfer complete. Records enclosed."),
+            "others": ("Discharge summary", "Discharged home with a care plan."),
+        }
+        self.assertEqual(set(examples), set(CATEGORIES))
+        for category, (title, body) in examples.items():
+            purpose = "hospital" if category == "others" else category
+            for engine in (None, model(purpose)):
+                with self.subTest(category=category, inference=engine is not None):
+                    text = f"{title}\n{PATIENT_HEADER}\n{body}"
+                    plan = pipeline.resolve(
+                        pipeline.assess(packet(text), CATEGORIES, engine), directory()
+                    )
+                    self.assertEqual(plan["holds"], [])
+                    self.assertEqual((plan["type"], plan["action"]), (category, "File"))
+
+    def test_local_heading_and_patient_type_use_the_same_safeguards(self):
+        local = dict(terms="completed travel certificate", native="Travel", label="Travel form")
+        pages = packet(
+            "Completed travel certificate\n" + PATIENT_HEADER + "\nSigned copy enclosed."
+        )
+        for catalog, decision in [(dict(CATEGORIES, travel=local), "File"), (CATEGORIES, "Hold")]:
+            plan = pipeline.resolve(pipeline.assess(pages, catalog, model("other")), directory())
+            self.assertEqual(plan["action"], decision)
+            if decision == "File":
+                self.assertEqual(plan["type"], "Travel")
+
+    def test_identified_correspondence_needing_review_is_never_filed(self):
+        for title, body, purpose in (
+            ("Pharmacy", "Please confirm the prescription.", "pharmacy"),
+            ("Discharge summary", "Please advise on a discrepancy.", "hospital"),
+            ("Coverage decision", "Action required. Call the patient.", "insurance"),
+            ("Legal correspondence", "Records request. Please provide notes.", "legal"),
+            ("Subpoena to witness", "Hearing scheduled.", "legal"),
+            ("Insurance document", "Capacités à préciser. Décision en suspens.", "insurance"),
+            ("Clinical photograph", "", "photo"),
+            ("Clinical photograph", "Urgent review.", "photo"),
+            ("Unclear document", "No document type supplied.", "other"),
+            ("Appointment confirmation", "Booked.", "junk"),
+            ("Historical chart", "Transfer complete.", "radiology"),
+        ):
+            with self.subTest(title=title):
+                plan = analyze(packet(f"{title}\n{PATIENT_HEADER}\n{body}"), model(purpose))
+                self.assertEqual((plan["action"], plan["queue"]), ("Hold", "Retained"))
+        pages = packet(
+            "Discharge summary\n" + PATIENT_HEADER,
+            "Legal correspondence\n" + PATIENT_HEADER,
+        )
+        self.assertEqual(analyze(pages, model("hospital"))["action"], "Hold")
+
+    def test_staff_requests_block_even_a_completed_report(self):
+        for request in ("Please call the patient.", "Veuillez\nsigner.", "Signature required"):
+            for pages in (
+                packet(REPORT + "\n" + request),
+                packet("Fax cover sheet\n" + request, REPORT),
+            ):
+                with self.subTest(request=request, pages=len(pages)):
+                    plan = analyze(pages)
+                    self.assertEqual((plan["action"], plan["queue"]), ("Hold", "Retained"))
+                    self.assertIn(
+                        "Check for a request or issue needing staff action", plan["holds"]
+                    )
+
+    def test_clinic_type_cannot_override_a_request_label(self):
+        local = dict(terms="specialist intake", native="REF", label="Referral")
+        pages = packet("Specialist intake\n" + PATIENT_HEADER + "\nPackage enclosed.")
+        facts = pipeline.assess(pages, dict(CATEGORIES, referral=local), model("referral"))
+        plan = pipeline.resolve(facts, directory())
+        self.assertIn("Classifier and document heading disagree", plan["holds"])
+        self.assertEqual(plan["action"], "Hold")
+
+    def test_vaccine_record_keeps_its_heading_when_the_model_disagrees(self):
+        for title in ("Vaccine record", "Carnet de vaccination"):
+            pages = packet(f"{title}\n{PATIENT_HEADER}\nPlease forward the missing entries.")
+            plan = analyze(pages, model("insurance"))
+            self.assertEqual((plan["category"], plan["action"]), ("others", "Hold"))
+            self.assertIn("Classifier and document heading disagree", plan["holds"])
+
+    def test_damaged_patient_label_does_not_promote_body_to_heading(self):
+        header = PATIENT_HEADER.replace("Patient ", "| Patient. ")
+        pages = packet(
+            f"Nursing handover\n{header}\nAssessment on arrival\nThe clinic booked follow-up."
+        )
+        plan = pipeline.resolve(pipeline.assess(pages, CATEGORIES), directory())
+        self.assertEqual(plan["category"], "others")
+
     def test_early_routes_never_open_a_chart_or_run_detailed_classification(self):
         for expected, texts in [
             ("Office", ["Building maintenance notice"]),

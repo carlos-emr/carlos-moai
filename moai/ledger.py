@@ -14,6 +14,7 @@ from django.db import connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from . import skills
 from .models import Binding, Category, Document, Filing, Policy, Work
 
 
@@ -126,6 +127,17 @@ def automatic_enabled():
     )
 
 
+def active_type(doc, plan):
+    """Require the same enabled patient type at intake, approval and dispatch."""
+    key, native = plan["category"], plan["type"]
+    original = doc.snapshot.get("categories", {}).get(key)
+    return (
+        isinstance(original, dict)
+        and original.get("native") == native
+        and Category.objects.filter(pk=key, native=native, enabled=True).exists()
+    )
+
+
 @transaction.atomic
 def reserve(doc, actor=None, changes=None, session_expiry=None):
     """All task plans pass this gate. No live CARLOS write adapter is registered."""
@@ -147,17 +159,9 @@ def reserve(doc, actor=None, changes=None, session_expiry=None):
     if not automatic and not (actor.is_active and actor.is_staff):
         raise Conflict("A current reviewer account is required.")
     proposal = doc.prediction.fields
-    if (
-        proposal["holds"]
-        or proposal["action"] != "File"
-        or doc.prediction.epoch != auth.control_epoch
-    ):
+    if doc.prediction.epoch != auth.control_epoch or not skills.ready_to_file(proposal):
         raise Conflict("The proposal is on hold or the configuration changed.")
-    if automatic and proposal["category"] != "radiology":
-        raise Conflict("The active policy covers radiology only.")
-    if not Category.objects.filter(
-        pk=proposal["category"], native=proposal["type"], enabled=True
-    ).exists():
+    if not active_type(doc, proposal):
         raise Conflict("The selected document type is no longer active.")
     if execute(
         """SELECT 1 FROM operation WHERE scope_id=%s AND submission=%s AND state<>'no_effect'
@@ -182,6 +186,8 @@ def reserve(doc, actor=None, changes=None, session_expiry=None):
         if automatic or set(changes) - {"title", "date"}:
             raise Conflict("Invalid change to the approved plan.")
         plan.update(changes)
+        if not skills.ready_to_file(plan):
+            raise Conflict("Review the title and observation date.")
     filing = Filing.objects.create(document=doc, reviewer=actor, plan=plan)
     ref = filing.pk.bytes
     activation = Policy.objects.get(pk=1).activation.bytes if automatic else None
@@ -270,9 +276,8 @@ def next_dispatch():
         or not settings.DEMO
         or not doc.simulated
         or doc.mode not in ("automatic", "assisted")
-        or not Category.objects.filter(
-            pk=filing.plan["category"], native=filing.plan["type"], enabled=True
-        ).exists()
+        or not skills.ready_to_file(filing.plan)
+        or not active_type(doc, filing.plan)
     ):
         refused(filing, "reserved", "invalidated")
         return False

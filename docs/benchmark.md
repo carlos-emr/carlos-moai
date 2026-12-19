@@ -44,7 +44,7 @@ The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient 
 
 1. Start with **Incorrect mock filing**. Open the PDF, then use **Inspect** to compare the expected and observed chart, type, date, recipients and disposition. Check whether MOAI proposed a filing that the mock refused.
 2. Switch to **Missed filing** to see the work that would still need staff. Look at missed junk and false junk flags separately. A retained document may still have the wrong classification.
-3. Compare scan quality, type, mail class, language, collection and jurisdiction. Read the extracted text when the date, patient panel or a checkbox was misread. Both blank values count as agreement for that field.
+3. Use **Expected patient type** to examine each type, including unclassified patient faxes. The patient table groups by the expected type so a classification error stays visible in its original group. Compare scan quality, type, mail class, language, collection and jurisdiction. Read the extracted text when the date, patient panel or a checkbox was misread. Both blank values count as agreement for that field.
 4. Use `results.csv` for individual decisions, `confusion.csv` for expected versus observed counts, `summary.json` for totals and latency, and `results.json` for comparisons. The archive also contains every PDF, page text, extraction methods and public reference notes.
 
 Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock filing is any simulated commit with a difference in the scored fields. A missed filing is an expected filing retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect filings and increase missed work.
@@ -53,7 +53,50 @@ Junk recall is the share of expected junk detected. Junk precision is the share 
 
 The mock inbox records one short comment when a fax needs review. Open **Inspect** to see the text or search for “MOAI review needed”. The CSV includes `comment_status` and `inbox_comment`. The summary counts comments separately from filing decisions. A comment never counts as a filing.
 
-Replaying all 930 synthetic PDFs using their verified page captures yielded 810 comments on retained items, three changed items left untouched and 117 successful filings without comments. All 930 filing decisions matched the previous run. The 813 retained cases include 45 missed eligible filings. This test exercises mock CARLOS only.
+The earlier four-type policy on all 930 synthetic PDFs yielded 810 comments on retained items, three changed items left untouched and 117 successful filings without comments. The 813 retained cases included 45 missed eligible filings out of 162 eligible PDFs. This test exercises mock CARLOS only.
+
+### All enabled patient types
+
+For `ca-fax-3`, seed 42, processing revision `6d1a2e72a7e2`, the full run decoded all 930 original PDFs again. All 1,101 pages, including 734 OCR pages, matched the archived captures. The mock checked proposed filings against its directory and inbox state without consulting the expected outcome. Each model comparison used the same captures, rosters and chart directories.
+
+The old benchmark restricted eligibility to four report types. The revised answer key allows all nine patient chart types and keeps the patient, date, routing and scenario checks. Of 732 patient faxes, 267 now have expected filings. The 105 newly eligible PDFs include 87 other patient documents, nine insurance documents and nine photograph transmittals. The 465 other patient faxes need review according to the scenario data. The remaining 198 PDFs are office mail or junk. Only 825 expected outcomes are unchanged and eligible for the automatic before-and-after comparison.
+
+| Patient type | Eligible | Correctly filed with E5 |
+| --- | ---: | ---: |
+| Laboratory report | 48 | 36 |
+| Consultation report | 57 | 37 |
+| Insurance document | 9 | 1 |
+| Legal correspondence | 0 | 0 |
+| Historical chart | 0 | 0 |
+| Radiology report | 33 | 24 |
+| Pathology report | 24 | 20 |
+| Other chart document | 87 | 39 |
+| Clinical photograph | 9 | 4 |
+| Total | 267 | 161 |
+
+The mock verified all 117 earlier filings and completed 44 more. It retained 769 PDFs, including 106 missed eligible filings. Of these misses, 53 lacked verified recipients and 28 lacked a confirmed chart. Reasons overlap. No incorrect filings or wrong chart selections were observed. All 161 filed PDFs had no comment. The mock added one review comment to each of 766 retained items and left three changed submissions untouched. Live CARLOS remained read-only.
+
+The 930 PDFs contain no eligible legal or historical chart transfers. A [separate test](../bench/test_benchmark.py) creates one complete native PDF per type and checks that each receives a mock receipt without a comment. Those nine cases are excluded from the table.
+
+### CPU classifier comparison with all types enabled
+
+| Workflow | Correct chart types out of 615 | Correct filings out of 267 | Incorrect filings |
+| --- | ---: | ---: | ---: |
+| Rules only | 482 | 168 | 0 |
+| E5-small, first reading | 542 | 140 | 0 |
+| E5-small with targeted second reading | 542 | 161 | 0 |
+| Qwen2.5 0.5B Instruct | 494 | 29 | 0 |
+| Gemma 3 1B IT | 491 | 28 | 0 |
+
+The model saw 752 of 930 PDFs after triage. The comparison reused a prediction only for identical excerpts, giving 530 distinct inputs. For the single-reading E5 trial the classifier supplied only the top label. In the standard workflow a separate evidence check allowed one focused second reading of disputed reports. It recovered 21 filings. The rules-only run completed seven more filings than the standard workflow, while E5 identified 60 additional document types correctly and found three additional junk faxes.
+
+The two generative models ran locally in llama.cpp using Q4_K_M weights, three single-threaded CPU workers and temperature zero. The experimental prompt listed the 17 purposes in [the classifier instructions](../moai/inference.py) in order, using one constrained letter from A to Q. Only the mapped purpose went into the same mock workflow. No model selected a patient or recipients. The model files were [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) at 491.4 MB and [Gemma 3 1B IT](https://huggingface.co/ggml-org/gemma-3-1b-it-GGUF/tree/f9c28bcd85737ffc5aef028638d3341d49869c27) at 806.1 MB. The INT8 E5 model and tokenizer total 123.4 MB.
+
+Both generative models favoured the radiology label. Qwen chose it 409 times and Gemma 720 times in 752 suggestions. That makes these results specific to the prompt and decision protocol.
+
+A second check used the app’s named JSON labels on 30 native excerpts selected by ascending SHA-256 of the case ID. Of the 25 with an expected chart type, the first suggestion mapped to the correct type for 21 with E5, 10 with Qwen and 6 with Gemma. One cold Gemma request timed out and succeeded on a warm retry. These figures measure the initial suggestion before the rules and filing checks. The subset was too small to estimate real-world performance.
+
+This is a development comparison on 310 synthetic narratives, each rendered three ways. Rules and label definitions have been refined with this corpus. These results do not establish a clinical error rate. Use prospective shadow comparisons with new senders and documents before considering a change in clinic policy.
 
 ## Patient directory and excerpt results
 
@@ -86,7 +129,7 @@ To test later report pages, `python -m bench.page_probe benchmark-runs/PRIOR_RUN
 
 The default preserved the full corpus filing count and improved on line excerpts in the position test. None of the trailing sheets entered the model in that test. The small number of templates limits generalization to actual long faxes.
 
-### CPU model comparison
+### Earlier CPU model comparison with four eligible types
 
 All runs used the same 930 captured documents and mock workflow. Model sizes include the SentencePiece tokenizer, expressed in decimal MB. The time column is median CPU time for one warmed first ranking over the same 180 sampled model inputs on one test host. It excludes PDF decoding, model initialization, rechecks and filing. Results are development measurements on synthetic material.
 

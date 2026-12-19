@@ -19,7 +19,7 @@ Create a supervisor account when prompted. Open `http://127.0.0.1:8080/` to try 
 
 **Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. The [processing pipeline](docs/document-processing.md) checks every page for safety, sorts the mail and combines deterministic checks with an optional local multilingual classifier. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. Only the built-in simulator can exercise assisted and unattended filing. No CARLOS write path is enabled.
 
-When a document needs review, MOAI leaves it in the original inbox and gives staff a brief reason. The [mock CARLOS benchmark](docs/benchmark.md) tests adding that comment once. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
+Every enabled patient document type can qualify for unattended filing, including a mapped local type. A successful filing gets no comment. When a document needs review, MOAI leaves it in the original inbox and gives staff a brief reason. The [mock CARLOS benchmark](docs/benchmark.md) tests adding that comment once. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
 
 ## Test with Canadian faxes
 

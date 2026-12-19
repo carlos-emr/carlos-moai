@@ -91,7 +91,7 @@ def confirm(facts, pages, model):
     if (
         facts["holds"]
         or facts["basis"] != "structure"
-        or analysis["purpose"] not in purpose.ROUTINE | {"referral", "hospital", "other"}
+        or analysis["purpose"] not in purpose.REPORT_TYPES | {"referral", "hospital", "other"}
         or kind not in analysis.get("ranked", ())
         or not isinstance(model, inference.RankedClassifier)
         or any(INCOMPLETE.search(mail.fold(p["text"])) for p in pages)

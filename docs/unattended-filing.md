@@ -9,6 +9,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 **Automatic mode files an eligible document without waiting for a person to approve that document.** The clinic authorizes a narrow profile in advance. MOAI evaluates each submission, files it, verifies the exact effects and assigns a subsequent office check. Clinical review and acknowledgement remain with the care team. The office check cannot sign a result or mark a provider's inbox item read.
 
+All nine CARLOS patient types and enabled clinic types can qualify. A completed coverage decision and an insurer’s form requesting a signature may identify the same patient and type. Only the completed decision can proceed if the other checks pass. Leave the form in the inbox with a review comment. A successful filing receives no comment.
+
+The current pilot exercises these decisions with the training simulator and mock CARLOS. Live CARLOS access remains read-only.
+
 ### A successful run
 
 A Pending report names the same physician as ordering clinician and MRP. The verified clinic rule also requires a tracking copy. The service verifies the sole chart, adds two distinct unread provider routes, preserves the original document number and completes the one administrative membership. The office sees a verified receipt and one follow-up check. If a second chart becomes a plausible match before the commit, the original remains pending and a person gets the exception.
@@ -34,8 +38,8 @@ The clinic decides how much evidence to review. MOAI imposes no minimum document
 | Check | Evidence needed for this document | Otherwise |
 | --- | --- | --- |
 | Source | Stable item and revision, intact original, one eligible membership, known ownership and disposition. No conflicting claim, refile, suspected duplicate or unresolved effect. | Hold and investigate the item history |
-| Packet | Complete readable pages, one patient and report, no contradictory text or mixed recipients | Quarantine unsafe files or request manual review |
-| Patient | `confirmed` under PAT-01–03, verified identifier and issuer, birth date and full names, adequate identity coverage and no competing record | Hold for identity review |
+| Packet | Complete readable pages, one patient and one coherent document, no contradictory text or mixed recipients | Quarantine unsafe files or request manual review |
+| Patient | `confirmed` under PAT-01–03, one active chart, sufficient exact identifiers, all supplied identifiers consistent and no competing record | Hold for identity review |
 | Description | One active type, factual title and unambiguous observation date supported by the original | Review disputed fields |
 | Routing | All required recipients are unique, active, authorized and supported by evidence. Preserve existing routes. | Hold the whole filing |
 | Execution | Current profile authorization, active grant, healthy storage and audit, valid lease, any clinic-selected limits and all required adapter guarantees | Prevent dispatch and show the reason |

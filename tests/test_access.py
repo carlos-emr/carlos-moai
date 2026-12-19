@@ -11,7 +11,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from moai import ledger, workflow
-from moai.models import Category, Document, SimulatedEffect, Work
+from moai.models import Category, Document, Filing, SimulatedEffect, Work
 
 
 class Access(TestCase):
@@ -34,6 +34,103 @@ class Access(TestCase):
         doc = workflow.sample(self.user, "assisted")
         workflow.process(ledger.claim())
         return ledger.locked(doc.pk)
+
+    def pending_automatic(self, proposal):
+        # Exercise the reservation boundary with a sealed plan. The UI still
+        # accepts only the built-in sample for simulated filing.
+        doc = workflow.sample(self.user, "automatic")
+        workflow.save_prediction(doc, dict(proposal, evidence=[]), pages=1)
+        ledger.advance(doc, "review")
+        return doc
+
+    def test_every_enabled_patient_type_can_be_reserved_and_verified(self):
+        template = self.sample().prediction.fields
+        Category.objects.create(key="referral", native="Referral note", label="Referral")
+        ledger.controls("automatic", self.user)
+        for category in Category.objects.filter(enabled=True):
+            with self.subTest(category=category.key):
+                plan = dict(
+                    template, category=category.key, type=category.native, title=category.label
+                )
+                doc = self.pending_automatic(plan)
+                filing = ledger.reserve(doc)
+                self.assertIsNone(filing.reviewer)
+                self.assertTrue(ledger.dispatch())
+                filing.refresh_from_db()
+                self.assertEqual(filing.receipt["committed"]["type"], category.native)
+                self.assertIn(filing.pk, ledger.checks())
+
+    def test_forged_or_incomplete_proposals_do_not_reserve(self):
+        template = self.sample().prediction.fields
+        Category.objects.create(key="junk", native="Advertising", label="Advertising")
+        ledger.controls("automatic", self.user)
+        for field in (
+            "holds",
+            "action",
+            "mail",
+            "category",
+            "type",
+            "title",
+            "date",
+            "chart",
+            "recipients",
+            "queue",
+        ):
+            with self.subTest(missing=field):
+                proposal = template.copy()
+                del proposal[field]
+                doc = self.pending_automatic(proposal)
+                with self.assertRaises(ledger.Conflict):
+                    ledger.reserve(doc)
+        for change in (
+            {"mail": "Junk"},
+            {"mail": "Office"},
+            {"mail": "Uncertain"},
+            {"category": "junk", "type": "Advertising"},
+            {"reviewComment": "Needs staff review"},
+            {"queue": "Retained"},
+            {"holds": ["Check the original"]},
+            {"action": "Hold"},
+            {"date": "2026-02-31"},
+            {"type": "unmapped"},
+            {"recipients": []},
+            {"chart": ""},
+        ):
+            with self.subTest(change=change):
+                doc = self.pending_automatic({**template, **change})
+                with self.assertRaises(ledger.Conflict):
+                    ledger.reserve(doc)
+        self.assertFalse(Filing.objects.exists())
+        self.assertFalse(SimulatedEffect.objects.exists())
+
+    def test_invalid_assisted_edits_cannot_weaken_a_complete_plan(self):
+        doc = self.sample()
+        for changes in ({"title": " "}, {"date": "2026-02-31"}):
+            with self.subTest(changes=changes), self.assertRaises(ledger.Conflict):
+                ledger.reserve(doc, self.user, changes)
+        self.assertFalse(Filing.objects.exists())
+
+    def test_automatic_type_must_be_enabled_at_intake_reservation_and_dispatch(self):
+        template = self.sample().prediction.fields
+        ledger.controls("automatic", self.user)
+        category = Category.objects.create(
+            key="referral", native="Referral note", label="Referral", enabled=False
+        )
+        proposal = dict(template, category=category.key, type=category.native)
+        before = self.pending_automatic(proposal)
+        category.enabled = True
+        category.save()
+        with self.assertRaises(ledger.Conflict):
+            ledger.reserve(before)
+        pending = self.pending_automatic(proposal)
+        approved = self.pending_automatic(proposal)
+        ledger.reserve(approved)
+        category.enabled = False
+        category.save()
+        with self.assertRaises(ledger.Conflict):
+            ledger.reserve(pending)
+        self.assertFalse(ledger.next_dispatch())
+        self.assertFalse(SimulatedEffect.objects.exists())
 
     def test_login_and_disable(self):
         self.client.logout()

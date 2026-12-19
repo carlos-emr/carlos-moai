@@ -133,7 +133,7 @@ class LoginLimit(models.Model):
 
 
 class Policy(models.Model):
-    """One clinic per volume. Automation is scoped to the synthetic radiology profile."""
+    """One clinic per volume. Automation covers enabled patient types in the training simulator."""
 
     key = models.PositiveSmallIntegerField(primary_key=True, default=1)
     automatic = models.BooleanField(default=False)

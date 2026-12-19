@@ -5,6 +5,7 @@
 
 from moai.evaluation import CATEGORIES
 from moai.identity import normalized
+from moai.skills import ready_to_file
 
 from .patients import directory
 
@@ -82,9 +83,9 @@ class MockCarlos:
             and self.in_inbox
             and not self.owners
             and not self.received_before
-            and plan["action"] == "File"
-            and not plan["holds"]
+            and ready_to_file(plan)
             and plan["type"] in self.list_types()
+            and CATEGORIES.get(plan["category"], {}).get("native") == plan["type"]
             # Emulate the server's permissions. Only the scorer knows the
             # intended recipient, so a wrong but valid route remains visible.
             and plan["chart"] in self.charts

@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div class="heading"><div><h1>Settings</h1><p>{{ clinic }} · Local staff accounts</p></div></div>
 {% if demo %}
 <section class="panel pad"><div class="between"><h2>Training simulator</h2><span class="pill">{{ mode|capfirst }}</span></div>
-<p>Applies only to new copies of the built-in radiology report. Uploaded documents cannot be filed. Changing policy invalidates pending approvals.</p>
+<p>Unattended simulation covers all enabled patient types, including local types. Every filing still requires a verified patient and recipients. Only the built-in training report can be filed. Changing policy invalidates pending approvals.</p>
 <form class="buttons" method="post">{% csrf_token %}<input type="hidden" name="command" value="simulation">
 <button name="mode" class="secondary danger" value="stopped">Pause filing</button>
 <button name="mode" class="secondary" value="assisted">Assisted only</button><button name="mode" value="automatic">Enable unattended simulation</button></form></section>

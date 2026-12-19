@@ -148,6 +148,22 @@ with sync_playwright() as p:
     page.wait_for_selector("#cards article")
     if "appVersion" in result:
         assert result["appVersion"].replace("-", " ") in page.locator("#version").inner_text()
+    if groups_by_type := summary.get("by_patient_type"):
+        assert page.locator("#patientFilings tr").count() == len(groups_by_type)
+        for key, totals in groups_by_type.items():
+            group = [
+                row
+                for row in rows
+                if row["expected"]["mail"] == "Patient"
+                and (row["expected"]["category"] or "unclassified") == key
+            ]
+            assert len(group) == totals["pdfs"]
+            assert totals["eligible"] == sum(r["expected"]["action"] == "File" for r in group)
+            assert totals["filings"] == sum(r["actual"]["action"] == "File" for r in group)
+            assert totals["comments"] == sum(r.get("commentStatus") == "added" for r in group)
+            page.select_option("#patientType", key)
+            assert page.locator("#found").inner_text() == f"{len(group)} of {len(rows)} PDFs"
+        page.click("#reset")
     if "inbox_comments" in summary:
         counts = summary["inbox_comments"]
         assert Counter(counts) == Counter(r["commentStatus"] for r in rows)

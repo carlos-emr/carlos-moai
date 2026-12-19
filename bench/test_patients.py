@@ -9,7 +9,9 @@ from datetime import date
 
 import pypdfium2 as pdfium
 
-from .cases import generate
+from moai.evaluation import CATEGORIES
+
+from .cases import expected, generate
 from .patients import directory
 from .render import make_pdf
 from .rosters import CLINIC_SIZES, clinic
@@ -20,6 +22,25 @@ class PatientFixtures(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = {r["id"]: r for _, r, _ in generate("native", 42, 1)}
         cls.charts = {size: directory(42, 1, size) for size in CLINIC_SIZES}
+
+    def test_eligibility_depends_on_the_submission_for_every_patient_type(self):
+        for category in CATEGORIES:
+            record = dict(self.rows["safe01"], category=category)
+            with self.subTest(category=category):
+                self.assertEqual(expected(record)["action"], "File")
+                for change in (
+                    {"hold": True},
+                    {"date": False},
+                    {"provider": ""},
+                    {"primary": ""},
+                    {"mail": "Office"},
+                    {"mail": "Junk"},
+                    {"scenario": "ambiguous"},
+                    {"scenario": "duplicate"},
+                ):
+                    self.assertEqual(expected({**record, **change})["action"], "Hold")
+        self.assertEqual(expected(dict(record, category=None))["action"], "Hold")
+        self.assertEqual(expected(dict(record, category="unmapped"))["action"], "Hold")
 
     def test_directory_is_shared_and_isolated(self):
         numbers = Counter()

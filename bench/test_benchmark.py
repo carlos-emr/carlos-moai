@@ -14,7 +14,7 @@ from .cases import corpus, generate, result
 from .mock_carlos import MockCarlos
 from .pipeline import prepare_worker, run
 from .render import CARD, make_pdf
-from .report import metrics, write
+from .report import metrics, patient_type_metrics, write
 
 
 class Benchmark(unittest.TestCase):
@@ -51,6 +51,91 @@ class Benchmark(unittest.TestCase):
             set(Counter(r["layout"] for r in rows)),
             {"memo", "form", "results", "letter", "report", "history", "photo"},
         )
+
+    def test_complete_patient_documents_separate_from_the_corpus(self):
+        # Legal and historical packets in the benchmark lack qualified positive cases.
+        # Exercise all enabled types on separate dated and routable native PDFs.
+        _, base, _ = self.items["safe01"]
+        for category, title, department, section, text in [
+            (
+                "lab",
+                "Laboratory report",
+                "Clinical chemistry",
+                "Test results",
+                "Serum glucose 4.5 mmol/L",
+            ),
+            (
+                "consult",
+                "Consultation report",
+                "Cardiology",
+                "Assessment",
+                "Stable recovery after a first episode of atrial fibrillation. Follow up in six months.",
+            ),
+            (
+                "radiology",
+                "Radiology report",
+                "Medical imaging",
+                "Findings",
+                "Chest X-ray is clear. No pleural effusion.",
+            ),
+            (
+                "pathology",
+                "Surgical pathology",
+                "Anatomical pathology",
+                "Microscopic diagnosis",
+                "Excision of benign skin lesion.",
+            ),
+            (
+                "insurance",
+                "Coverage decision",
+                "Insurance benefits",
+                "Claim decision",
+                "The insurer approved the benefits and will reimburse the full amount of the claim.",
+            ),
+            (
+                "legal",
+                "Legal correspondence",
+                "Records",
+                "Summary",
+                "The litigation is closed by agreement.",
+            ),
+            (
+                "oldchart",
+                "Historical chart",
+                "Records",
+                "Summary",
+                "The transfer of prior records is complete.",
+            ),
+            (
+                "photo",
+                "Clinical photograph",
+                "Medical photography",
+                "Image transfer",
+                "The wound photograph was stored securely following the visit.",
+            ),
+            (
+                "others",
+                "Discharge summary",
+                "Emergency department",
+                "Disposition",
+                "Returned home after discharge from the hospital. The patient received written instructions.",
+            ),
+        ]:
+            record = dict(
+                base,
+                facility="North Clinic",
+                department=department,
+                title=title,
+                layout="letter",
+                sections=[(section, text)],
+                category=category,
+            )
+            with self.subTest(category=category):
+                item = (category, record, "native")
+                row = result(item, run(item), {})
+                self.assertEqual(row["different"], [])
+                self.assertEqual(row["actual"]["action"], "File")
+                self.assertEqual((row["inboxComment"], row["commentStatus"]), ("", "none"))
 
     def test_no_label_leakage_and_repeatable_images(self):
         key, r, quality = self.items["safe01"]
@@ -183,6 +268,51 @@ class Benchmark(unittest.TestCase):
             self.assertIn(b"Haemoglobin", archive.read("results.csv"))
             self.assertIn(b"Second readings", archive.read("index.html"))
 
+    def test_patient_filings_group_by_expected_type_even_on_errors(self):
+        correct = dict(
+            expected=dict(mail="Patient", category="lab", action="File"),
+            actual=dict(mail="Patient", category="lab", action="File"),
+            different=[],
+            unsafe=False,
+        )
+        missed = dict(
+            correct,
+            actual=dict(mail="Office", category="", action="Hold"),
+            different=["category", "mail", "action"],
+            commentStatus="added",
+        )
+        wrong = dict(
+            correct,
+            actual=dict(correct["actual"], category="photo"),
+            different=["category"],
+            unsafe=True,
+        )
+        unclassified = dict(
+            missed, expected=dict(mail="Patient", category="", action="Hold"), commentStatus="stale"
+        )
+        rows = [correct, missed, wrong, unclassified]
+        for mail in ("Junk", "Office"):
+            rows.append(dict(missed, expected=dict(mail=mail, category="", action="Hold")))
+        groups = patient_type_metrics(rows)
+        self.assertEqual(len(groups), 10)
+        self.assertEqual(sum(g["pdfs"] for g in groups.values()), 4)
+        self.assertEqual(
+            groups["lab"],
+            dict(
+                pdfs=3,
+                eligible=3,
+                filings=2,
+                correct_filings=1,
+                missed_filings=1,
+                incorrect_filings=1,
+                retained=1,
+                comments=1,
+            ),
+        )
+        self.assertEqual(groups["photo"]["pdfs"], 0)
+        self.assertEqual(groups["unclassified"]["retained"], 1)
+        self.assertEqual(groups["unclassified"]["comments"], 0)
+
     def test_comparison_and_exports(self):
         item = self.items["safe01"]
         output = run(item)
@@ -204,5 +334,8 @@ class Benchmark(unittest.TestCase):
         with ZipFile(raw, "w") as bundle:
             write(bundle, {"rows": [first, newer]})
         with ZipFile(raw) as archive:
+            self.assertIn(b"Patient filings by expected type", archive.read("index.html"))
+            summary = json.loads(archive.read("summary.json"))
+            self.assertEqual(summary["by_patient_type"]["lab"]["incorrect_filings"], 1)
             for path in ["index.html", "confusion.csv", "results.csv", "summary.json"]:
                 self.assertTrue(archive.read(path))

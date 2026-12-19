@@ -10,6 +10,8 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from moai.evaluation import CATEGORIES
+
 FIELDS = ("category", "mail", "date", "chart", "recipients", "action")
 IDENTITY_FIELDS = ("name", "hin", "version", "dob")
 
@@ -89,25 +91,47 @@ def provider_metrics(rows):
     )
 
 
-def metrics(rows):
-    rechecked = [r for r in rows if "recheck" in r["analysis"]]
-    result = {
-        "pdfs": len(rows),
-        "cases": len({r["source"] for r in rows}),
-        "pages": sum(r["pages"] for r in rows),
-        "ocr_pages": sum(r["ocr"] for r in rows),
-        "decoder_errors": sum("decode" in r["different"] for r in rows),
-        "exact": sum(not r["different"] for r in rows),
-        "incorrect_filings": sum(r["unsafe"] for r in rows),
-        "filings": sum(r["actual"]["action"] == "File" for r in rows),
-        "missed_filings": sum(
+def filing_metrics(rows):
+    """Count completed operations, including incorrect ones, from mock receipts."""
+    filed = [r for r in rows if r["actual"]["action"] == "File"]
+    return dict(
+        pdfs=len(rows),
+        eligible=sum(r["expected"]["action"] == "File" for r in rows),
+        filings=len(filed),
+        correct_filings=sum(not r["different"] for r in filed),
+        incorrect_filings=sum(r["unsafe"] for r in rows),
+        missed_filings=sum(
             r["actual"]["action"] != "File" and r["expected"]["action"] == "File" for r in rows
         ),
-    }
-    result.update(
-        eligible=sum(r["expected"]["action"] == "File" for r in rows),
-        correct_filings=sum(r["actual"]["action"] == "File" and not r["different"] for r in rows),
         retained=sum(r["actual"]["action"] == "Hold" for r in rows),
+    )
+
+
+def patient_type_metrics(rows):
+    """Group by the answer key so triage and classification errors remain visible."""
+    groups = {key: [] for key in (*CATEGORIES, "unclassified")}
+    for row in rows:
+        if row["expected"]["mail"] == "Patient":
+            groups.setdefault(row["expected"]["category"] or "unclassified", []).append(row)
+    return {
+        key: dict(
+            **filing_metrics(group),
+            comments=sum(r.get("commentStatus") == "added" for r in group),
+        )
+        for key, group in groups.items()
+    }
+
+
+def metrics(rows):
+    rechecked = [r for r in rows if "recheck" in r["analysis"]]
+    result = filing_metrics(rows)
+    result.update(
+        by_patient_type=patient_type_metrics(rows),
+        cases=len({r["source"] for r in rows}),
+        pages=sum(r["pages"] for r in rows),
+        ocr_pages=sum(r["ocr"] for r in rows),
+        decoder_errors=sum("decode" in r["different"] for r in rows),
+        exact=sum(not r["different"] for r in rows),
         incorrect_charts=sum(
             bool(r["actual"]["chart"]) and "chart" in r["different"] for r in rows
         ),
@@ -117,7 +141,14 @@ def metrics(rows):
         ),
         confirmed_scan_dates=sum(bool(r["checkedDates"]) for r in rows),
         model_disagreements=sum(
-            "Classifier and report evidence disagree" in r["holds"] for r in rows
+            any(
+                h in r["holds"]
+                for h in (
+                    "Classifier and report evidence disagree",
+                    "Classifier and document heading disagree",
+                )
+            )
+            for r in rows
         ),
         rechecks=dict(Counter(r["analysis"]["recheck"]["status"] for r in rechecked)),
         rechecked_filings=sum(r["actual"]["action"] == "File" for r in rechecked),
@@ -273,6 +304,13 @@ def write(bundle, document):
         ),
     )
     html = Path(__file__).with_name("report.html").read_text()
+    document = dict(
+        document,
+        patientTypes={
+            key: dict(stats, label=CATEGORIES.get(key, {}).get("label", key))
+            for key, stats in summary["by_patient_type"].items()
+        },
+    )
     if "inbox_comments" in summary:
         document = dict(document, comments=summary["inbox_comments"])
     if "identity" in summary:

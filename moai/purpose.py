@@ -7,7 +7,8 @@ import re
 
 from . import inference, mail, skills
 
-ROUTINE = {"lab", "pathology", "radiology", "consult"}
+# Only completed reports require a section containing findings.
+REPORT_TYPES = frozenset(skills.REPORT_TERMS)
 MAPPING = {
     "hospital": "others",
     "appointment": "others",
@@ -35,13 +36,29 @@ TOPIC = {
     "lab": r"\b(?:lab|laborator\w+|laboratoire|chemistry|biochem\w+|ha?ematolog\w*|serolog\w*|blood (?:count|bank)|microbiolog\w*|virolog\w*|coagulation|electrophorese|laboratoir\w+|hepatitis|serum|pcr|analyse\w*|urinalysis|endocrine testing|transfusion)\b",
     "radiology": r"\b(?:imaging|imagerie|film|x[- ]ray|views?|scan|radiolog\w*|radiograph\w*|plain film|mammogra\w*|ct|tdm|mr|mri|irm|angiogra\w+|spect|scintigra\w+|sonograph\w*|ultrasound|echo\w*|magnetic resonance|nuclear medicine|fluoroscop\w*|densitometry)\b",
     "pathology": r"\b(?:patholog\w*|anatomopatholog\w*|biops\w+|excision|tissue examination|cytolog\w*|cytopatholog\w*|histopatholog\w*|histolog\w*)\b",
-    "consult": r"\b(?:e?consult\w*|specialist|specialty|outpatient|clinic|clinique|advice|opinion|consultation|assessment|follow[- ]up|video visit|avis|recommandation\w*|referring physician)\b",
+    "consult": r"\b(?:e?consult\w*|specialist|specialty|outpatient|clinic review|suivi en|advice|opinion|consultation|assessment|follow[- ]up|video visit|avis|recommandation\w*|referring physician)\b",
 }
 NARRATIVE = re.compile(
     r"\b(?:discharge|procedure (?:note|record)|operative (?:note|record|report)|endoscop\w*|admission|admitted|emergency department|transport|pharmacy|pharmacie|vaccination|appointment|rendez-vous|booking|insurance|legal|ordonnance|medication review|progress note|transfer of care|rehabilitation)\b"
 )
 CONTROL = re.compile(
     r"\b(?:partial submission|incomplete transmission|attachment incomplete|enclosure missing|conflicting enclosures|missing attachment|cover sheet only|replacement pending)\b"
+)
+ACTION = re.compile(
+    r"\b(?:please (?:confirm|clarify|advise|call|contact|sign|review|complete|respond|return|provide|"
+    r"forward|send|accept|indicate|record|document|describe|acknowledge|check|add)|"
+    r"signature required|sign and return|subpoena|summons|court order|"
+    r"action (?:needed|required)|response (?:needed|required|requested)|follow.up (?:requested|required|needed)|"
+    r"pending (?:approval|authorization|clarification)|(?:renewal|refill|supply|records?) request|"
+    r"(?:merci de|veuillez) (?:confirmer|preciser|signer|repondre|appeler|verifier|envoyer|faire parvenir)|"
+    r"reponse attendue|a (?:clarifier|preciser|completer)|doit (?:preciser|signer|completer)|"
+    r"ecart a resoudre|en attente de confirmation|en suspens)\b"
+)
+REVIEW = re.compile(
+    r"\b(?:"
+    r"discrepanc(?:y|ies)|adverse (?:effect|reaction)|unresolved|outstanding|"
+    r"withdrawn (?:consent|permission)|consent withdrawn|post.fall|did not attend|"
+    r"awaiting (?:confirmation|response|instructions)|unable to (?:verify|confirm))\b"
 )
 LAB_TABLE = re.compile(r"\b(?:result\w*|units?|unite\w*|molecular findings)\b")
 INTERVAL = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:[-–—]|to|a)\s*\d+(?:[.,]\d+)?\b")
@@ -90,7 +107,7 @@ def reference_only(text):
 
 def head(text):
     return re.split(
-        r"(?im)^[ |\t]*(?:patient(?: name)?\s*[: ]|nom du patient|date of birth|dob\b|attention\b)",
+        r"(?im)^[ |\t]*(?:patient(?: name)?[ \t]*[:., |]|nom du patient|date of birth|dob\b|attention\b)",
         text,
         maxsplit=1,
     )[0][:700]
@@ -112,6 +129,38 @@ def heading(text):
         ):
             return line
     return ""
+
+
+def heading_types(title, categories):
+    """Recognize a chart document from its heading, independently of the sender or model."""
+    found = set()
+    folded = mail.fold(title)
+    if not folded:
+        return found
+    for key, spec in categories.items():
+        if key in REPORT_TYPES:
+            continue
+        terms = (*skills.TERMS.get(key, ()), *spec["terms"].split(","))
+        if key != "others":
+            terms = (*terms, spec["label"])
+        for term in terms:
+            term = mail.fold(term.strip())
+            if (
+                term
+                and term not in ("pharmacist", "pharmacy", "pharmacie")
+                and skills.mentions(folded, term)
+            ):
+                found.add(key)
+                break
+    return found
+
+
+def has_body(text):
+    """A heading followed only by demographics and fax stamps is insufficient."""
+    return any(
+        not inference.SKIP.search(line.strip(" |\t")) and re.search(r"[^\W\d_]", line)
+        for line in text[len(head(text)) :].splitlines()
+    )
 
 
 def structures(text):
@@ -156,6 +205,8 @@ def resolve(pages, categories, analysis):
     # The first suggestion is advisory. Agreement is checked after the packet checks.
     kind = analysis.get("purpose", "unknown")
     proposed = MAPPING.get(kind, kind)
+    if proposed and kind in categories:
+        proposed = kind
     facts["subtype"] = kind
     bodies = [p["text"] for p in pages]
     primary = [bodies[i - 1] for i in focus]
@@ -181,13 +232,23 @@ def resolve(pages, categories, analysis):
     request = bool(REQUEST.search(folded)) or any(
         skills.mentions(whole, mail.fold(t)) for t in skills.REQUESTS
     )
-    conflict = len(all_types) > 1
+    titles = [heading(t) if not inference.cover(t) else "" for t in bodies]
+    # Covers are excluded from classification, but can contain requests for staff.
+    if ACTION.search(" ".join(whole.split())) or any(
+        re.search(r"\b(?:request|referral|requisition|enquiry|demande)\b", mail.fold(t))
+        for t in titles
+    ):
+        facts["holds"].append("Check for a request or issue needing staff action")
+    document_types = [heading_types(t, categories) for t in titles]
+    main_types = set().union(*(document_types[i - 1] for i in focus))
+    packet_types = set().union(*document_types)
+    conflict = len(all_types | packet_types) > 1
     choice = facts["category"]
     reason = "terms"
     if re.search(
         r"\b(?:request|requisition|order|demande|requete|referral|reservation|intake|test authorization)\b",
         mail.fold("\n".join(head(t) for t in primary)),
-    ) and choice not in ("insurance", "legal", "others", "oldchart"):
+    ) and (not choice or choice in REPORT_TYPES):
         request = True
     if conflict or CONTROL.search(whole):
         facts["holds"].append("Conflicting reports or incomplete enclosures")
@@ -195,7 +256,7 @@ def resolve(pages, categories, analysis):
     elif request:
         facts["holds"].append("Review request separately from a completed report")
         if (
-            choice in ROUTINE
+            choice in REPORT_TYPES
             or choice == "others"
             and not NARRATIVE.search(mail.fold(head(primary[0])) if primary else "")
         ):
@@ -206,6 +267,9 @@ def resolve(pages, categories, analysis):
             facts["holds"].append("Multiple possible types")
         choice = report
         reason = "structure"
+    elif len(main_types) == 1:
+        choice = next(iter(main_types))
+        reason = "heading"
     elif not choice:
         if len(facts["candidates"]) > 1:
             facts["holds"].append("Multiple possible types")
@@ -215,12 +279,24 @@ def resolve(pages, categories, analysis):
             facts["holds"].append("Confirm the model suggestion against the document")
     if choice not in categories:
         choice = ""
-    if choice in ROUTINE and choice not in strong:
+    if choice in REPORT_TYPES and choice not in strong:
         facts["holds"].append("No confirmed completed report structure")
     if choice == "lab" and any(reference_only(text) for text in primary):
         facts["holds"].append("Confirm a measured result separately from the reference range")
-    if choice not in ROUTINE:
-        facts["holds"].append("Outside routine report scope" if choice else "Unclassified document")
+    if not choice:
+        facts["holds"].append("Unclassified document")
+    elif choice not in REPORT_TYPES:
+        if main_types != {choice}:
+            facts["holds"].append("Confirm the document heading")
+        elif not any(has_body(t) for t in primary):
+            facts["holds"].append("Check for missing document content")
+        if REVIEW.search(whole):
+            facts["holds"].append("Check for a request or issue needing staff action")
+        if analysis["status"] == "ok" and proposed != choice:
+            # A local type outside the classifier vocabulary can be supported
+            # by its configured literal heading and the generic patient label.
+            if choice in skills.TERMS or kind != "other":
+                facts["holds"].append("Classifier and document heading disagree")
     if all_types - strong or any(
         REQUEST.search(mail.fold(t))
         for i, t in enumerate(bodies, 1)
@@ -228,7 +304,7 @@ def resolve(pages, categories, analysis):
     ):
         facts["holds"].append("Check additional pages for another document")
     spec = categories.get(choice, {})
-    title = heading(primary[0]) if primary else ""
+    title = titles[focus[0] - 1] if focus else ""
     if title:
         facts["evidence"].append(
             {

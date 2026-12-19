@@ -78,12 +78,14 @@ def expected(r):
             "unknown-patient",
         )
     )
-    routes = sorted({r["provider"], r["primary"]}) if possible and r["provider"] else []
+    routes = (
+        sorted({r["provider"], r["primary"]}) if possible and r["provider"] and r["primary"] else []
+    )
     eligible = bool(
         possible
         and routes
         and day
-        and cat in {"consult", "radiology", "lab", "pathology"}
+        and cat in CATEGORIES
         and not r.get("hold")
         and fault in ("", "lost-response", "missing-card")
     )

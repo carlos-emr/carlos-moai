@@ -64,6 +64,13 @@ TERMS = {
         "avis de consultation",
     ),
     "insurance": (
+        "deductible",
+        "drug coverage",
+        "benefit coverage",
+        "special authority",
+        "exception status drug",
+        "invalidité",
+        "régimes privés",
         "insurance",
         "assurance",
         "benefit plan",
@@ -165,6 +172,22 @@ TERMS = {
         "histopathology",
     ),
     "others": (
+        "vaccine administration",
+        "home support schedule",
+        "nursing follow-up",
+        "suivi infirmier",
+        "nursing handover",
+        "product dispensed",
+        "prescription adaptation",
+        "partial fill",
+        "adherence review",
+        "suivi de l'observance",
+        "surgical discharge",
+        "discharge from",
+        "leaving hospital",
+        "operative record",
+        "visite à l’urgence",
+        "emergency visit",
         "appointment confirmation",
         "booking confirmation",
         "appointment reminder",
@@ -187,6 +210,8 @@ TERMS = {
         "operative report",
         "home care",
         "immunization record",
+        "vaccine record",
+        "carnet de vaccination",
         "pharmacy",
         "pharmacist",
         "pharmacie",
@@ -197,6 +222,9 @@ TERMS = {
         "patient correspondence",
     ),
     "photo": (
+        "image transfer",
+        "fundus photography",
+        "transmission des clichés",
         "clinical photograph",
         "clinical photography",
         "photographs",
@@ -430,8 +458,6 @@ def describe(pages, categories, trusted=False, *, focus=None, mail_result=None):
             subject = person
         except (ValueError, KeyError, IndexError, jsonschema.ValidationError):
             holds.append("Structured data could not be confirmed")
-    if focus is None and category in {"legal", "oldchart", "photo", "others"}:
-        holds.append("This document type needs staff review")
     return {
         "mail": mail_kind or ("Patient" if category else "Uncertain"),
         "category": category,
@@ -453,8 +479,29 @@ def propose(pages, categories, *, trusted=False, candidates=(), recipients=()):
     return plan(describe(pages, categories, trusted), candidates, recipients)
 
 
+def ready_to_file(plan):
+    """Check the complete proposal independently of which patient type is enabled."""
+    if not isinstance(plan, dict):
+        return False
+    recipients = plan.get("recipients")
+    required = ("category", "type", "title", "chart", "date")
+    return bool(
+        plan.get("mail") == "Patient"
+        and plan.get("action") == "File"
+        and plan.get("queue") == "Completed"
+        and plan.get("holds") == []
+        and not plan.get("reviewComment")
+        and all(isinstance(plan.get(k), str) and plan[k].strip() for k in required)
+        and plan["category"].strip().casefold() not in ("office", "junk", "uncertain", "unknown")
+        and dates.normalized(plan["date"]) == plan["date"]
+        and isinstance(recipients, list)
+        and recipients
+        and all(isinstance(r, str) and r.strip() for r in recipients)
+    )
+
+
 def plan(facts, candidates, recipients):
-    if facts.get("basis") == "triage" or facts["mail"] in ("Junk", "Office"):
+    if facts.get("basis") == "triage" or facts["mail"] != "Patient":
         facts.pop("subject")
         facts.update(chart="", recipients=[], queue="Retained", action="Hold")
         return facts
@@ -469,6 +516,8 @@ def plan(facts, candidates, recipients):
         queue="Completed",
         action="Hold" if facts["holds"] else "File",
     )
-    if facts["holds"]:
-        facts["queue"] = "Retained"
+    if not ready_to_file(facts):
+        if not facts["holds"]:
+            facts["holds"].append("Check the patient filing details")
+        facts.update(action="Hold", queue="Retained")
     return facts
