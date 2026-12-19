@@ -10,6 +10,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 <p>{{ doc.source|capfirst }} · {{ doc.mode|capfirst }} · {{ doc.created|date:"M j, Y H:i" }}</p></div>
 <span class="pill {% if shadow and observed %}{{ result|lower }}{% else %}{{ doc.work.state }}{% endif %}">{% if shadow and observed %}{{ result }}{% else %}{{ doc.work.state|capfirst }}{% endif %}</span></div>
 {% if doc.reason %}<p class="notice error">{{ doc.reason }}</p>{% endif %}
+{% if fields.reviewComment %}
+<div class="hold"><strong>{% if shadow or doc.mode == 'preview' %}Suggested inbox comment{% else %}Inbox comment{% endif %}</strong>
+<div>{{ fields.reviewComment }}</div>
+{% if doc.source == 'carlos' %}<small>Visible in MOAI only. The CARLOS inbox is unchanged.</small>{% endif %}</div>
+{% endif %}
 {% if doc.work.state == 'queued' or doc.work.state == 'analyzing' or doc.work.state == 'applying' or doc.work.state == 'verify' %}
 <section class="panel empty" hx-get="{{ request.path }}" hx-trigger="every 2s" hx-select="main" hx-target="main" hx-swap="outerHTML"><span class="spin"></span><h2>Processing document</h2><p>The worker will update this record. You can leave this page.</p><a href="{{ request.path }}">Refresh status</a></section>
 {% elif doc.snapshot.pending %}
@@ -61,7 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <h3>Verified simulator receipt</h3><p>{{ last.plan.title }} · {{ last.plan.date }}</p><small>Created unread · {{ last.receipt.createdUnreadProviderNos|join:", " }}</small>
 {% elif doc.mode == 'preview' and doc.work.state == 'previewed' %}
 <form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="finish"><input type="hidden" name="version" value="{{ doc.work.version }}"><button class="secondary">Archive preview</button></form>
-{% elif doc.work.state == "review" %}<p>Simulation unavailable for this approval. Review the current settings and use a new sample.</p>{% endif %}
+{% elif doc.work.state == "review" and not fields.reviewComment %}<p>Simulation unavailable for this approval. Review the current settings and use a new sample.</p>{% endif %}
 </section>
 {% if check %}<section class="panel pad"><h2>Office check</h2><p>Compare the original with the verified result. This does not acknowledge a clinical report.</p>
 <form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="check"><input type="hidden" name="filing" value="{{ last.pk }}"><input type="hidden" name="version" value="{{ doc.work.version }}">

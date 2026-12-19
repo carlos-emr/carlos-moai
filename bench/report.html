@@ -57,6 +57,7 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <small id="wrongProviders"></small>
 </section>
 <div class="line"><h2>Review documents</h2><div id="found"></div></div>
+<p id="comments" hidden></p>
 <p id="readings" hidden></p>
 <div class="filters">
 <select aria-label="Issue" id="issue"><option value="all">All results</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock filing</option><option value="miss">Missed filing</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Decision difference</option><option value="exact">Decision match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
@@ -85,7 +86,8 @@ const tp=n(rows,r=>isJunk(r)&&flagged(r)), fp=n(rows,r=>!isJunk(r)&&flagged(r))
 const fieldPct=(a,k)=>percent(n(a,r=>!r.different.includes(k)),a.length)
 const count=rows.length
 $('scope').textContent=unique(rows,'source').length+' distinct cases  ·  '+count+' PDFs  ·  '+rows.reduce((s,r)=>s+r.pages,0)+' pages  ·  '+rows.reduce((s,r)=>s+r.ocr,0)+' pages read with OCR  ·  '+run.elapsed+(run.replay?' s after decoding':' s total')
-$('version').textContent=run.version+'  /  '+run.suite+'  /  Seed '+run.seed+'  /  Revision '+run.revision.slice(0,12)+'  /  '+n(rows,r=>r.change)+' paired PDFs'
+const appVersion=run.appVersion?'MOAI '+run.appVersion.replace('-',' ')+'  /  ':''
+$('version').textContent=appVersion+run.version+'  /  '+run.suite+'  /  Seed '+run.seed+'  /  Revision '+run.revision.slice(0,12)+'  /  '+n(rows,r=>r.change)+' paired PDFs'
 const card=(title,val,note)=>'<article>'+title+'<strong>'+val+'</strong><small>'+note+'</small></article>'
 $('cards').innerHTML=card('Document type',fieldPct(rows,'category'),n(rows,r=>!r.different.includes('category'))+' of '+count+' match')+card('Junk recall',percent(tp,n(rows,isJunk)),tp+' of '+n(rows,isJunk)+' junk faxes identified')+card('Junk precision',percent(tp,tp+fp),fp+' false flags among '+(tp+fp)+' flags')+card('Incorrect mock filings',n(rows,r=>r.unsafe),n(rows,r=>r.actual.action==='File')+' simulated filings in total')
 const eligible=n(rows,r=>r.expected.action==='File'),ok=n(rows,r=>r.actual.action==='File'&&!r.different.length)
@@ -93,6 +95,11 @@ const patientTypes=rows.filter(r=>r.expected.category)
 $('cards').innerHTML+=card('Eligible filings completed',percent(ok,eligible),ok+' of '+eligible+' correct')+card('Expected chart types',fieldPct(patientTypes,'category'),patientTypes.length+' labelled PDFs')+card('Model suggestions',n(rows,r=>r.analysis.status==='ok'),n(rows,r=>r.analysis.status==='skipped')+' bypassed at triage')+card('Incorrect chart proposals',n(rows,r=>r.actual.chart&&r.different.includes('chart')),n(rows,r=>r.actual.chart)+' chart proposals')
 const rechecked=rows.filter(r=>r.analysis.recheck)
 const confirmed=r=>r.analysis.recheck?.status==='confirmed'
+if(run.comments){
+ const {added,stale,none}=run.comments
+ $('comments').textContent='Mock inbox · '+added+' review comment'+(added===1?'':'s')+' added · '+stale+' changed item'+(stale===1?'':'s')+' left untouched · '+none+' filed without a comment'
+ $('comments').hidden=false
+}
 if(rechecked.length){
  $('readings').textContent=rechecked.length+' second readings · '+n(rechecked,confirmed)+' agreed with the report structure · '+n(rechecked,r=>r.actual.action==='File')+' filed by mock CARLOS'
  $('readings').hidden=false
@@ -177,7 +184,13 @@ let page=0
 const issue={all:r=>true,recheck:r=>r.analysis.recheck,confirmed,disagree:r=>r.holds.includes('Classifier and report evidence disagree'),triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='File'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
 function fields(s){return esc(s.category||'Unclassified')+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
 function detail(r){
- let body='<details><summary>Inspect</summary><div class="info"><table><tr><th>Field</th><th>Expected</th><th>MOAI</th></tr>'
+ let body='<details><summary>Inspect</summary><div class="info">'
+ if(r.commentStatus){
+  const label={added:'Comment added',stale:'Skipped because the item changed',none:'Filed without a comment'}
+  body+='<p><b>Mock inbox</b> · '+esc(label[r.commentStatus])+'</p>'
+  if(r.inboxComment)body+='<p>'+esc(r.inboxComment)+'</p>'
+ }
+ body+='<table><tr><th>Field</th><th>Expected</th><th>MOAI</th></tr>'
  for(let key of ['category','mail','date','chart','recipients','action']) body+='<tr class="'+(r.different.includes(key)?'bad':'')+'"><td>'+key+'</td><td>'+esc(String(r.expected[key])||'—')+'</td><td>'+esc(String(r.actual[key])||'—')+'</td></tr>'
  const i=r.identity
  if(i){
@@ -197,7 +210,7 @@ function render(){
   (!search||[r.id,r.province,r.title,r.language,r.scenario,r.expected.category,r.actual.category,r.expected.mail,r.actual.mail,
    r.providerCase,r.recipientName,r.expectedProvider,r.expectedCandidate,r.providerReview?.selected,
    r.identity?.expected.name,r.identity?.actual.name,r.identity?.expected.hin,r.identity?.actual.hin,
-   r.expected.chart,r.actual.chart,...(r.reviewCharts||[]),
+   r.expected.chart,r.actual.chart,...(r.reviewCharts||[]),r.inboxComment,r.commentStatus,
    ...(r.providerReview?.candidates||[]).map(c=>c.name+' '+c.providerNo)].join(' ').toLowerCase().includes(search)))
  const pages=Math.max(1,Math.ceil(filtered.length/25))
  $('found').textContent=filtered.length+' of '+count+' PDFs'

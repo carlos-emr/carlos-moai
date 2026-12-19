@@ -215,6 +215,9 @@ def reserve(doc, actor=None, changes=None, session_expiry=None):
         mode,
         doc.work_id,
     )
+    if doc.reason:
+        doc.reason = ""
+        doc.save(update_fields=["reason"])
     advance(doc, "applying")
     audit("file.reserve", actor, doc, mode, filing.pk)
     return filing

@@ -32,6 +32,7 @@ with sync_playwright() as p:
         page.goto(url + path)
 
     go("/")
+    page.get_by_text("0.8 alpha", exact=False).first.wait_for()
     page.fill("#id_username", username)
     page.fill("#id_password", password)
     click("Sign in")
@@ -45,6 +46,7 @@ with sync_playwright() as p:
     click("Use sample report")
     click("Approve simulated filing")
     page.get_by_text("Verified simulator receipt").wait_for()
+    assert not page.get_by_text("MOAI review needed", exact=False).count()
     click("Confirm")
     print("assisted filing + office check", flush=True)
     go("/setup/")
@@ -132,6 +134,8 @@ with sync_playwright() as p:
         page.locator("input[type=file]").set_input_files(demo_path)
         click("Process document")
         page.get_by_text("Possible junk · review required").wait_for()
+        page.get_by_text("Suggested inbox comment").wait_for()
+        page.get_by_text("MOAI review needed. Possible junk fax. Check all pages.").wait_for()
         path = page.url
         go("/")
         page.get_by_role("link", name="Possible junk").first.click()
@@ -144,11 +148,13 @@ with sync_playwright() as p:
         click("Process document")
         page.get_by_text("Record the actual outcome").wait_for()
         assert not page.get_by_text("Possible junk fax").count()
+        assert not page.get_by_text("Suggested inbox comment").count()
         page.select_option('select[name="action"]', "Hold")
         page.select_option('select[name="mail"]', "Office")
         page.fill('input[name="reference"]', "test-mail")
         click("Record and compare")
         page.get_by_text("Discrepancy", exact=True).wait_for()
+        page.get_by_text("Suggested inbox comment").wait_for()
         print("Possible junk review, archive, sealed false positive", flush=True)
     for w in (360, 390, 768, 1024, 1366):
         page.set_viewport_size(dict(width=w, height=900))

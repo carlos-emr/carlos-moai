@@ -66,6 +66,12 @@ These are adapter implementation choices for `main` **2026.08.0-beta11 or later*
 
 **Limits of a current view.** A displayed chart does not establish every chart link, the filing time, the original staff decision or all completed queues. A missing queue entry does not prove filing. Distinguish current observations from authoritative history and staff-confirmed facts. A missing or unproven field stays unknown. A clinic can use partial comparisons to find problems. Report coverage and confirmed dispositions separately. Never grade the clinic on how much history is available.
 
+### Review comments
+
+For a held submission, use a dedicated inbox comment operation only when the installed adapter can prove that the original membership, owner, routing, unread status and document are preserved. Require current authorization, the exact item and revision, one idempotent comment per submission, preservation of staff notes and readback. A stale item must be reviewed afresh. Resolve an uncertain filing before considering any comment.
+
+The baseline stored document **Comment** control updates provider status and can change routing or remove an unassigned entry. The Incoming Docs description belongs to filing metadata. Neither is suitable for this action. The 0.8 alpha connector keeps the comment local to the authorized MOAI review page. It never automates these controls or substitutes a chart note. The benchmark exercises a separate comment-only operation on mock CARLOS.
+
 ## 3. Browser execution boundary
 
 **CAR-14 · Qualified implementation.** Run Playwright locally inside the approved CARLOS adapter environment. Resolve the principal through a clinic-approved login process for the required scope. Use a separate, short-lived context per site and effective actor. Never reuse an existing staff session, export cookies, retain passwords, bypass MFA or expose a remote browser control interface. If an authorized session cannot be established, return `reauthorize`. A browser identity must not expand the effective access allowed for that request. Log only a safe reason and correlation ID for failed reads. Expose the same typed result as the API path. The caller cannot request a browser session or choose which controls to operate.

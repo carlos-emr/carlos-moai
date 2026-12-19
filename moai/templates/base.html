@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 {% load static %}<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="htmx-config" content='{"historyCacheSize":0,"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
-<title>{% block title %}Documents{% endblock %} · CARLOS MOAI</title>
+<title>{% block title %}Documents{% endblock %} · CARLOS MOAI {{ release }}</title>
 <link rel="stylesheet" href="{% static 'office.css' %}"><link rel="icon" href="{% static 'mark.svg' %}">
 <script src="{% static 'django_htmx/htmx-2.min.js' %}" defer></script><script src="{% static 'office.js' %}" defer></script>
 </head>
@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <form action="/logout/" method="post">{% csrf_token %}<button class="icon" aria-label="Sign out" title="Sign out"><svg><use href="#logout"/></svg></button></form></div>
 </aside>
 <section class="shell">
-<header><span><svg><use href="#clinic"/></svg>{{ clinic }}</span>
+<header><span><svg><use href="#clinic"/></svg>{{ clinic }} <em>{{ release }}</em></span>
 <span class="secure"><svg><use href="#lock"/></svg>{% if demo %}Simulator · Synthetic data{% else %}Read-only · No EMR writes{% endif %}</span></header>
 <main>{% for message in messages %}<div role="status" class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
 {% block body %}{% endblock %}</main>

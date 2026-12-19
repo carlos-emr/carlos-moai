@@ -13,6 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
+from moai import __version__
 from moai.inference import excerpt_settings
 
 from .cases import ROOT, VERSION, generate, patient_snapshot, result
@@ -61,6 +62,7 @@ def main():
         "moai/dates.py",
         "moai/region_ocr.py",
         "moai/inference.py",
+        "moai/inbox.py",
         "moai/semantic.py",
         "moai/pipeline.py",
         "moai/purpose.py",
@@ -113,6 +115,7 @@ def main():
         if previous and not any(row["change"] for row in results):
             parser.error("No identical PDFs with matching expected outcomes in the prior run")
         document = dict(
+            appVersion=__version__,
             version=VERSION,
             revision=revision,
             replay=bool(args.decoded),

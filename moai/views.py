@@ -20,13 +20,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import forms, ledger, shadow, workflow
+from . import __version__, forms, ledger, shadow, workflow
 from .adapters import carlos
 from .models import Category, Filing, LoginLimit, Observation, Review
 
 
 def context(request):
     return {
+        "release": __version__.replace("-", " "),
         "clinic": settings.CLINIC,
         "demo": settings.DEMO,
         "connected": carlos.configured(),

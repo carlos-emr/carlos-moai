@@ -144,6 +144,9 @@ def metrics(rows):
         result[key + "_false_positives"] = sum(
             r["actual"][field] == value != r["expected"][field] for r in rows
         )
+    comments = Counter(r["commentStatus"] for r in rows if "commentStatus" in r)
+    if comments:
+        result["inbox_comments"] = {s: comments[s] for s in ("added", "stale", "none")}
     routed = [r for r in rows if r.get("rosterSize")]
     if routed:
         result["providers"] = provider_metrics(routed)
@@ -205,6 +208,8 @@ def write(bundle, document):
             for side in ("expected", "actual"):
                 value = r[side][field]
                 values[f"{field}_{side}"] = ", ".join(value) if isinstance(value, list) else value
+        if "commentStatus" in r:
+            values.update(comment_status=r["commentStatus"], inbox_comment=r["inboxComment"])
         if "identity" in r:
             identity = r["identity"]
             values["identity_status"] = identity["status"]
@@ -268,6 +273,8 @@ def write(bundle, document):
         ),
     )
     html = Path(__file__).with_name("report.html").read_text()
+    if "inbox_comments" in summary:
+        document = dict(document, comments=summary["inbox_comments"])
     if "identity" in summary:
         document = dict(document, identity=summary["identity"])
     if "providers" in summary:

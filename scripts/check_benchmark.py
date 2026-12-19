@@ -146,6 +146,21 @@ with sync_playwright() as p:
     )
     page.set_content((root / "index.html").read_text())
     page.wait_for_selector("#cards article")
+    if "appVersion" in result:
+        assert result["appVersion"].replace("-", " ") in page.locator("#version").inner_text()
+    if "inbox_comments" in summary:
+        counts = summary["inbox_comments"]
+        assert Counter(counts) == Counter(r["commentStatus"] for r in rows)
+        assert counts["none"] == summary["filings"]
+        for row in rows:
+            assert bool(row["inboxComment"]) == (row["commentStatus"] == "added")
+            assert (row["commentStatus"] == "none") == (row["actual"]["action"] == "File")
+        page.fill("#find", "MOAI review needed")
+        assert page.locator("#found").inner_text() == f"{counts['added']} of {len(rows)} PDFs"
+        if counts["added"]:
+            page.locator("details summary").first.click()
+            assert "Comment added" in page.locator("details[open]").first.inner_text()
+        page.click("#reset")
     for field in ["category", "profile", "group", "province", "language", "mail"]:
         page.select_option("#group", field)
         assert page.locator("#groups tr").count()

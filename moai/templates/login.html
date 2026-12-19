@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 {% block title %}Staff sign-in{% endblock %}
 {% block public %}
 <div class="login"><section><div class="brand"><img alt="" src="{% static 'mark.svg' %}">moai<span>CARLOS</span></div>
-<h1>Staff sign-in</h1><p>{{ clinic }} · {% if demo %}Simulator{% else %}Document review{% endif %}</p>
+<h1>Staff sign-in</h1><p>{{ clinic }} · {% if demo %}Simulator{% else %}Document review{% endif %} · {{ release }}</p>
 {% if throttled %}<div class="notice error">Too many attempts. Try again later.</div>{% endif %}
 {% for message in messages %}<div class="notice error">{{ message }}</div>{% endfor %}
 <form method="post">{% csrf_token %}<label>Username{{ form.username }}</label><label>Password{{ form.password }}</label><button>Sign in</button></form>

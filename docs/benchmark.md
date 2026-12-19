@@ -49,6 +49,12 @@ The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient 
 
 Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock filing is any simulated commit with a difference in the scored fields. A missed filing is an expected filing retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect filings and increase missed work.
 
+### Review comments in 0.8 alpha
+
+The mock inbox records one short comment when a fax needs review. Open **Inspect** to see the text or search for “MOAI review needed”. The CSV includes `comment_status` and `inbox_comment`. The summary counts comments separately from filing decisions. A comment never counts as a filing.
+
+Replaying all 930 synthetic PDFs using their verified page captures yielded 810 comments on retained items, three changed items left untouched and 117 successful filings without comments. All 930 filing decisions matched the previous run. The 813 retained cases include 45 missed eligible filings. This test exercises mock CARLOS only.
+
 ## Patient directory and excerpt results
 
 The full seed 42 run of `ca-fax-3` at processing revision `45fece8d7776` used mock CARLOS. The five clinics had 2,733 fictional charts in total. Each fax uses the same clinic directory as its neighbours, including same-name patients born a day apart, same-DOB siblings, similar numbers, inactive charts and duplicates. A chart's primary provider comes from that chart. The PDF carries no routing answer or chart key. Each result names the associated `patient-directories/{iteration}-{size}.json` file.

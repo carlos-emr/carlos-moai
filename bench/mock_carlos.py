@@ -32,7 +32,11 @@ class MockCarlos:
     def __init__(self, r, content):
         self.data = content
         self.revision = 1
+        self.in_inbox = True
         self.receipts = {}
+        self.comments = []
+        self.review_note = ""
+        self.review_revision = None
         self.scenario = r.get("scenario", "")
         self.owners = []
         self.roster = r["roster"]
@@ -52,6 +56,22 @@ class MockCarlos:
             return [], ""
         return self.roster, self.charts[chart]["providerNo"]
 
+    def add_review_comment(self, version, text):
+        """One MOAI comment on this submission. Preserve staff notes and queue membership."""
+        if not self.in_inbox or self.owners or not text:
+            return False
+        if self.review_note:
+            return self.review_revision == version and self.review_note == text
+        if self.scenario == "stale":
+            self.revision += 1
+        if version != self.revision:
+            return False
+        self.comments.append(text)
+        self.review_note = text
+        self.review_revision = version
+        self.revision += 1
+        return True
+
     def file(self, operation, version, plan):
         if operation in self.receipts:
             return self.receipts[operation]
@@ -59,6 +79,7 @@ class MockCarlos:
             self.revision += 1
         valid = (
             version == self.revision
+            and self.in_inbox
             and not self.owners
             and not self.received_before
             and plan["action"] == "File"
@@ -79,6 +100,7 @@ class MockCarlos:
         if not valid:
             return None
         self.owners.append(plan["chart"])
+        self.in_inbox = False
         self.revision += 1
         self.receipts[operation] = {
             k: plan[k] for k in ("chart", "type", "date", "recipients", "queue")

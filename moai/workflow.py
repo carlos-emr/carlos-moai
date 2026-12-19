@@ -20,6 +20,7 @@ from django.db.models import Q
 from . import identity as patient_identity
 from . import inference, ledger, pipeline, skills
 from .adapters import simulator
+from .inbox import review_comment
 from .models import Category, Document, Observation, Prediction, Review, Work
 
 Conflict = ledger.Conflict
@@ -156,6 +157,18 @@ def extract(doc, path):
     return facts, len(pages)
 
 
+def save_prediction(doc, facts, pages):
+    # The immutable prediction doubles as the local worklist comment. Shadow
+    # reviewers only see it after they have recorded an independent outcome.
+    evidence = facts.pop("evidence")
+    comment = review_comment(facts)
+    if comment:
+        facts["reviewComment"] = comment
+    Prediction.objects.create(
+        document=doc, fields=facts, evidence=evidence, pages=pages, epoch=doc.snapshot["epoch"]
+    )
+
+
 def process(job):
     pk, version = job
     doc = ledger.locked(pk, version)
@@ -191,20 +204,17 @@ def process(job):
                 ledger.advance(doc, "review")
                 ledger.audit("directory.pending", None, doc)
                 return
-            evidence = facts.pop("evidence")
-            Prediction.objects.create(
-                document=doc,
-                fields=facts,
-                evidence=evidence,
-                pages=count,
-                epoch=doc.snapshot["epoch"],
-            )
+            save_prediction(doc, facts, count)
             ledger.advance(doc, "previewed" if doc.mode in MODES else "review")
             ledger.audit("analyze", None, doc, facts["action"])
             if doc.mode == "automatic" and not facts["holds"]:
                 try:
                     ledger.reserve(doc)
                 except Conflict:
+                    doc.reason = (
+                        "MOAI review needed. Check the current filing permissions and settings."
+                    )
+                    doc.save(update_fields=["reason"])
                     ledger.audit("automatic", None, doc, "held")
 
 
@@ -229,14 +239,7 @@ def finish_directory(doc, user, version, client):
             raise Conflict("This document has already been analyzed.")
         doc.snapshot.pop("pending")
         doc.save(update_fields=["snapshot"])
-        evidence = facts.pop("evidence")
-        Prediction.objects.create(
-            document=doc,
-            fields=facts,
-            evidence=evidence,
-            pages=draft["pages"],
-            epoch=doc.snapshot["epoch"],
-        )
+        save_prediction(doc, facts, draft["pages"])
         ledger.advance(doc, "previewed")
         ledger.audit("directory.check", user, doc, "read" if client else "skipped")
 

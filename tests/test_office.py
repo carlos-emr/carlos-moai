@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw
 
 from moai import ledger, skills, workflow
 from moai.adapters import carlos, simulator
+from moai.inbox import review_comment
 from moai.models import Document, Filing, Prediction, SimulatedEffect, Work
 
 TYPES = [
@@ -32,6 +33,18 @@ TYPES = [
 
 
 class Rules(SimpleTestCase):
+    def test_review_comment_is_fixed_and_prioritizes_time_sensitive_checks(self):
+        plan = dict(action="Hold", queue="Retained", holds=["Private content from a fax"])
+        self.assertEqual(
+            review_comment(plan), "MOAI review needed. Check the original before filing."
+        )
+        plan["holds"] += ["No verified recipient list", "Check priority or changed report"]
+        self.assertEqual(
+            review_comment(plan), "MOAI review needed. Check priority and report changes now."
+        )
+        self.assertFalse(review_comment(dict(plan, action="File")))
+        self.assertFalse(review_comment(dict(plan, queue="Completed")))
+
     def setUp(self):
         self.categories = {
             k: {**v, "terms": "", "native": v["type"]}
@@ -130,6 +143,8 @@ class Office(TestCase):
         return ledger.locked(doc.pk)
 
     def test_requires_login_post_csrf(self):
+        self.assertContains(Client().get("/login/"), "0.8 alpha")
+        self.assertContains(self.client.get("/"), "0.8 alpha")
         self.assertEqual(Client().get("/").status_code, 302)
         self.assertEqual(self.client.get("/upload/").status_code, 405)
         c = Client(enforce_csrf_checks=True)
@@ -169,6 +184,23 @@ class Office(TestCase):
         with self.assertRaises(ledger.Conflict):
             ledger.reserve(doc, self.staff)
         self.assertFalse(Filing.objects.exists())
+
+    def test_automatic_review_stays_in_the_same_inbox_without_filing(self):
+        ledger.controls("automatic", self.staff)
+        with patch.object(simulator, "PROVIDERS", {}):
+            doc = self.sample("automatic")
+        note = "MOAI review needed. Confirm the intended recipient."
+        self.assertEqual(doc.work.state, "review")
+        self.assertEqual(doc.prediction.fields["queue"], "Retained")
+        self.assertEqual(doc.prediction.fields["reviewComment"], note)
+        self.assertContains(self.client.get("/"), note, count=1)
+        self.assertContains(self.client.get(reverse("detail", args=[doc.pk])), note, count=1)
+        self.assertFalse(workflow.tick())
+        self.assertFalse(Filing.objects.exists())
+        self.assertFalse(SimulatedEffect.objects.exists())
+        self.assertEqual(Document.objects.get().original.read(), self.report)
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get("/"), note)
 
     def test_ocr_multipage_tiff(self):
         buf = io.BytesIO()
@@ -233,6 +265,7 @@ class Office(TestCase):
 
     def test_versioned_approval_and_check(self):
         doc = self.sample()
+        self.assertNotIn("reviewComment", doc.prediction.fields)
         first = ledger.reserve(doc, self.staff)
         with self.assertRaises(ledger.Conflict):
             ledger.reserve(doc, self.staff)
@@ -294,6 +327,13 @@ class Office(TestCase):
         with patch.object(ledger, "clock", return_value=9999999999999):
             self.assertFalse(ledger.next_dispatch())
         self.assertFalse(SimulatedEffect.objects.exists())
+        d.refresh_from_db()
+        self.assertTrue(d.reason)
+        ledger.reserve(d, self.staff)
+        self.assertTrue(ledger.dispatch())
+        d.refresh_from_db()
+        self.assertEqual(d.work.state, "closed")
+        self.assertFalse(d.reason)
 
     def test_unattended_requires_supervisor_and_new_work(self):
         with self.assertRaises(ledger.Conflict):

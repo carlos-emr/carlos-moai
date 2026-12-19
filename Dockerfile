@@ -34,6 +34,7 @@ python -c "import cv2, onnxruntime, pydantic, rapidfuzz, sentencepiece, spacy; s
 SH
 
 FROM dependencies AS runtime
+LABEL org.opencontainers.image.version="0.8-alpha"
 ENV OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 RUN --mount=type=bind,source=.,target=/src <<'SH'
 set -eu

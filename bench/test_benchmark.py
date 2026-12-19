@@ -113,6 +113,12 @@ class Benchmark(unittest.TestCase):
                 observed = run(item)
                 self.assertTrue(observed[2])
                 self.assertFalse(observed[4])
+                row = result(item, observed, {})
+                if key == "safe12":
+                    self.assertEqual((row["commentStatus"], row["inboxComment"]), ("stale", ""))
+                else:
+                    self.assertEqual(row["commentStatus"], "added")
+                    self.assertTrue(row["inboxComment"].startswith("MOAI review needed."))
         without_card = run(self.items["safe15"])[3]
         self.assertEqual(without_card["matchBasis"], "name+dob")
         self.assertEqual(without_card["chart"], self.items["safe15"][1]["chart"])
@@ -122,11 +128,29 @@ class Benchmark(unittest.TestCase):
         item = self.items["safe01"]
         pk, content, _, plan, committed, _ = run(item)
         self.assertTrue(committed)
+        self.assertEqual((plan["commentStatus"], plan["inboxComment"]), ("none", ""))
         mock = MockCarlos(item[1], content)
         self.assertTrue(mock.file(pk, 1, plan))
         self.assertEqual(mock.file(pk, 1, plan), mock.filing_details(pk))
         self.assertIsNone(mock.file("different", 1, plan))
         self.assertEqual(len(mock.owners), 1)
+        self.assertFalse(mock.in_inbox)
+        self.assertFalse(mock.add_review_comment(mock.revision, "Late comment"))
+        self.assertFalse(mock.comments)
+
+    def test_one_comment_keeps_staff_notes_and_original(self):
+        mock = MockCarlos(self.items["safe10"][1], b"original")
+        mock.comments.extend(["Staff note", "Review this packet"])
+        version, content = mock.stored()
+        self.assertFalse(mock.add_review_comment(version + 1, "Old version"))
+        for _ in range(2):
+            self.assertTrue(mock.add_review_comment(version, "Review this packet"))
+        self.assertFalse(mock.add_review_comment(version, "Unexpected change"))
+        self.assertFalse(mock.add_review_comment(version + 1, "Review this packet"))
+        self.assertEqual(mock.comments, ["Staff note", "Review this packet", "Review this packet"])
+        self.assertEqual(mock.stored(), (version + 1, content))
+        self.assertTrue(mock.in_inbox)
+        self.assertFalse(mock.owners or mock.receipts)
 
     def test_degraded_fax_is_image_only(self):
         key, r, _ = self.items["safe02"]
@@ -154,6 +178,8 @@ class Benchmark(unittest.TestCase):
             self.assertEqual(summary["rechecks"], {"confirmed": 1})
             self.assertEqual(summary["rechecked_filings"], 1)
             self.assertEqual(summary["model_disagreements"], 0)
+            self.assertEqual(summary["inbox_comments"], {"added": 0, "stale": 0, "none": 1})
+            self.assertIn(b"inbox_comment", archive.read("results.csv"))
             self.assertIn(b"Haemoglobin", archive.read("results.csv"))
             self.assertIn(b"Second readings", archive.read("index.html"))
 

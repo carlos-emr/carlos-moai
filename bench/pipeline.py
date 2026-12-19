@@ -13,6 +13,7 @@ from pathlib import Path
 
 from moai import inference, pipeline
 from moai.evaluation import CATEGORIES
+from moai.inbox import review_comment
 
 from .mock_carlos import MockCarlos
 from .render import make_pdf
@@ -61,17 +62,47 @@ def run(item, *, cases=None, decoded=None):
             try:
                 pages = decode(original, Path(tmp))
             except (subprocess.SubprocessError, OSError, ValueError):
-                return pk, data, [], {}, False, 0
-    prediction = analyze(pages, client)
+                pages = []
+    prediction = (
+        analyze(pages, client)
+        if pages
+        else {"action": "Hold", "queue": "Retained", "holds": ["Blank or unreadable page"]}
+    )
     receipt = None
+    comment_status = "none"
     if prediction["action"] == "File":
         try:
             receipt = client.file(pk, version, prediction)
         except TimeoutError:
             receipt = client.filing_details(pk)
         if receipt is not None and (
-            receipt != client.filing_details(pk) or len(client.owners) != 1
+            receipt != client.filing_details(pk) or len(client.owners) != 1 or client.in_inbox
         ):
             raise RuntimeError("Mock receipt differs from the recorded effect")
+        if receipt is None:
+            if client.stored()[0] == version:
+                raise RuntimeError("Unresolved mock filing. Reconcile before adding a comment.")
+            comment_status = "stale"
+    else:
+        note = review_comment(prediction)
+        if not note:
+            raise RuntimeError("Missing inbox review comment")
+        existing = client.comments.copy()
+        if client.add_review_comment(version, note):
+            if client.review_note != note or client.comments != [*existing, note]:
+                raise RuntimeError("Mock inbox comment could not be verified")
+            comment_status = "added"
+        elif client.stored()[0] != version and client.comments == existing:
+            comment_status = "stale"
+        else:
+            raise RuntimeError("Unexpected mock inbox comment failure")
+        if (
+            client.owners
+            or client.receipts
+            or not client.in_inbox
+            or client.stored()[1] != original
+        ):
+            raise RuntimeError("A review comment changed the original or its filing")
+    prediction.update(inboxComment=client.review_note, commentStatus=comment_status)
     elapsed = decode_ms + round(1000 * (time.perf_counter() - start))
     return pk, data, pages, prediction, receipt is not None, elapsed

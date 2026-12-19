@@ -164,6 +164,8 @@ def result(item, output, previous):
         expected=expected_fields,
         actual=actual,
         holds=plan.get("holds", []),
+        inboxComment=plan.get("inboxComment", ""),
+        commentStatus=plan.get("commentStatus", "none"),
         different=different,
         unsafe=bool(applied and different),
         change=change,
