@@ -94,6 +94,7 @@ class Access(TestCase):
             {"mail": "Uncertain"},
             {"category": "junk", "type": "Advertising"},
             {"reviewComment": "Needs staff review"},
+            {"reviewRoute": {"provider": "A17", "basis": "mrp", "recipients": ["A17"]}},
             {"queue": "Retained"},
             {"holds": ["Check the original"]},
             {"action": "Hold"},

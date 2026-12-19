@@ -268,46 +268,71 @@ def recipient_labels(fields, *, show_copies=True):
         return None
     if not recipients:
         return "None"
-    primary = fields.get("provider") if show_copies and fields.get("action") == "Assign" else None
+    primary = fields.get("provider") if show_copies else None
     return ", ".join(
         f"{recipient} (copy)" if primary and recipient != primary else recipient
         for recipient in sorted(recipients)
     )
 
 
+def outcome_fields(fields, *, observed=False):
+    """A retained item can have a review delivery but never an ordinary assignment."""
+    if fields.get("action") != "Hold":
+        return fields
+    # Only a review route can authorize a proposed destination on a hold. Staff
+    # observations record the provider and recipients directly on the outcome.
+    route = fields.get("reviewRoute") or (fields if observed else {})
+    return dict(fields, provider=route.get("provider"), recipients=route.get("recipients"))
+
+
 def compare(doc, observation):
     if not observation:
         return "Awaiting outcome", []
-    predicted = doc.prediction.fields
+    predicted = outcome_fields(doc.prediction.fields)
+    actual = outcome_fields(observation.fields, observed=True)
+    both_held = predicted["action"] == actual.get("action") == "Hold"
+    sent = bool(actual.get("provider") or actual.get("recipients"))
+    review = both_held and (
+        predicted.get("reviewRoute")
+        or sent
+        or "Patient" in (predicted.get("mail"), actual.get("mail"))
+    )
     lines = []
     for key, label in FIELDS:
         if (
             key == "mail"
-            and not observation.fields.get("mail")
+            and not actual.get("mail")
             and predicted.get("mail") not in ("Junk", "Office")
         ):
             continue
-        if (
-            key not in ("action", "mail")
-            and predicted["action"] == observation.fields.get("action") == "Hold"
-        ):
-            continue
+        if both_held and key not in ("action", "mail"):
+            if not review:
+                continue
+            if key in ("provider", "recipients"):
+                label = "Review provider" if key == "provider" else "Review recipients"
+            elif key != "chart" and (key != "queue" or not actual.get("queue")):
+                continue
         # Previous chart filings did not distinguish an addressee from a copy.
-        if key == "provider" and "Assign" not in (
-            predicted["action"],
-            observation.fields.get("action"),
+        if (
+            key == "provider"
+            and not review
+            and "Assign" not in (predicted["action"], actual.get("action"))
         ):
             continue
         a = predicted.get(key)
-        b = observation.fields.get(key)
+        b = actual.get(key)
         if key == "recipients":
-            show_copies = all(
-                side.get("action") == "Assign" and side.get("provider")
-                for side in (predicted, observation.fields)
-            )
+            show_copies = bool(predicted.get("provider") and actual.get("provider"))
             a = recipient_labels(predicted, show_copies=show_copies) if a else None
-            b = recipient_labels(observation.fields, show_copies=show_copies)
-        state = "Unknown" if not a or b is None or b == "" else "Match" if a == b else "Different"
+            b = recipient_labels(actual, show_copies=show_copies)
+        if review and key == "provider" and not sent and actual.get("recipients") == []:
+            b = "None"
+        if review and key in ("provider", "recipients") and not a and sent and b:
+            state = "Different"
+        elif not a or b is None or b == "":
+            state = "Unknown"
+        else:
+            state = "Match" if a == b else "Different"
         if key == "action":
             a, b = ACTIONS.get(a, a), ACTIONS.get(b, b)
         lines.append((label, a, b, state))

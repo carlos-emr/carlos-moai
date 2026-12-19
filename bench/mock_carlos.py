@@ -3,9 +3,13 @@
 
 """One synthetic CARLOS worklist per test. No transport or clinic database."""
 
-from moai import providers
+from collections import Counter
+from copy import deepcopy
+
+from moai import identity, providers
 from moai.evaluation import CATEGORIES
 from moai.identity import normalized
+from moai.inbox import review_comment
 from moai.skills import ready_to_assign
 
 from .patients import directory
@@ -16,6 +20,7 @@ class MockCarlos:
 
     def patients_for(self, subject):
         # Use the same independent search paths for every fax in this clinic.
+        self.subject = deepcopy(subject)
         number = subject.get("healthId", {}).get("number")
         birth = subject.get("birthDate")
         given, family = normalized(subject.get("given")), normalized(subject.get("family"))
@@ -41,12 +46,17 @@ class MockCarlos:
         self.acknowledged = False
         self.receipts = {}
         self.comments = []
+        self.subject = {}
+        self.review_route = {}
         self.review_note = ""
         self.review_revision = None
         self.scenario = r.get("scenario", "")
         self.owners = []
-        self.roster = [p for p in r["roster"] if p.get("active", True)]
-        self.providers = {p["providerNo"] for p in self.roster}
+        self.roster = [
+            p for p in r["roster"] if p.get("active", True) and p.get("status", "1") == "1"
+        ]
+        counts = Counter(p["providerNo"] for p in self.roster)
+        self.providers = {p for p, n in counts.items() if n == 1 and p not in ("", "0", "-1")}
         self.received_before = self.scenario == "duplicate"
         self.patients = directory(r["seed"], r["iteration"], len(r["roster"]))
         self.charts = {p["demographicNo"]: p for p in self.patients}
@@ -62,16 +72,84 @@ class MockCarlos:
             return [], ""
         return self.roster, self.charts[chart]["providerNo"]
 
-    def add_review_comment(self, version, text):
-        """One MOAI comment on this submission. Preserve staff notes and queue membership."""
-        if not self.in_intake or self.owners or self.unread_providers or not text:
+    def _verified_route(self, plan, *, allow_mrp=False):
+        """Recheck the named clinician and any copy against current active providers."""
+        review = plan.get("providerReview", {})
+        verified = providers.review(review.get("mentions", []), self.roster)
+        provider = verified["selected"]
+        if (
+            review.get("selected") != provider
+            or verified.get("reviewOnly") != review.get("reviewOnly")
+            or verified.get("explicitCopy") != review.get("explicitCopy")
+            or verified.get("copy") != review.get("copy")
+        ):
+            return None
+        primary = self.charts[plan["chart"]].get("providerNo")
+        if allow_mrp and not plan.get("provider") and not plan.get("recipients"):
+            if address := verified.get("reviewOnly"):
+                if address not in self.providers:
+                    return None
+                return dict(provider=address, recipients=[address], basis="addressed")
+            if not provider and primary in self.providers:
+                return dict(provider=primary, recipients=[primary], basis="mrp")
+            if (
+                provider in self.providers
+                and not verified.get("explicitCopy")
+                and self.copy_primary_provider
+                and primary not in self.providers
+            ):
+                return dict(provider=provider, recipients=[provider], basis="addressed")
+        if not provider or provider != plan.get("provider"):
+            return None
+        destinations = {provider}
+        if verified.get("explicitCopy"):
+            destinations.add(verified.get("copy", provider))
+        elif self.copy_primary_provider:
+            if primary not in self.providers:
+                return None
+            destinations.add(primary)
+        if not destinations <= self.providers or plan["recipients"] != sorted(destinations):
+            return None
+        return dict(provider=provider, recipients=sorted(destinations), basis="addressed")
+
+    def _valid_review_route(self, plan):
+        chart = plan.get("chart")
+        return (
+            plan.get("mail") == "Patient"
+            and plan.get("holds")
+            and self.complete_domain
+            and not self.received_before
+            and chart in self.charts
+            and identity.match(self.subject, self.patients) == chart
+            and plan.get("identityStatus") != "conflict"
+            and "Incomplete or conflicting patient information across pages" not in plan["holds"]
+            and "Identical content seen in another submission" not in plan["holds"]
+            and self._verified_route(plan, allow_mrp=True) == plan["reviewRoute"]
+        )
+
+    def add_review_comment(self, version, text, *, plan=None):
+        """Apply the review note and any unread route together, retaining the original."""
+        if not self.in_intake or self.owners or self.acknowledged or not text:
             return False
+        if plan is not None and review_comment(plan) != text:
+            return False
+        route = (plan or {}).get("reviewRoute", {})
         if self.review_note:
-            return self.review_revision == version and self.review_note == text
+            return (
+                self.review_revision == version
+                and self.review_note == text
+                and self.review_route == route
+            )
         if self.scenario == "stale":
             self.revision += 1
-        if version != self.revision:
+        if version != self.revision or self.unread_providers:
             return False
+        if route:
+            if not self._valid_review_route(plan):
+                return False
+            self.review_route = deepcopy(route)
+            self.provider = route["provider"]
+            self.unread_providers = route["recipients"].copy()
         self.comments.append(text)
         self.review_note = text
         self.review_revision = version
@@ -82,6 +160,7 @@ class MockCarlos:
         """Read back the simulated inbox and chart state independently of any receipt."""
         return dict(
             provider=self.provider,
+            reviewBasis=self.review_route.get("basis", ""),
             unreadProviders=self.unread_providers.copy(),
             chartOwners=self.owners.copy(),
             acknowledged=self.acknowledged,
@@ -99,6 +178,8 @@ class MockCarlos:
             and not self.owners
             and not self.unread_providers
             and not self.acknowledged
+            and not self.review_note
+            and not plan.get("reviewRoute")
             and not self.received_before
             and ready_to_assign(plan)
             and plan["type"] in self.list_types()
@@ -114,30 +195,10 @@ class MockCarlos:
             )
             == 1
         )
-        if not valid:
-            return None
-        # Recheck named destinations against the roster, including any explicit copy.
-        review = plan.get("providerReview", {})
-        verified = providers.review(review.get("mentions", []), self.roster)
-        if (
-            verified["selected"] != plan["provider"]
-            or review.get("selected") != plan["provider"]
-            or verified.get("explicitCopy") != review.get("explicitCopy")
-            or verified.get("copy") != review.get("copy")
-        ):
-            return None
-        destinations = {plan["provider"]}
-        if verified.get("explicitCopy"):
-            destinations.add(verified.get("copy", plan["provider"]))
-        elif self.copy_primary_provider:
-            primary = self.charts[plan["chart"]].get("providerNo")
-            if primary not in self.providers:
-                return None
-            destinations.add(primary)
-        if plan["recipients"] != sorted(destinations):
+        if not valid or not self._verified_route(plan):
             return None
         self.provider = plan["provider"]
-        self.unread_providers = sorted(destinations)
+        self.unread_providers = plan["recipients"].copy()
         self.in_intake = False
         self.revision += 1
         self.receipts[operation] = self.delivery()

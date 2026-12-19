@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 **Purpose.** Staff can optionally run a read-only comparison to see what MOAI would have done, what happened in CARLOS and what the evidence supports. The dashboard records local review decisions. It cannot file, refile, route, acknowledge, create tasks, change queues or enable automation.
 
-For inbox assignment, compare the verified patient, named clinician, copy recipients and destination separately. Enter the main addressee in **Assigned provider number** and the full set including the addressee in **All recipient numbers**. A chart filing is a distinct outcome even if the patient and recipients match. Leave missing evidence unknown.
+For inbox assignment or provider review, enter the verified **Patient reference**, the main clinician in **Provider number** and the full set including the main clinician in **All recipient numbers**. A chart filing is a distinct outcome even if the patient and recipients match. For a held clinical item, distinguish retention in intake from provider review. A different patient is a discrepancy even when the two patients share an MRP. Leave missing evidence unknown. Select the no-delivery checkbox only when staff verified that no provider received the held item.
 
 The [offline example](../examples/shadow-dashboard.html) illustrates the separate chart-filing design with sample review findings. One arrival was missed between scans. The six fictional proposals cover a discrepancy in the observation date, a missing recipient, a hold later filed by staff, two incomplete outcomes and a match. Recording an example finding affects only the open page.
 

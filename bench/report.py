@@ -92,7 +92,7 @@ def provider_metrics(rows):
 
 
 def assignment_metrics(rows):
-    """Count completed operations, including incorrect ones, from mock receipts."""
+    """Only completed intake operations count as assignments."""
     assigned = [r for r in rows if r["actual"]["action"] == "Assign"]
     return dict(
         pdfs=len(rows),
@@ -107,6 +107,34 @@ def assignment_metrics(rows):
     )
 
 
+def delivery_outcome(row):
+    """Score inbox readback independently of intake, comments and proposed routes."""
+    patient = row["expected"]["mail"] == "Patient"
+    delivery = row.get("delivery", {})
+    unread = delivery.get("unreadProviders", [])
+    if not unread:
+        return "undelivered" if patient else "none"
+    if not patient or row.get("deliveryErrors") or delivery.get("provider") not in unread:
+        return "misdelivered"
+    return "review" if delivery["inIntake"] else "assigned"
+
+
+def delivery_basis(row):
+    delivery = row["delivery"]
+    if not delivery["unreadProviders"]:
+        return ""
+    return delivery.get("reviewBasis", "") if delivery["inIntake"] else "addressed"
+
+
+def patient_delivery_metrics(rows):
+    counts = Counter(delivery_outcome(r) for r in rows)
+    return dict(
+        patient_deliveries=counts["assigned"] + counts["review"],
+        review_deliveries=counts["review"],
+        undelivered_patients=counts["undelivered"],
+    )
+
+
 def patient_type_metrics(rows):
     """Group by the answer key so triage and classification errors remain visible."""
     groups = {key: [] for key in (*CATEGORIES, "unclassified")}
@@ -116,6 +144,7 @@ def patient_type_metrics(rows):
     return {
         key: dict(
             **assignment_metrics(group),
+            **patient_delivery_metrics(group),
             comments=sum(r.get("commentStatus") == "added" for r in group),
         )
         for key, group in groups.items()
@@ -126,8 +155,18 @@ def metrics(rows):
     rechecked = [r for r in rows if "recheck" in r["analysis"]]
     result = assignment_metrics(rows)
     deliveries = [r["delivery"] for r in rows]
+    basis = Counter(
+        delivery_basis(r) for r in rows if delivery_outcome(r) in ("assigned", "review")
+    )
     result.update(
-        unread_assignments=sum(bool(d["unreadProviders"]) for d in deliveries),
+        **patient_delivery_metrics(rows),
+        patient_pdfs=sum(r["expected"]["mail"] == "Patient" for r in rows),
+        incorrect_deliveries=sum(delivery_outcome(r) == "misdelivered" for r in rows),
+        delivery_basis={key: basis[key] for key in ("addressed", "mrp")},
+        review_status=dict(Counter(r.get("reviewStatus", "none") for r in rows)),
+        unread_assignments=sum(
+            not d["inIntake"] and bool(d["unreadProviders"]) for d in deliveries
+        ),
         unread_routes=sum(len(d["unreadProviders"]) for d in deliveries),
         unread_copies=sum(p != d["provider"] for d in deliveries for p in d["unreadProviders"]),
         chart_writes=sum(bool(d["chartOwners"]) for d in deliveries),
@@ -251,6 +290,12 @@ def write(bundle, document):
         values.update(
             assigned_provider=delivery["provider"],
             unread_providers=", ".join(delivery["unreadProviders"]),
+            delivery_outcome=delivery_outcome(r),
+            delivery_basis=delivery_basis(r),
+            delivery_errors=", ".join(r.get("deliveryErrors", [])),
+            review_status=r.get("reviewStatus", "none"),
+            review_proposed_provider=r.get("reviewRoute", {}).get("provider", ""),
+            review_proposed_basis=r.get("reviewRoute", {}).get("basis", ""),
             chart_owners=", ".join(delivery["chartOwners"]),
             acknowledged=delivery["acknowledged"],
             in_intake=delivery["inIntake"],
@@ -322,24 +367,21 @@ def write(bundle, document):
     html = Path(__file__).with_name("report.html").read_text()
     document = dict(
         document,
+        summary=summary,
         patientTypes={
             key: dict(stats, label=CATEGORIES.get(key, {}).get("label", key))
             for key, stats in summary["by_patient_type"].items()
         },
     )
-    if "inbox_comments" in summary:
-        document = dict(document, comments=summary["inbox_comments"])
-    if "identity" in summary:
-        document = dict(document, identity=summary["identity"])
-    if "providers" in summary:
-        document = dict(
-            document,
-            providers=summary["providers"],
-            rows=[
-                dict(r, providerOutcome=provider_outcome(r)) if r.get("rosterSize") else r
-                for r in rows
-            ],
+    document["rows"] = [
+        dict(
+            r,
+            providerOutcome=provider_outcome(r) if r.get("rosterSize") else "",
+            deliveryOutcome=delivery_outcome(r),
+            deliveryBasis=delivery_basis(r),
         )
+        for r in rows
+    ]
     bundle.writestr(
         "index.html",
         html.replace("/*DATA*/", json.dumps(document, ensure_ascii=True).replace("<", "\\u003c")),

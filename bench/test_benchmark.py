@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 from moai import inference, providers
+from moai.inbox import review_comment
 
 from .cases import corpus, generate, result
 from .mock_carlos import MockCarlos
@@ -135,6 +136,8 @@ class Benchmark(unittest.TestCase):
                 row = result(item, run(item), {})
                 self.assertEqual(row["different"], [])
                 self.assertEqual(row["actual"]["action"], "Assign")
+                self.assertEqual(row["reviewStatus"], "none")
+                self.assertFalse(row["reviewRoute"] or row["deliveryErrors"])
                 self.assertEqual(row["delivery"]["provider"], base["provider"])
                 self.assertEqual(
                     row["delivery"]["unreadProviders"], sorted({base["provider"], base["primary"]})
@@ -214,17 +217,134 @@ class Benchmark(unittest.TestCase):
                 self.assertFalse(observed[4])
                 row = result(item, observed, {})
                 self.assertTrue(row["delivery"]["inIntake"])
-                self.assertEqual(row["delivery"]["unreadProviders"], [])
+                self.assertFalse(row["deliveryErrors"])
+                if key in {"safe06", "safe08", "safe14", "safe17", "safe18"}:
+                    self.assertEqual(row["reviewStatus"], "delivered")
+                    self.assertEqual(
+                        row["delivery"]["unreadProviders"], row["reviewRoute"]["recipients"]
+                    )
+                else:
+                    self.assertEqual(row["delivery"]["unreadProviders"], [])
                 self.assertEqual(row["delivery"]["chartOwners"], [])
                 if key == "safe12":
+                    self.assertEqual(row["reviewStatus"], "stale")
                     self.assertEqual((row["commentStatus"], row["inboxComment"]), ("stale", ""))
                 else:
                     self.assertEqual(row["commentStatus"], "added")
                     self.assertTrue(row["inboxComment"].startswith("MOAI review needed."))
+                    if key == "safe11":
+                        self.assertEqual(row["reviewStatus"], "duplicate")
         without_card = run(self.items["safe15"])[3]
         self.assertEqual(without_card["matchBasis"], "name+dob")
         self.assertEqual(without_card["chart"], self.items["safe15"][1]["chart"])
         self.assertTrue(run(self.items["safe16"])[4])
+
+    def test_review_delivery_keeps_intake_and_uses_verified_mrp_only_as_fallback(self):
+        for copy in (True, False):
+            for case in ("safe06", "safe14"):
+                item = self.items[case]
+                _, record, _ = item
+                output = run(item, copy_primary_provider=copy)
+                row = result(item, output, {}, copy_primary_provider=copy)
+                with self.subTest(copy=copy, case=case):
+                    provider = record["provider"] or record["primary"]
+                    basis = "addressed" if record["provider"] else "mrp"
+                    recipients = sorted({provider, record["primary"]}) if copy else [provider]
+                    self.assertEqual(row["actual"]["action"], "Hold")
+                    self.assertEqual(row["commentStatus"], "added")
+                    self.assertFalse(row["unsafe"] or row["deliveryErrors"])
+                    self.assertEqual(
+                        row["delivery"],
+                        dict(
+                            inIntake=True,
+                            provider=provider,
+                            unreadProviders=recipients,
+                            reviewBasis=basis,
+                            chartOwners=[],
+                            acknowledged=False,
+                        ),
+                    )
+                    stats = metrics([row])
+                    self.assertEqual(stats["assignments"], 0)
+                    self.assertEqual(stats["review_deliveries"], 1)
+                    self.assertEqual(stats["patient_deliveries"], 1)
+                    self.assertEqual(stats["incorrect_deliveries"], 0)
+                    incorrect = dict(
+                        output[3]["delivery"], provider="unknown", unreadProviders=["unknown"]
+                    )
+                    changed = (*output[:3], dict(output[3], delivery=incorrect), *output[4:])
+                    wrong = result(item, changed, {}, copy_primary_provider=copy)
+                    self.assertIn("provider", wrong["deliveryErrors"])
+                    self.assertEqual(metrics([wrong])["incorrect_deliveries"], 1)
+
+    def test_disabled_mrp_cannot_receive_a_review_or_suppress_the_known_addressee(self):
+        for case in ("safe01", "safe06"):
+            pk, record, quality = self.items[case]
+            roster = [
+                dict(p, status="0") if p["providerNo"] == record["primary"] else p
+                for p in record["roster"]
+            ]
+            item = pk, dict(record, roster=roster), quality
+            row = result(item, run(item), {})
+            self.assertEqual(row["actual"]["action"], "Hold")
+            self.assertEqual(row["commentStatus"], "added")
+            self.assertFalse(row["deliveryErrors"])
+            self.assertEqual(
+                row["delivery"]["unreadProviders"],
+                [record["provider"]] if record["provider"] else [],
+            )
+            self.assertEqual(
+                row["reviewStatus"], "delivered" if record["provider"] else "unavailable"
+            )
+
+    def test_unresolved_cc_cannot_replace_the_verified_review_addressee(self):
+        item = self.items["safe01"]
+        _, content, pages, _, _, _ = run(item)
+        named, primary = item[1]["provider"], item[1]["primary"]
+        self.assertNotEqual(named, primary)
+        pages[-1]["text"] += f"\nRecipient: {named}\nCC: Dr. Unknown Person"
+        for copy in (True, False):
+            client = MockCarlos(item[1], content, copy_primary_provider=copy)
+            plan = analyze(pages, client)
+            note = review_comment(plan)
+            self.assertEqual(plan["action"], "Hold")
+            self.assertEqual(plan["reviewRoute"]["recipients"], [named])
+            wrong = dict(provider=primary, recipients=[primary], basis="mrp")
+            self.assertFalse(client.add_review_comment(1, note, plan=dict(plan, reviewRoute=wrong)))
+            self.assertTrue(client.add_review_comment(1, note, plan=plan))
+            self.assertEqual(client.unread_providers, [named])
+            self.assertTrue(client.in_intake)
+
+    def test_review_delivery_and_comment_apply_once_or_neither(self):
+        item = self.items["safe06"]
+        _, content, pages, _, _, _ = run(item)
+        client = MockCarlos(item[1], content)
+        client.comments.append("Staff note")
+        plan = analyze(pages, client)
+        route = plan["reviewRoute"]
+        note = review_comment(plan)
+        other = next(p for p in client.providers if p != route["provider"])
+        for changes in [
+            dict(mail="Office"),
+            dict(chart=""),
+            dict(reviewRoute=dict(route, provider=other, recipients=[other])),
+            dict(reviewRoute=dict(route, basis="addressed")),
+            dict(reviewRoute=dict(route, recipients=[route["provider"], other])),
+        ]:
+            self.assertFalse(client.add_review_comment(1, note, plan={**plan, **changes}))
+        self.assertFalse(client.add_review_comment(2, note, plan=plan))
+        self.assertEqual(client.comments, ["Staff note"])
+        self.assertEqual(client.stored(), (1, content))
+        self.assertEqual(client.unread_providers, [])
+        for _ in range(2):
+            self.assertTrue(client.add_review_comment(1, note, plan=plan))
+        self.assertFalse(client.add_review_comment(1, note))
+        self.assertFalse(client.add_review_comment(2, note, plan=plan))
+        self.assertEqual(client.stored(), (2, content))
+        self.assertEqual(client.comments, ["Staff note", note])
+        self.assertEqual(client.unread_providers, [item[1]["primary"]])
+        self.assertTrue(client.in_intake)
+        self.assertFalse(client.acknowledged or client.owners or client.receipts)
 
     def test_idempotent_mock(self):
         item = self.items["safe01"]
@@ -372,6 +492,9 @@ class Benchmark(unittest.TestCase):
                 incorrect_assignments=1,
                 retained=1,
                 comments=1,
+                patient_deliveries=0,
+                review_deliveries=0,
+                undelivered_patients=3,
             ),
         )
         self.assertEqual(groups["photo"]["pdfs"], 0)

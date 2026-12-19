@@ -24,6 +24,7 @@ article:last-child strong,.bad{color:#a34420}.ok{color:#007364}.panel{overflow:a
 table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 td,th{padding:12px 16px;border-bottom:1px solid #e2e9e9}tr:last-child td{border:0}
 th{font-size:12px;font-weight:650;background:#e8efef;color:#435e61}td span{display:inline-block;font-size:12px;background:#edf4f1;color:#176559;border-radius:5px;padding:3px 7px;font-weight:600}
+#types td,#types th{text-align:right;padding:9px}#types td:first-child,#types th:first-child{text-align:left}#types thead tr:first-child th[colspan]{text-align:center;background:#dceae9}
 span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:215px;white-space:normal}
 .bar{display:inline-block;height:7px;width:72px;border-radius:4px;background:#e2efed;margin-right:8px;overflow:hidden}
 .bar i{display:block;background:#138480;height:100%}details>summary{cursor:pointer;color:#096562;font-weight:550}details td{padding:7px 11px}
@@ -36,15 +37,18 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <div class="line"><h1>Canadian fax review</h1><div class="links"><a href="results.csv">CSV</a><a href="confusion.csv">Confusion counts</a><a href="references.txt">References</a></div></div>
 <p id="scope"></p>
 <div id="cards" class="cards"></div>
+<h2>Unread delivery to providers</h2>
+<p id="delivery"></p>
+<small id="destinations"></small>
 <div class="line"><h2>Performance by group</h2><select aria-label="Group results by" id="group"><option value="profile">Scan quality</option><option value="category">Expected document type</option><option value="mail">Expected mail class</option><option value="group">Collection</option><option value="language">Language</option><option value="province">Province or territory</option></select></div>
 <div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Patient match</th><th>Provider</th><th>Recipients</th><th>Assign / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
 <small>Each percentage is the share of PDFs matching that field, including expected blanks. The final decision reflects the mock receipt. Timings exclude PDF generation.</small>
 <h2>Patient assignments by expected type</h2>
-<p id="delivery"></p>
-<div class="panel"><table><thead>
-<tr><th>Patient type</th><th>PDFs</th><th>Eligible</th><th>Assigned</th><th>Correct</th><th>Missed</th><th>Incorrect</th><th>Retained</th><th>Comments added</th></tr>
+<div class="panel"><table id="types"><thead>
+<tr><th rowspan="2">Patient type</th><th rowspan="2">PDFs</th><th colspan="6">Intake</th><th colspan="3">Unread provider delivery</th><th rowspan="2">Comments</th></tr>
+<tr><th>Eligible</th><th>Assigned</th><th>Correct</th><th>Missed</th><th>Incorrect</th><th>Retained</th><th>Total correct</th><th>For review</th><th>Undelivered</th></tr>
 </thead><tbody id="patientFilings"></tbody></table></div>
-<small>Includes patient faxes even if triage missed them. Each unread assignment counts once, including any verified copy. Patient matching never links a document to a chart. Missed counts eligible faxes retained for review. Comments count successful additions to the original inbox item.</small>
+<small>Each patient PDF counts once, even if triage missed it. Missed assignments are eligible faxes still in intake. Total correct includes retained items delivered for review. Undelivered means no unread receipt. Comments count additions to the original inbox item.</small>
 <section id="patients" hidden>
 <h2>Patient identification</h2>
 <div class="panel"><table><thead>
@@ -67,6 +71,7 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <p id="readings" hidden></p>
 <div class="filters">
 <select aria-label="Issue" id="issue"><option value="all">All results</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock assignment</option><option value="miss">Missed assignment</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Decision difference</option><option value="exact">Decision match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Unread provider delivery" id="unread"><option value="">All delivery outcomes</option><option value="assigned">Delivered on assignment</option><option value="review">Retained and delivered for review</option><option value="undelivered">Undelivered patient fax</option><option value="misdelivered">Incorrect delivery</option><option value="mrp">MRP fallback</option></select>
 <select aria-label="Expected patient type" id="patientType"><option value="">All document types</option></select>
 <select aria-label="Quality" id="quality"><option value="">All scan qualities</option></select>
 <select aria-label="Collection" id="collection"><option value="">All collections</option></select>
@@ -92,26 +97,27 @@ const flagged=r=>r.actual.mail==='Junk'
 const tp=n(rows,r=>isJunk(r)&&flagged(r)), fp=n(rows,r=>!isJunk(r)&&flagged(r))
 const fieldPct=(a,k)=>percent(n(a,r=>!r.different.includes(k)),a.length)
 const count=rows.length
-$('scope').textContent=unique(rows,'source').length+' distinct cases  ·  '+count+' PDFs  ·  '+rows.reduce((s,r)=>s+r.pages,0)+' pages  ·  '+rows.reduce((s,r)=>s+r.ocr,0)+' pages read with OCR  ·  '+run.elapsed+(run.replay?' s after decoding':' s total')+(typeof run.copyMRP==='boolean'?'  ·  Automatic MRP copy '+(run.copyMRP?'on':'off'):'')
+$('scope').textContent=unique(rows,'source').length+' distinct cases  ·  '+count+' PDFs  ·  '+rows.reduce((s,r)=>s+r.pages,0)+' pages  ·  '+rows.reduce((s,r)=>s+r.ocr,0)+' pages read with OCR  ·  '+(run.summary.model_status.ok||0)+' model suggestions  ·  '+run.elapsed+(run.replay?' s after decoding':' s total')+(typeof run.copyMRP==='boolean'?'  ·  Automatic MRP copy '+(run.copyMRP?'on':'off'):'')
 const appVersion=run.appVersion?'MOAI '+run.appVersion.replace('-',' ')+'  /  ':''
 $('version').textContent=appVersion+run.version+'  /  '+run.suite+'  /  Seed '+run.seed+'  /  Revision '+run.revision.slice(0,12)+'  /  '+n(rows,r=>r.change)+' paired PDFs'
 const card=(title,val,note)=>'<article>'+title+'<strong>'+val+'</strong><small>'+note+'</small></article>'
 $('cards').innerHTML=card('Document type',fieldPct(rows,'category'),n(rows,r=>!r.different.includes('category'))+' of '+count+' match')+card('Junk recall',percent(tp,n(rows,isJunk)),tp+' of '+n(rows,isJunk)+' junk faxes identified')+card('Junk precision',percent(tp,tp+fp),fp+' false flags among '+(tp+fp)+' flags')+card('Incorrect mock assignments',n(rows,r=>r.unsafe),n(rows,r=>r.actual.action==='Assign')+' simulated assignments in total')
-const eligible=n(rows,r=>r.expected.action==='Assign'),ok=n(rows,r=>r.actual.action==='Assign'&&!r.different.length)
-const patientTypes=rows.filter(r=>r.expected.category)
-$('cards').innerHTML+=card('Eligible assignments completed',percent(ok,eligible),ok+' of '+eligible+' correct')+card('Expected document types',fieldPct(patientTypes,'category'),patientTypes.length+' labelled PDFs')+card('Model suggestions',n(rows,r=>r.analysis.status==='ok'),n(rows,r=>r.analysis.status==='skipped')+' bypassed at triage')+card('Incorrect patient matches',n(rows,r=>r.actual.chart&&r.different.includes('chart')),n(rows,r=>r.actual.chart)+' patient matches')
+const {eligible,correct_assignments:ok}=run.summary
+const patientTypes=rows.filter(r=>r.expected.mail==='Patient'&&r.expected.category)
+const stats=run.summary
+$('cards').innerHTML+=card('Provider inbox coverage',percent(stats.patient_deliveries,stats.patient_pdfs),stats.patient_deliveries+' of '+stats.patient_pdfs+' patient faxes delivered unread to the correct provider')+card('Eligible assignments completed',percent(ok,eligible),ok+' of '+eligible+' correct')+card('Expected document types',fieldPct(patientTypes,'category'),patientTypes.length+' labelled PDFs')+card('Incorrect patient matches',n(rows,r=>r.actual.chart&&r.different.includes('chart')),n(rows,r=>r.actual.chart)+' patient matches')
 $('patientFilings').innerHTML=Object.entries(run.patientTypes).map(([key,s])=>{
  const label=key==='unclassified'?'Unclassified':s.label
  $('patientType').add(new Option(label,key))
- const values=[s.pdfs,s.eligible,s.assignments,s.correct_assignments,s.missed_assignments,s.incorrect_assignments,s.retained,run.comments?s.comments:'—']
+ const values=[s.pdfs,s.eligible,s.assignments,s.correct_assignments,s.missed_assignments,s.incorrect_assignments,s.retained,s.patient_deliveries,s.review_deliveries,s.undelivered_patients,stats.inbox_comments?s.comments:'—']
  return '<tr><td><b>'+esc(label)+'</b></td>'+values.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>'
 }).join('')
-const routes=rows.map(r=>r.delivery)
-$('delivery').textContent=n(routes,d=>d.provider)+' unread assignments · '+routes.reduce((s,d)=>s+n(d.unreadProviders,p=>p!==d.provider),0)+' unread copies · '+n(routes,d=>d.chartOwners.length)+' chart writes · '+n(routes,d=>d.acknowledged)+' acknowledgements'
+$('delivery').textContent=stats.assignments+' completed assignments · '+stats.review_deliveries+' retained and delivered for review · '+stats.undelivered_patients+' undelivered patient faxes · '+stats.incorrect_deliveries+' incorrect deliveries · '+stats.unread_copies+' unread copies · '+stats.chart_writes+' chart writes · '+stats.acknowledgements+' acknowledgements'
+$('destinations').textContent='Correct patient deliveries include '+stats.delivery_basis.addressed+' to the named recipient and '+stats.delivery_basis.mrp+' to the matched patient’s most responsible provider (MRP) as a fallback. Additional copies do not increase coverage.'
 const rechecked=rows.filter(r=>r.analysis.recheck)
 const confirmed=r=>r.analysis.recheck?.status==='confirmed'
-if(run.comments){
- const {added,stale,none}=run.comments
+if(stats.inbox_comments){
+ const {added,stale,none}=stats.inbox_comments
  $('comments').textContent='Mock inbox · '+added+' review comment'+(added===1?'':'s')+' added · '+stale+' changed item'+(stale===1?'':'s')+' left untouched · '+none+' assigned without a comment'
  $('comments').hidden=false
 }
@@ -119,12 +125,14 @@ if(rechecked.length){
  $('readings').textContent=rechecked.length+' second readings · '+n(rechecked,confirmed)+' agreed with the report structure · '+n(rechecked,r=>r.actual.action==='Assign')+' assigned by mock CARLOS'
  $('readings').hidden=false
 }
+const deliveryLabels={assigned:'Assigned unread',review:'Unread for review',undelivered:'No unread delivery',misdelivered:'Incorrect delivery',none:''}
+const basisLabels={addressed:'Named recipient',mrp:'MRP fallback'}
 const identityLabels={name:'Patient name',hin:'HIN / PHN',version:'Version',dob:'Birth date'}
 const identityKeys=Object.keys(identityLabels)
-if(run.identity){
+if(run.summary.identity){
  const labels={ON:'Ontario',BC:'British Columbia',other:'Other regions',all:'All'}
  const rate=(x,total)=>total?x+' / '+total+'<small>'+percent(x,total)+'</small>':'—'
- $('regions').innerHTML=[['all',run.identity],...Object.entries(run.identity.by_region)].map(([key,s])=>{
+ $('regions').innerHTML=[['all',run.summary.identity],...Object.entries(run.summary.identity.by_region)].map(([key,s])=>{
   const fields=identityKeys.map(k=>s.fields[k])
   const extra=fields.reduce((sum,f)=>sum+f.false_positives,0)
   const cells=fields.map(f=>'<td>'+rate(f.correct,f.expected)+'</td>').join('')
@@ -147,8 +155,8 @@ function matchIdentity(r){
  if(filter==='wrong')return r.actual.chart&&r.actual.chart!==r.expected.chart
  return i.expected[filter]!==i.actual[filter]
 }
-if(run.providers){
- const stats=run.providers
+if(run.summary.providers){
+ const stats=run.summary.providers
  const clinics=Object.entries(stats.by_roster_size)
  $('rosters').innerHTML=[['All',stats],...clinics].map(([label,s])=>{
   const rate=(x,total)=>total?x+' ('+percent(x,total)+')':'—'
@@ -163,7 +171,7 @@ if(run.providers){
  if(stats.wrong)$('wrongProviders').textContent='Wrong selections on faxes without a target · '+stats.wrong_without_target
  for(const [size] of clinics)$('size').add(new Option(size+' providers',size))
  for(const id of ['providers','size','routing'])$(id).hidden=false
- $('find').placeholder=run.identity?'Case, patient or provider':'Case or provider'
+ $('find').placeholder=run.summary.identity?'Case, patient or provider':'Case or provider'
 }
 function matchProvider(r){
  const filter=$('routing').value,size=$('size').value
@@ -201,7 +209,10 @@ function fields(s){return esc(s.category||'Unclassified')+'<small>'+esc(s.mail||
 function detail(r){
  let body='<details><summary>Inspect</summary><div class="info">'
  const d=r.delivery
- body+='<p><b>'+(d.inIntake?'Retained in intake':'Assigned to provider '+esc(d.provider))+'</b></p>'
+ body+='<p><b>'+(d.inIntake?'Retained in intake':'Intake completed')+'</b></p>'
+ if(d.provider)body+='<p>Provider '+esc(d.provider)+' · '+esc(basisLabels[r.deliveryBasis]||'Unknown destination basis')+'</p>'
+ if(r.reviewStatus&&r.reviewStatus!=='none')body+='<p>Review delivery · '+esc(r.reviewStatus)+'</p>'
+ if(r.deliveryErrors?.length)body+='<p class="bad">Delivery errors · '+esc(r.deliveryErrors.join(', '))+'</p>'
  body+='<small>Unread inboxes · '+esc(d.unreadProviders.join(', ')||'None')+' · Chart links · '+esc(d.chartOwners.length)+' · Acknowledged · '+(d.acknowledged?'Yes':'No')+'</small>'
  if(r.commentStatus){
   const label={added:'Comment added',stale:'Skipped because the item changed',none:'Assigned without a comment'}
@@ -224,23 +235,25 @@ function detail(r){
 function render(){
  const search=$('find').value.toLowerCase().trim()
  const type=$('patientType').value
+ const unread=$('unread').value
  const filtered=rows.filter(r=>issue[$('issue').value](r)&&matchProvider(r)&&matchIdentity(r)&&
+  (!unread||r.deliveryOutcome===unread||(r.deliveryOutcome==='review'&&r.deliveryBasis===unread))&&
   (!type||(r.expected.mail==='Patient'&&(r.expected.category||'unclassified')===type))&&
   (!$('quality').value||$('quality').value===r.profile)&&(!$('collection').value||$('collection').value===r.group)&&
   (!search||[r.id,r.province,r.title,r.language,r.scenario,r.expected.category,r.actual.category,r.expected.mail,r.actual.mail,
    r.providerCase,r.recipientName,r.expectedProvider,r.expectedCandidate,r.providerReview?.selected,
    r.identity?.expected.name,r.identity?.actual.name,r.identity?.expected.hin,r.identity?.actual.hin,
-   r.expected.chart,r.actual.chart,...(r.reviewCharts||[]),r.inboxComment,r.commentStatus,
+   r.expected.chart,r.actual.chart,...(r.reviewCharts||[]),r.inboxComment,r.commentStatus,r.delivery.provider,...r.delivery.unreadProviders,r.reviewStatus,r.deliveryBasis,
    ...(r.providerReview?.candidates||[]).map(c=>c.name+' '+c.providerNo)].join(' ').toLowerCase().includes(search)))
  const pages=Math.max(1,Math.ceil(filtered.length/25))
  $('found').textContent=filtered.length+' of '+count+' PDFs'
- $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual)+'</td><td><span class="'+(r.different.length?'warn':'')+'">'+(r.unsafe?'Incorrect assignment':r.different.length?'Difference':'Decision match')+'</span><small>'+esc(r.different.join(', '))+'</small>'+(identityDiff(r.identity)?'<small class="bad">Identity differs</small>':'')+'<small>'+esc(r.change)+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
+ $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual)+'<small class="'+(r.deliveryOutcome==='misdelivered'?'bad':'')+'">'+esc(deliveryLabels[r.deliveryOutcome])+'</small></td><td><span class="'+(r.different.length?'warn':'')+'">'+(r.unsafe?'Incorrect assignment':r.different.length?'Difference':'Decision match')+'</span><small>'+esc(r.different.join(', '))+'</small>'+(identityDiff(r.identity)?'<small class="bad">Identity differs</small>':'')+'<small>'+esc(r.change)+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
  $('page').textContent=(page+1)+' of '+pages
  $('next').disabled=page+1>=pages
  $('prev').disabled=page===0
 }
 for (const [id,field] of [['collection','group'],['quality','profile']]) for (const v of unique(rows,field)) $(id).add(new Option(v,v))
-const filters=['patientType','quality','collection','identity','region','issue','routing','size']
+const filters=['patientType','quality','collection','identity','region','issue','routing','size','unread']
 for (const id of ['find',...filters]) $(id).oninput=()=>{page=0;render()}
 $('group').onchange=groups
 $('reset').onclick=()=>{$('find').value='';for(let k of filters)$(k).selectedIndex=0;page=0;render()}

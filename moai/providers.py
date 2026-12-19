@@ -174,6 +174,17 @@ def has_destination(evidence):
 
 def review(evidence, roster):
     """Return a small, serializable review record. Similarity never grants a route."""
+    result = _review(evidence, roster)
+    # An unresolved CC prevents completion and any copy. A separately verified
+    # addressee can still receive the held fax. Keep all cover and conflict checks.
+    if not result["selected"] and any(m["role"] == "copy" for m in evidence):
+        direct = _review([m for m in evidence if m["role"] != "copy"], roster)
+        if direct["selected"]:
+            result["reviewOnly"] = direct["selected"]
+    return result
+
+
+def _review(evidence, roster):
     values = _destinations(evidence)
     result = dict(mentions=evidence, selected="", candidates=[], status="unmatched")
     if values is None:
@@ -189,7 +200,7 @@ def review(evidence, roster):
         copy = _resolve(values[1], roster)
         result["copyCandidates"] = copy["candidates"]
         if not copy["selected"]:
-            # Never send a partial route or substitute a configured default.
+            # Never complete a partial assignment or substitute a default copy.
             result.update(selected="", status=copy["status"])
         elif result["selected"]:
             result["explicitCopy"] = True

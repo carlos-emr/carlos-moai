@@ -15,6 +15,19 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div>{{ fields.reviewComment }}</div>
 {% if doc.source == 'carlos' %}<small>Visible in MOAI only. The CARLOS inbox is unchanged.</small>{% endif %}</div>
 {% endif %}
+{% if fields.action == 'Hold' and fields.mail == 'Patient' %}
+<div class="hold">
+{% if fields.reviewRoute %}
+<strong>Proposed provider review</strong>
+<div>Review provider · {{ fields.reviewRoute.provider }}{% if fields.reviewRoute.basis == 'mrp' %} · Patient’s verified most responsible provider{% elif fields.reviewRoute.basis == 'addressed' %} · Verified addressee{% endif %}</div>
+<div>Review recipients · {{ recipient_labels }}</div>
+<small>Keep the original in intake with the review comment. This proposal would also send an unread copy for clinical review. Delivery is unconfirmed. The chart and acknowledgement status stay unchanged.</small>
+{% else %}
+<strong>Provider confirmation needed</strong>
+<div>Staff must investigate, verify the provider and confirm delivery for clinical review. Keep the original in intake with the review comment.</div>
+{% endif %}
+</div>
+{% endif %}
 {% if doc.work.state == 'queued' or doc.work.state == 'analyzing' or doc.work.state == 'applying' or doc.work.state == 'verify' %}
 <section class="panel empty" hx-get="{{ request.path }}" hx-trigger="every 2s" hx-select="main" hx-target="main" hx-swap="outerHTML"><span class="spin"></span><h2>Processing document</h2><p>The worker will update this record. You can leave this page.</p><a href="{{ request.path }}">Refresh status</a></section>
 {% elif doc.snapshot.pending %}
@@ -59,7 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <dl>{% if fields.mail %}<dt>Mail classification</dt><dd>{% if fields.mail == 'Junk' %}Possible junk · review required{% else %}{{ fields.mail }}{% endif %}</dd>{% endif %}<dt>Document type</dt><dd>{{ fields.type|default:"Unclassified" }}</dd>
 <dt>{% if fields.action == 'File' %}Chart{% else %}Patient match{% endif %}</dt><dd>{{ fields.chart|default:"Unconfirmed" }}</dd>
 {% if fields.action == 'Assign' %}<dt>Assigned provider</dt><dd>{{ fields.provider|default:"Unconfirmed" }}</dd>{% endif %}
-<dt>Recipients</dt><dd>{{ recipient_labels|default:"Unconfirmed" }}</dd>
+{% if fields.action != 'Hold' %}<dt>Recipients</dt><dd>{{ recipient_labels|default:"Unconfirmed" }}</dd>{% endif %}
 <dt>Observation date</dt><dd>{{ fields.date|default:"Unknown" }}</dd></dl>
 {% if fields.action == 'Assign' %}<p>The assigned provider and any verified copy recipient receive an unread document. The patient match is for verification only. The chart stays unchanged.</p>{% endif %}
 {% if can_assign %}

@@ -12,9 +12,11 @@ Use an isolated test deployment and synthetic records. For each case capture the
 ## Provider inbox assignment
 
 1. Submit the trusted training sample in assisted and automatic simulation. Verify the addressee `A17`, the default MRP copy `Q04`, two unread destinations, intact bytes, no chart attachment and one local office check. No review comment may be added. A replay must not redeliver.
-2. Run with [MRP copies disabled](running.md#provider-copies) and no explicit CC. Verify only the named clinician receives it. Check the same result with identical addressee and MRP numbers. A repeated CC for the addressee must not trigger a second delivery or an MRP copy. Test one distinct explicit CC with a different MRP. Only the named recipient and CC should receive it.
-3. Test an ambiguous recipient, unverified required copy and conflicting patient evidence. Expect a hold with one review comment in the original mock intake, no delivery, unchanged links and no acknowledgement. Leave a stale revision untouched.
-4. In shadow, compare an assignment to direct chart filing for the same patient. Expect a discrepancy. Swap the addressee and copied provider and check that this also differs. Check that unavailable facts remain unknown. Neither preview nor shadow may create an assignment.
+2. Run with [MRP copies disabled](running.md#provider-copies) and no explicit CC. Verify only the named clinician receives it. Check the same result with identical addressee and MRP numbers. A repeated CC for the addressee must not trigger a second delivery or an MRP copy. Test one distinct explicit CC with a different MRP. Only the named recipient and CC should receive it. Make the CC ambiguous. Keep intake open and deliver the review only to the verified addressee.
+3. Hold an otherwise routable clinical fax for a missing date. Expect one comment in the original mock intake and unread delivery to the verified addressee and approved copy. Verify no chart attachment or acknowledgement. Replay and check that neither the route nor comment repeats.
+4. Remove the verified addressee. With either MRP copy setting, the retained clinical fax must reach only the uniquely matched patient’s verified MRP. Remove that MRP or introduce competing patient matches and require staff escalation without delivery.
+5. Confirm that unsafe, duplicate or stale items, unresolved prior operations, office mail, junk and uncertain packets create no new provider route. Leave stale revisions untouched.
+6. In shadow, compare an assignment to direct chart filing for the same patient. Expect a discrepancy. Swap the addressee and copied provider and check that this also differs. For a held fax, compare two patient references with the same MRP. Require a discrepancy for different patients and an incomplete comparison when the reference is missing. Check that unavailable facts remain unknown. Neither preview nor shadow may create an assignment.
 
 ## Separate chart-filing design
 

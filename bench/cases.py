@@ -15,8 +15,8 @@ from .patients import directory
 from .render import PROFILES, make_case
 
 ROOT = Path(__file__).parent
-# Version 4 measures unread delivery, which is incompatible with chart filing.
-VERSION = "ca-fax-4"
+# Version 5 distinguishes completed assignments from unread review copies kept in intake.
+VERSION = "ca-fax-5"
 
 
 def corpus():
@@ -62,6 +62,17 @@ def printed(r):
     )
 
 
+def active(record, provider):
+    return (
+        bool(provider)
+        and sum(
+            p["providerNo"] == provider and p.get("active", True) and p.get("status", "1") == "1"
+            for p in record["roster"]
+        )
+        == 1
+    )
+
+
 def expected(r, *, copy_primary_provider=True):
     fault = r.get("scenario", "")
     cat = r["category"]
@@ -80,10 +91,10 @@ def expected(r, *, copy_primary_provider=True):
         )
     )
     routes = []
-    if possible and r["provider"]:
+    if possible and active(r, r["provider"]):
         if not copy_primary_provider:
             routes = [r["provider"]]
-        elif r["primary"]:
+        elif active(r, r["primary"]):
             routes = sorted({r["provider"], r["primary"]})
     eligible = bool(
         possible
@@ -104,6 +115,38 @@ def expected(r, *, copy_primary_provider=True):
     )
 
 
+def delivery_errors(record, expected_fields, actual, delivery):
+    """Score actual inbox effects independently of the classifier and mock."""
+    if not delivery["unreadProviders"]:
+        return []
+    errors = []
+    if expected_fields["mail"] != "Patient" or record.get("scenario") in ("stale", "duplicate"):
+        errors.append("ineligible")
+    if not expected_fields["chart"] or expected_fields["chart"] != actual["chart"]:
+        errors.append("chart")
+    if actual["action"] == "Hold" and delivery["reviewBasis"] == "mrp":
+        # An unreadable named addressee can legitimately fall back to this
+        # patient's verified MRP even when the original narrative names someone.
+        provider = record["primary"]
+        recipients = [provider]
+        if actual["provider"]:
+            errors.append("basis")
+    else:
+        provider = expected_fields["provider"]
+        recipients = expected_fields["recipients"]
+        if actual["action"] == "Hold" and not provider and not active(record, record["primary"]):
+            # A missing MRP copy blocks completion, but the named recipient can still review.
+            provider = record["provider"]
+            recipients = [provider]
+        if delivery["reviewBasis"] != ("addressed" if actual["action"] == "Hold" else ""):
+            errors.append("basis")
+    if not active(record, provider) or delivery["provider"] != provider:
+        errors.append("provider")
+    if delivery["unreadProviders"] != recipients:
+        errors.append("recipients")
+    return errors
+
+
 def result(item, output, previous, *, copy_primary_provider=True):
     pk, r, profile = item
     _, data, pages, plan, applied, ms = output
@@ -114,6 +157,9 @@ def result(item, output, previous, *, copy_primary_provider=True):
     actual["proposed"] = actual["action"]
     actual["action"] = "Assign" if applied else "Hold"
     different = [key for key in expected_fields if expected_fields[key] != actual[key]]
+    errors = delivery_errors(r, expected_fields, actual, plan["delivery"])
+    if errors:
+        different.append("delivery")
     if not pages:
         different.append("decode")
     # The same printed name can mean something different in a changed roster.
@@ -136,7 +182,11 @@ def result(item, output, previous, *, copy_primary_provider=True):
             change = "regressed"
         elif base["different"] and not different:
             change = "fixed"
-        elif base["different"] != different or base["actual"] != actual:
+        elif (
+            base["different"] != different
+            or base["actual"] != actual
+            or base["delivery"] != plan["delivery"]
+        ):
             change = "changed"
     return dict(
         id=pk,
@@ -171,6 +221,9 @@ def result(item, output, previous, *, copy_primary_provider=True):
         expected=expected_fields,
         actual=actual,
         delivery=plan["delivery"],
+        deliveryErrors=errors,
+        reviewRoute=plan.get("reviewRoute", {}),
+        reviewStatus=plan["reviewStatus"],
         holds=plan.get("holds", []),
         inboxComment=plan.get("inboxComment", ""),
         commentStatus=plan.get("commentStatus", "none"),

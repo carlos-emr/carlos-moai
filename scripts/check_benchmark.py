@@ -18,13 +18,33 @@ result = json.loads((root / "results.json").read_text())
 summary = json.loads((root / "summary.json").read_text())
 rows = result["rows"]
 # Preserve historical reports as chart filings. New runs must prove inbox delivery.
-assignment = result["version"] == "ca-fax-4"
+retained_delivery = result["version"] == "ca-fax-5"
+assignment = retained_delivery or result["version"] == "ca-fax-4"
 success, metric = ("Assign", "assignments") if assignment else ("File", "filings")
 if assignment:
     assert summary["chart_writes"] == summary["acknowledgements"] == 0
     assert summary["unread_assignments"] == summary["assignments"]
     assert summary["unread_routes"] == sum(len(r["delivery"]["unreadProviders"]) for r in rows)
-    assert summary["unread_routes"] == summary["unread_assignments"] + summary["unread_copies"]
+    delivered = sum(bool(r["delivery"]["unreadProviders"]) for r in rows)
+    assert summary["unread_routes"] == delivered + summary["unread_copies"]
+    if retained_delivery:
+        assert summary["review_status"] == Counter(r["reviewStatus"] for r in rows)
+        assert summary["patient_pdfs"] == sum(r["expected"]["mail"] == "Patient" for r in rows)
+        assert summary["incorrect_deliveries"] == sum(bool(r["deliveryErrors"]) for r in rows)
+        assert summary["patient_deliveries"] == delivered - summary["incorrect_deliveries"]
+        assert summary["review_deliveries"] == sum(
+            bool(r["delivery"]["unreadProviders"])
+            and r["delivery"]["inIntake"]
+            and not r["deliveryErrors"]
+            for r in rows
+        )
+        assert summary["undelivered_patients"] == sum(
+            r["expected"]["mail"] == "Patient" and not r["delivery"]["unreadProviders"]
+            for r in rows
+        )
+        assert summary["delivery_basis"]["mrp"] == sum(
+            r["delivery"]["reviewBasis"] == "mrp" and not r["deliveryErrors"] for r in rows
+        )
 assert len(rows) == summary["pdfs"] == len({r["id"] for r in rows})
 assert len({r["source"] for r in rows}) == summary["cases"]
 assert summary["decoder_errors"] == 0
@@ -43,6 +63,20 @@ for row in rows:
             assert route["provider"] in route["unreadProviders"]
             assert 1 <= len(route["unreadProviders"]) <= 2
             assert sorted(set(route["unreadProviders"])) == row["actual"]["recipients"]
+        elif retained_delivery and route["unreadProviders"]:
+            assert row["reviewStatus"] == "delivered" and row["commentStatus"] == "added"
+            assert row["reviewRoute"]["provider"] == route["provider"]
+            assert row["reviewRoute"]["recipients"] == route["unreadProviders"]
+            assert route["provider"] in route["unreadProviders"]
+            if route["reviewBasis"] == "mrp":
+                assert route["unreadProviders"] == [route["provider"]]
+                assert not row["providerReview"]["selected"] and not row["providerReview"].get(
+                    "reviewOnly"
+                )
+            else:
+                assert route["reviewBasis"] == "addressed"
+                review = row["providerReview"]
+                assert (review["selected"] or review.get("reviewOnly")) == route["provider"]
         else:
             assert not route["provider"] and not route["unreadProviders"]
     document = (root / "cases" / (row["id"] + ".pdf")).read_bytes()
@@ -171,7 +205,20 @@ with sync_playwright() as p:
         assert result["appVersion"].replace("-", " ") in page.locator("#version").inner_text()
     if assignment:
         delivery = page.locator("#delivery").inner_text()
-        assert f"{summary['assignments']} unread assignments" in delivery
+        if retained_delivery:
+            assert f"{summary['assignments']} completed assignments" in delivery
+            assert f"{summary['review_deliveries']} retained and delivered for review" in delivery
+            for option, total in [
+                ("review", summary["review_deliveries"]),
+                ("undelivered", summary["undelivered_patients"]),
+                ("misdelivered", summary["incorrect_deliveries"]),
+                ("mrp", summary["delivery_basis"]["mrp"]),
+            ]:
+                page.select_option("#unread", option)
+                assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
+            page.click("#reset")
+        else:
+            assert f"{summary['assignments']} unread assignments" in delivery
         assert f"{summary['unread_copies']} unread copies" in delivery
         assert "0 chart writes" in delivery and "0 acknowledgements" in delivery
     if groups_by_type := summary.get("by_patient_type"):

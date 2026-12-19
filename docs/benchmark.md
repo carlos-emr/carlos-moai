@@ -43,24 +43,54 @@ The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient 
 
 ## Provider inbox assignments
 
-The current suite, `ca-fax-4`, verifies **unread delivery**. A chart reference is patient-matching evidence only. A successful assignment moves the original out of administrative intake and into the designated provider’s inbox. A verified second clinician can receive one unread copy. The mock checks delivery independently of the proposed plan and requires an intact original, no chart links and no acknowledgement. The scored primary provider must match even if the unordered recipient set is correct.
+The current suite, `ca-fax-5`, checks two outcomes separately. **Did the right provider receive an unread item?** **Can staff close intake?** An assignment closes intake without a comment. A clinical fax that still needs staff attention can reach a provider while remaining in intake with one comment. The mock checks the original, the primary recipient, all copies, intake status, chart ownership and acknowledgement independently of the plan. A chart reference verifies patient identity.
 
-A single “Copy to” field names the destination on many reports. When the document explicitly addresses one clinician and copies another, the verified CC takes precedence. If there is no separate CC, the default copies a different verified most responsible provider (MRP). Set `MOAI_COPY_MRP=0` to turn off that default. A repeated name yields one item. Conflicting or unverified destinations keep the entire document in intake for review.
+A sole **Copy to** field names the addressee. With a separate addressee, an explicit verified CC takes precedence over the default MRP copy. An unreadable CC keeps the intake item open and sends the review only to the verified addressee. Without an explicit CC, the default copies a different verified most responsible provider (MRP). A repeated name yields one unread item.
+
+If the addressee cannot be verified, the review goes only to the matched patient’s active, authorized MRP. This also applies with `MOAI_COPY_MRP=0`, which disables only automatic extra copies. Staff resolve unsafe or missing destinations. No general clinic recipient substitutes for a missing MRP.
 
 ### Full mock run
 
-Both runs used the same 930 synthetic PDFs and digest-verified captures of 1,101 pages, seed 42, with local E5 inference. The benchmark expected 267 eligible assignments. The mock completed 161 correctly and retained 106 further eligible documents for review.
+Both E5 runs used the same 930 synthetic PDFs and digest-verified captures of 1,101 pages, seed 42. Out of 732 patient faxes, **632 reached a provider unread**. Of these, 424 reached a verified addressee and 208 went to the patient’s MRP as the sole recipient. The mock completed 161 of 267 eligible assignments. A further 471 faxes reached a clinician while the original stayed in intake.
 
-| Automatic MRP copy | Primary assignments | Unread copies | Total unread deliveries | Incorrect assignments | Chart writes | Acknowledgements |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| On | 161 | 161 | 322 | 0 | 0 | 0 |
-| Off | 161 | 0 | 161 | 0 | 0 | 0 |
+| Automatic MRP copy | Completed | Delivered with intake open | Extra unread copies | Total unread items | Incorrect deliveries | Chart writes | Acknowledgements |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| On | 161 | 471 | 424 | 1,056 | 0 | 0 | 0 |
+| Off | 161 | 471 | 0 | 632 | 0 | 0 | 0 |
 
-All 161 assigned cases happened to have different named and responsible providers. Separate tests cover explicit CCs, duplicate destinations and missing or ambiguous copies. Each run left 769 documents in intake, commented once on 766 and left three changed items untouched. No assigned item received a comment. These are simulated results on 310 narratives in three formats. They do not establish clinical performance or enable live CARLOS writes.
+The remaining 100 patient faxes included 94 without a confirmed patient match, three duplicates and three changed submissions. None received a new route. No office or junk fax reached a provider. Each run left 769 originals in intake with 766 single comments and the three changed submissions untouched. The 161 completed assignments received no comments. Separate tests cover repeated recipients, explicit CCs, conflicting names and inactive MRPs.
+
+### CPU model comparison for inbox review
+
+All workflows used processing revision `80812b848012` and the same 930 PDFs, clinic rosters, patient directories, decoded pages and routing policy. The table separates the first suggestion mapped to a CARLOS type from the type after deterministic checks. The denominator is 615 faxes with a known type. A missing or unmapped suggestion earns no credit. The remaining patient faxes still count in delivery coverage. Each completed assignment must also match the patient, date and named recipients. A review delivery leaves intake open.
+
+| Workflow | Correct first suggestions / 615 | Correct final types / 615 | Completed correctly / 267 | Delivered with intake open |
+| --- | ---: | ---: | ---: | ---: |
+| Rules only | — | 482 | 168 | 464 |
+| E5 small, one reading | 466 | 542 | 140 | 492 |
+| E5 small, targeted second reading | 466 | 542 | 161 | 471 |
+| Qwen3.5 0.8B, app JSON labels | 290 | 503 | 89 | 543 |
+| Qwen3.5 0.8B, constrained letter | 146 | 496 | 41 | 591 |
+| Qwen2.5 0.5B, constrained letter | 95 | 494 | 29 | 603 |
+| Gemma 3 1B, constrained letter | 93 | 491 | 28 | 604 |
+
+With default copies enabled, every workflow sent the same 632 faxes to the same primary providers. The mock recorded zero incorrect deliveries, incorrect assignments, chart writes or acknowledgements. The classifier can hold a disputed report for staff. It cannot select the chart or provider. E5 correctly classified 60 additional PDFs compared with rules alone. It held seven additional eligible documents because the classifier disagreed with a heading or the report evidence. All seven still reached a provider.
+
+Triage skipped inference on 178 PDFs. For the generative models we evaluated 530 distinct excerpts covering the remaining 752 PDFs, shared predictions only for identical inputs and replayed every PDF through a fresh mock. The named JSON test used the [app request and response schema](../moai/inference.py), temperature zero and thinking disabled. Four single-threaded CPU workers ran the [Qwen3.5 0.8B Q4_K_M model](#repeat-the-qwen-comparison) with llama.cpp. The model file is 579.6 MB. The E5 INT8 model and tokenizer together are 123.4 MB. After warmup, the full Qwen JSON pass took 9 minutes 2 seconds under shared CPU load, with no timeouts or retries. Run times in replay dashboards exclude that separate inference step and cannot be compared to direct inference times.
+
+The constrained-letter experiment asked each generative model to return one letter from A to Q. Qwen3.5 chose radiology for 585 of 752 suggestions in letter mode and 44 using the app prompt. Qwen2.5 and Gemma used saved outputs from the same letter experiment on identical excerpts. A separate check on 30 native PDFs used the app’s JSON labels for all three generative models. Among the 25 with a known type, the first suggestion was correct 21 times for E5, 16 for Qwen3.5, 10 for Qwen2.5 and six for Gemma. Three timed-out Qwen3.5 subset requests succeeded on a single retry.
+
+With the standard JSON prompt, Qwen and E5 agreed on the correct type for 496 of 615 PDFs. Only E5 was correct for 46, only Qwen was correct for seven and both missed 66. Qwen had a small lead on the French subset (107 of 123 versus 105). E5 led on English documents (437 of 492 versus 396). Each narrative appears three times.
+
+E5 completed every assignment Qwen completed and 72 additional assignments. Qwen disagreed with report evidence in 49 of those 72 cases and the heading in 23. All 72 reached providers with staff review still open under Qwen. Keep E5 with targeted second readings as the default local model. The 930 paired records use the same answer key. In the Qwen comparison dashboard, **Regressions** and **Fixed cases** measure changes in agreement across all scored fields, including intake disposition.
+
+For delivery coverage, the first place to investigate is patient matching on scans. Of the 94 unconfirmed matches, 70 had a unique expected patient in the synthetic answer key. They included 53 degraded scans, 16 ordinary scans and one native PDF. No answer-key value entered a decision.
+
+These are development results on 310 fictional narratives rendered three ways. Local rules have been refined on this corpus. Evaluate new senders and local material in shadow mode before considering a change in clinic policy.
 
 ## Review the results
 
-1. Start with **Incorrect mock assignment**. Open the PDF, then use **Inspect** to compare the expected and observed patient match, type, date, primary provider, copies and disposition. Check whether MOAI proposed an assignment that the mock refused.
+1. Check **Incorrect delivery** and **Undelivered patient fax** first. Use **MRP fallback** and **Retained and delivered for review** to check the primary recipients independently of intake status. Then check **Incorrect mock assignment**. Open the PDF, then use **Inspect** to compare the expected and observed patient match, type, date, primary provider, copies and disposition. Check whether MOAI proposed an assignment that the mock refused.
 2. Switch to **Missed assignment** to see the work that would still need staff. Look at missed junk and false junk flags separately. A retained document may still have the wrong classification.
 3. Use **Expected patient type** to examine each type, including unclassified patient faxes. The patient table groups by the expected type so a classification error stays visible in its original group. Compare scan quality, type, mail class, language, collection and jurisdiction. Read the extracted text when the date, patient panel or a checkbox was misread. Both blank values count as agreement for that field.
 4. Use `results.csv` for individual decisions, `confusion.csv` for expected versus observed counts, `summary.json` for totals and latency, and `results.json` for comparisons. The archive also contains every PDF, page text, extraction methods and public reference notes.
@@ -272,7 +302,7 @@ Use this corpus for development and regression testing. Local rules have been re
 
 The AI run requires successful local inference whenever the pipeline calls the classifier, including second readings. Clear non-chart and conflicting packets can bypass it. The report records the model, selected page numbers, ranked purposes and decision basis per case. **Second readings** shows every recheck. **Confirmed on second reading** includes reports that still need staff for another reason. **Unresolved model disagreement** includes cases where another check prevented a second reading. **Skipped after triage** shows where the model was unnecessary.
 
-Open **Inspect** to see the outline used by the second reading and a quoted line with its page number. Compare it with the linked PDF. The CSV includes the ranking, second suggestion, status, result page and quote. The summary separates confirmations from actual mock filings.
+Open **Inspect** to see the outline used by the second reading and a quoted line with its page number. Compare it with the linked PDF. The CSV includes the ranking, second suggestion, status, result page and quote. The summary separates confirmations from completed inbox assignments.
 
 To compare the same OCR readings with and without a model, first capture the existing synthetic PDFs. The following example uses an environment with the pinned app, AI and benchmark packages, local Tesseract language data and the downloaded weights.
 
@@ -285,6 +315,34 @@ env -u MOAI_E5_MODELS -u MOAI_AI_SOCKET python -m bench --suite full --cases ben
 ```
 
 Use a new capture after changing OCR. Replay checks the PDF digest for every decoded record. Replay elapsed time excludes the earlier decoding stage. Each row carries its recorded decoding time. The synthetic directory and decisions are recreated for each pass. `python -m bench.infer benchmark-runs/decoded benchmark-runs/hints --jobs 1` runs the classifier alone on the excerpts, including bypassed mail. Those raw hints never become mock receipts.
+
+### Repeat the Qwen comparison
+
+Use a local copy of [Qwen3.5 0.8B Q4_K_M](https://huggingface.co/bartowski/Qwen_Qwen3.5-0.8B-GGUF/tree/f36b1ea49a332ede8fe5f389bbf5b3575ef71f48) and a compatible CPU build of llama.cpp. The tested 579,615,840-byte GGUF has SHA-256 `fb044e93939a70469c905781334f5de1e6c8b608ced6cbc8c9249bd4127d9526`. Set `QWEN_GGUF` to its local path. The following shell example uses the synthetic captures above and an extracted E5 run with matching inputs. It leaves the office configuration unchanged.
+
+```sh
+(
+  set -eu
+  umask 077
+  socket_dir=$(mktemp -d)
+  export MOAI_AI_SOCKET="$socket_dir/model.sock" MOAI_AI_MODEL=qwen08
+  unset MOAI_E5_MODELS
+  llama-server -m "$QWEN_GGUF" --alias "$MOAI_AI_MODEL" --host "$MOAI_AI_SOCKET" \
+    -ngl 0 -np 1 -c 2048 --reasoning off --no-webui --log-disable &
+  server=$!
+  trap 'kill "$server" 2>/dev/null || true' EXIT
+  until curl -fsS --unix-socket "$MOAI_AI_SOCKET" http://localhost/health >/dev/null 2>&1
+  do
+    kill -0 "$server"
+    sleep 1
+  done
+  python -m bench --suite full --jobs 1 --require-ai --compare \
+    --cases benchmark-runs/PRIOR_RUN/cases --decoded benchmark-runs/decoded \
+    <benchmark-runs/PRIOR_RUN/results.json >benchmark-runs/qwen08.zip
+)
+```
+
+The [local chat adapter](../moai/inference.py) requests one JSON purpose with thinking disabled. The example uses one worker and calls the model for each eligible PDF. The comparison above shared identical inputs across renditions. Expect different run times. Check the model status and the number of paired PDFs before interpreting a difference.
 
 ## Testing an additional AI skill
 

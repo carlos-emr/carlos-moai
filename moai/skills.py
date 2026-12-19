@@ -490,6 +490,7 @@ def ready_to_assign(plan):
         and plan.get("action") == "Assign"
         and plan.get("queue") == "Provider inbox"
         and plan.get("holds") == []
+        and not plan.get("reviewRoute")
         and not plan.get("reviewComment")
         and not plan.get("inboxComment")
         and all(isinstance(plan.get(k), str) and plan[k].strip() for k in required)

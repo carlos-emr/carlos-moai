@@ -23,7 +23,9 @@ Create a supervisor account when prompted. Open `http://127.0.0.1:8080/` to try 
 
 One explicit, verified CC can receive a copy. Without a separate CC, MOAI copies the patient’s verified most responsible provider (MRP) if different. Clinics can [turn off the default MRP copy](docs/running.md#provider-copies).
 
-Successful assignments receive no comment. When a document needs review, MOAI leaves it in the original inbox and gives staff a brief reason. The [mock CARLOS benchmark](docs/benchmark.md) tests adding that comment once. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
+A completed assignment leaves intake without a comment. When staff review is needed, the original stays in intake with one brief comment. **A clinical hold also needs provider review.** After verifying the patient and safe destinations, send the document unread to the verified addressee and any authorized copy. If no addressee can be verified, send it only to that patient’s verified MRP. Escalate to staff when safe delivery is impossible.
+
+Only the [mock CARLOS benchmark](docs/benchmark.md) exercises provider delivery while retaining the intake item. Preview and shadow make no writes. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
 
 ## Test with Canadian faxes
 

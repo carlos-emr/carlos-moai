@@ -8,6 +8,22 @@ from collections import Counter
 from .workflow import ACTIONS, compare
 
 
+def outcome_label(fields, *, actual=False):
+    action = fields.get("action")
+    if action == "Hold":
+        if (
+            fields.get("reviewRoute")
+            or actual
+            and (fields.get("provider") or fields.get("recipients"))
+        ):
+            return "Hold with provider review"
+        if fields.get("mail") == "Patient":
+            if actual and fields.get("recipients") == []:
+                return "Hold without provider delivery"
+            return "Hold · provider unconfirmed"
+    return ACTIONS.get(action)
+
+
 def results(docs, view="all"):
     totals = Counter()
     rows = []
@@ -34,14 +50,14 @@ def results(docs, view="all"):
         if obs and hasattr(doc, "prediction"):
             action = doc.prediction.fields["action"]
             totals[action] += 1
-            proposal = ACTIONS.get(action)
+            proposal = outcome_label(doc.prediction.fields)
         if view in ("all", key) or (view == "open" and obs and not finding):
             rows.append(
                 {
                     "doc": doc,
                     "observation": obs,
                     "proposal": proposal,
-                    "actual": ACTIONS.get(obs.fields.get("action")) if obs else None,
+                    "actual": outcome_label(obs.fields, actual=True) if obs else None,
                     "finding": finding,
                     "status": status,
                     "key": key,

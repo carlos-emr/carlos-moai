@@ -27,9 +27,15 @@ Choose a local supervisor username, optional email and a strong password. No pre
 
 Use the verified addressee as the primary destination. When **Copy to** is the only named destination, that clinician is the addressee. An explicit CC alongside the addressee overrides the default copy policy. If the two names resolve to different clinicians, send one unread copy to the verified CC. If they resolve to the same clinician, deliver only once. Never add a third recipient.
 
-Without a separate CC field, the default `MOAI_COPY_MRP=1` copies the patient’s verified most responsible provider (MRP) if different from the addressee. Deduplicate by provider number. If any required destination cannot be verified, keep the original in intake for review. The MRP cannot substitute for a missing addressee or an unresolved CC.
+Without a separate CC field, the default `MOAI_COPY_MRP=1` copies the patient’s verified most responsible provider (MRP) if different from the addressee. Deduplicate by provider number. If any required destination cannot be verified, keep the original in intake for review.
 
-Set `MOAI_COPY_MRP=0` at startup to disable the default MRP copy. This leaves explicit CCs in effect. Use the same value for the web and worker processes. In the training fixture, `A17` is the addressee and `Q04` is the additional clinician. The local office check creates no inbox copy. The simulator and mock exercise delivery only. The connected app cannot write to CARLOS.
+Set `MOAI_COPY_MRP=0` at startup to disable the default MRP copy. This leaves explicit CCs and the clinical review fallback in effect. Use the same value for the web and worker processes. In the training fixture, `A17` is the addressee and `Q04` is the additional clinician. The local office check creates no inbox copy. The simulator and mock exercise delivery only. The connected app cannot write to CARLOS.
+
+### Clinical holds
+
+The mock also tests unread provider review while the original remains in intake with one comment. Use the verified addressee and verified copies. An unresolved CC leaves intake open and sends the review only to the verified addressee. When no addressee can be verified, use only the matched patient’s own active, authorized MRP, even with `MOAI_COPY_MRP=0`. This delivery leaves the staff hold open.
+
+If the patient is unconfirmed, the required provider is unavailable or delivery is unsafe, escalate to staff. Do not substitute a clinic-wide covering clinician or office account. Office mail, junk and uncertain packets stay with staff. Preview, shadow and the connected CARLOS pilot do not deliver these items.
 
 ## Local inference
 

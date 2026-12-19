@@ -33,6 +33,40 @@ TYPES = [
 
 
 class Rules(SimpleTestCase):
+    def test_shadow_checks_review_delivery_independently_of_intake(self):
+        held = dict(action="Hold", mail="Patient", queue="Retained", chart="12")
+        route = dict(provider="A17", recipients=["A17", "Q04"], basis="addressed")
+        doc = Mock(prediction=Mock(fields=dict(held, reviewRoute=route)))
+        for provider, recipients, expected in [
+            ("A17", ["Q04", "A17"], "Agreement"),
+            ("Q04", ["A17", "Q04"], "Discrepancy"),
+            ("A17", ["A17"], "Discrepancy"),
+            (None, None, "Incomplete"),
+            (None, [], "Discrepancy"),
+        ]:
+            with self.subTest(provider=provider, recipients=recipients):
+                actual = dict(held, provider=provider, recipients=recipients)
+                obs = Mock(fields=actual, origin="Staff")
+                self.assertEqual(workflow.compare(doc, obs)[0], expected)
+
+        # The same MRP can be responsible for two different patients.
+        doc.prediction.fields = dict(
+            held, reviewRoute=dict(provider="A17", recipients=["A17"], basis="mrp")
+        )
+        for chart, expected in [("12", "Agreement"), ("34", "Discrepancy"), ("", "Incomplete")]:
+            actual = dict(held, chart=chart, provider="A17", recipients=["A17"])
+            obs = Mock(fields=actual, origin="Staff")
+            self.assertEqual(workflow.compare(doc, obs)[0], expected)
+
+        # A recognized name on its own is not a verified review route.
+        doc.prediction.fields = dict(held, provider="A17", recipients=["A17"])
+        sent = dict(held, provider="A17", recipients=["A17"])
+        self.assertEqual(workflow.compare(doc, Mock(fields=sent, origin="Staff"))[0], "Discrepancy")
+        missing = dict(held, recipients=[])
+        self.assertEqual(
+            workflow.compare(doc, Mock(fields=missing, origin="Staff"))[0], "Incomplete"
+        )
+
     def test_review_comment_is_fixed_and_prioritizes_time_sensitive_checks(self):
         plan = dict(action="Hold", queue="Retained", holds=["Private content from a fax"])
         self.assertEqual(

@@ -150,9 +150,42 @@ def assess(pages, categories, model=None):
     return facts
 
 
+def review_route(plan, directory, roster, primary):
+    """A staff hold keeps intake open. Clinical review can proceed independently."""
+    if (
+        plan["action"] != "Hold"
+        or plan["mail"] != "Patient"
+        or not plan["chart"]
+        or not directory
+        or not directory.complete_domain
+        or directory.received_before
+        or not roster
+        or plan.get("identityStatus") == "conflict"
+        or "Incomplete or conflicting patient information across pages" in plan["holds"]
+        or "Identical content seen in another submission" in plan["holds"]
+    ):
+        return None
+    review = plan["providerReview"]
+    selected = review["selected"] or review.get("reviewOnly")
+    provider = selected or primary
+    # Without a confirmed addressee only this patient's verified MRP can receive it.
+    # Never use a candidate, signer, office account or a clinic-wide substitute.
+    recipients = plan["recipients"] if selected and plan["recipients"] else [provider]
+    active = [
+        p["providerNo"] for p in roster if p.get("active", True) and p.get("status", "1") == "1"
+    ]
+    if not all(
+        isinstance(r, str) and r.strip() and r not in ("0", "-1") and active.count(r) == 1
+        for r in recipients
+    ):
+        return None
+    return dict(provider=provider, recipients=recipients, basis="addressed" if selected else "mrp")
+
+
 def resolve(facts, directory=None):
     """Compare independent directory facts. The policy is shared by every driver."""
     mentions = facts.pop("providerMentions", [])
+    facts.pop("reviewRoute", None)
     facts.pop("route", None)  # Earlier pending assessments lack verified role evidence.
     roster, primary = None, ""
     people = []
@@ -168,7 +201,7 @@ def resolve(facts, directory=None):
             facts["matchBasis"] = identity.basis(facts["subject"])
         else:
             facts["reviewCharts"] = identity.review_order(facts["subject"], people)
-        if chart and providers.has_destination(mentions):
+        if chart:
             roster, primary = directory.provider_directory(chart)
         if not directory.complete_domain:
             facts["holds"].append("Confirm chart uniqueness with authorized staff")
@@ -186,4 +219,7 @@ def resolve(facts, directory=None):
             if copy and copy in {p["providerNo"] for p in roster}:
                 recipients = sorted({recipient, copy})
     facts["holds"] = list(dict.fromkeys(facts["holds"]))
-    return skills.plan(facts, people, recipients, provider=recipient)
+    plan = skills.plan(facts, people, recipients, provider=recipient)
+    if route := review_route(plan, directory, roster, primary):
+        plan["reviewRoute"] = route
+    return plan

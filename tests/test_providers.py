@@ -159,6 +159,80 @@ class ProviderReview(SimpleTestCase):
         self.assertFalse(decision["recipients"])
         self.assertEqual(decision["action"], "Hold")
 
+    def test_missing_or_uncertain_addressee_goes_only_to_the_patients_mrp_for_review(self):
+        client = directory()
+        client.provider_directory.return_value = ROSTER, "23"
+        for default_copy in (False, True):
+            client.copy_primary_provider = default_copy
+            for recipient in (
+                "",
+                "Copy to K. Patel",
+                "Copy to Dr. Unknown Person",
+                "Copy to É. Roy",
+            ):
+                result = analyze(packet(REPORT.replace("Copy to D1", recipient)), client=client)
+                self.assertEqual((result["action"], result["queue"]), ("Hold", "Retained"))
+                self.assertEqual(result["recipients"], [])
+                self.assertEqual(
+                    result["reviewRoute"],
+                    {
+                        "provider": "23",
+                        "basis": "mrp",
+                        "recipients": ["23"],
+                    },
+                )
+
+    def test_clinical_attention_does_not_wait_for_staff_to_complete_intake(self):
+        client = directory()
+        client.provider_directory.return_value = ROSTER, "23"
+        letter = REPORT.replace("D1", "Dr. Kate Patel")
+        for held in [
+            letter + "\nCritical result",
+            letter + "\nPlease call.",
+            letter.replace("2026-04-15", "---"),
+        ]:
+            result = analyze(packet(held), client=client)
+            self.assertEqual(result["action"], "Hold")
+            self.assertEqual(
+                result["reviewRoute"],
+                {
+                    "provider": "82",
+                    "basis": "addressed",
+                    "recipients": ["23", "82"],
+                },
+            )
+        client.copy_primary_provider = False
+        result = analyze(packet(letter + "\nUrgent"), client=client)
+        self.assertEqual(result["reviewRoute"]["recipients"], ["82"])
+        self.assertNotIn("reviewRoute", analyze(packet(letter), client=client))
+        client.copy_primary_provider = True
+        client.provider_directory.return_value = ROSTER, ""
+        missing_mrp = analyze(packet(letter), client=client)
+        self.assertEqual(missing_mrp["action"], "Hold")
+        self.assertEqual(missing_mrp["reviewRoute"]["recipients"], ["82"])
+
+    def test_review_never_uses_an_unknown_patient_or_unverified_mrp(self):
+        letter = REPORT.replace("Copy to D1", "")
+        client = directory()
+        for roster, primary in [
+            (ROSTER, ""),
+            (ROSTER, "99"),
+            (ROSTER, "0"),
+            ([dict(ROSTER[0], active=False)], "23"),
+            (ROSTER * 2, "23"),
+        ]:
+            client.provider_directory.return_value = roster, primary
+            self.assertNotIn("reviewRoute", analyze(packet(letter), client=client))
+        client.provider_directory.return_value = ROSTER, "23"
+        for reason in ["received_before", "complete_domain", "unmatched"]:
+            client.received_before = reason == "received_before"
+            client.complete_domain = reason != "complete_domain"
+            if reason == "unmatched":
+                client.patients_for.return_value = []
+            self.assertNotIn("reviewRoute", analyze(packet(letter), client=client))
+        for body in ["Building maintenance notice", "Special offer. Unsubscribe."]:
+            self.assertNotIn("reviewRoute", analyze(packet(body), client=client))
+
     def test_explicit_copy_takes_precedence_over_an_automatic_copy(self):
         client = directory()
         client.provider_directory.return_value = ROSTER, "23"
@@ -174,6 +248,17 @@ class ProviderReview(SimpleTestCase):
         self.assertEqual((uncertain["action"], uncertain["recipients"]), ("Hold", []))
         bad_copy = analyze(packet(REPORT + "\nRecipient: 82"), client=client)
         self.assertEqual((bad_copy["action"], bad_copy["recipients"]), ("Hold", []))
+        self.assertEqual(
+            bad_copy["reviewRoute"],
+            {"provider": "82", "recipients": ["82"], "basis": "addressed"},
+        )
+        for field in ["CC:", "CC: É. Roy", "CC: 23\nCC: 67"]:
+            held = analyze(
+                packet(REPORT.replace("Copy to D1", field) + "\nRecipient: 82"), client=client
+            )
+            self.assertEqual(held["action"], "Hold")
+            self.assertEqual(held["reviewRoute"], bad_copy["reviewRoute"])
+        self.assertEqual(uncertain["reviewRoute"]["provider"], "23")
 
     def test_cover_and_inline_addressees_can_reveal_conflicts(self):
         client = directory()

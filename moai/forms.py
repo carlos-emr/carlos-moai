@@ -26,13 +26,15 @@ class Actual(forms.Form):
         required=False,
     )
     action = forms.ChoiceField(
-        choices=[("", "Choose an outcome"), *ACTIONS.items()], label="Staff decision"
+        choices=[("", "Choose an outcome"), *ACTIONS.items()],
+        label="Staff decision",
+        help_text="Choose Hold if staff kept the original in intake, even if a provider also received it for review.",
     )
     chart = forms.CharField(
         required=False,
         max_length=60,
         label="Patient reference",
-        help_text="For an inbox assignment, enter the patient match used for verification.",
+        help_text="Enter the verified patient for an assignment or a held fax sent for review.",
     )
     type = forms.CharField(required=False, max_length=60, label="Recorded type")
     title = forms.CharField(required=False, max_length=255, label="Description")
@@ -42,14 +44,18 @@ class Actual(forms.Form):
     provider = forms.CharField(
         required=False,
         max_length=60,
-        label="Assigned provider number",
-        help_text="Enter the main recipient of an unread provider inbox assignment.",
+        label="Provider number",
+        help_text="Enter the assigned provider or the clinician who received the held fax for review.",
     )
     recipients = forms.CharField(
         required=False,
         max_length=300,
         label="All recipient numbers",
-        help_text="Include the assigned provider and any copies, separated by commas.",
+        help_text="Include the main provider and any copies, separated by commas. Leave blank if unknown.",
+    )
+    no_delivery = forms.BooleanField(
+        required=False,
+        label="I verified that no provider received this held item",
     )
     queue = forms.ChoiceField(
         choices=[
@@ -65,6 +71,15 @@ class Actual(forms.Form):
         label="Evidence reference",
         help_text="Use a receipt ID, without patient details.",
     )
+
+    def clean(self):
+        data = super().clean()
+        if data.pop("no_delivery", False):
+            if data.get("action") != "Hold" or data.get("provider") or data.get("recipients"):
+                raise forms.ValidationError("Check the hold and its provider recipients.")
+            # Preserve an observed empty list separately from unknown recipients.
+            data["recipients"] = []
+        return data
 
     def clean_recipients(self):
         raw = self.cleaned_data["recipients"]

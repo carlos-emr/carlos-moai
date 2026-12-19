@@ -88,7 +88,7 @@ def run(item, *, cases=None, decoded=None, copy_primary_provider=True):
         note = review_comment(prediction)
         if not note:
             raise RuntimeError("Missing inbox review comment")
-        if client.add_review_comment(version, note):
+        if client.add_review_comment(version, note, plan=prediction):
             if client.review_note != note or client.comments != [*existing, note]:
                 raise RuntimeError("Mock inbox comment could not be verified")
             comment_status = "added"
@@ -98,14 +98,26 @@ def run(item, *, cases=None, decoded=None, copy_primary_provider=True):
             raise RuntimeError("Unexpected mock inbox comment failure")
     assigned = receipt is not None
     delivery = client.delivery()
+    review_status = "none"
+    review_route = prediction.get("reviewRoute", {})
+    if comment_status == "stale":
+        review_status = "stale"
+    elif client.received_before:
+        review_status = "duplicate"
+    elif delivery["reviewBasis"]:
+        review_status = "delivered"
+    elif not assigned and prediction.get("mail") == "Patient":
+        review_status = "unavailable"
+    expected_route = prediction if assigned else review_route if comment_status == "added" else {}
     if (
         client.stored()[1] != original
         or bool(client.receipts) != assigned
         or (comment_status != "added" and (client.comments != existing or client.review_note))
         or delivery
         != dict(
-            provider=prediction["provider"] if assigned else "",
-            unreadProviders=prediction["recipients"] if assigned else [],
+            provider=expected_route.get("provider", ""),
+            reviewBasis=review_route.get("basis", "") if comment_status == "added" else "",
+            unreadProviders=expected_route.get("recipients", []),
             chartOwners=[],
             acknowledged=False,
             inIntake=not assigned,
@@ -113,7 +125,10 @@ def run(item, *, cases=None, decoded=None, copy_primary_provider=True):
     ):
         raise RuntimeError("Unexpected mock change to the original, chart or inbox")
     prediction.update(
-        inboxComment=client.review_note, commentStatus=comment_status, delivery=delivery
+        inboxComment=client.review_note,
+        commentStatus=comment_status,
+        reviewStatus=review_status,
+        delivery=delivery,
     )
     elapsed = decode_ms + round(1000 * (time.perf_counter() - start))
     return pk, data, pages, prediction, assigned, elapsed

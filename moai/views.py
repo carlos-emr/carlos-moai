@@ -249,7 +249,7 @@ def detail(request, pk):
             "last": last,
             "can_assign": can_assign,
             "action_label": workflow.ACTIONS.get(fields.get("action")),
-            "recipient_labels": workflow.recipient_labels(fields),
+            "recipient_labels": workflow.recipient_labels(workflow.outcome_fields(fields)),
             "actual_form": forms.Actual(),
             "correct_form": forms.Correction(initial=fields),
         },
@@ -307,7 +307,9 @@ def command(request, pk):
             raise ledger.Conflict("Check the outcome and evidence reference.")
         actual = form.cleaned_data
         ref = actual.pop("reference")
-        workflow.observe(doc, request.user, version, {k: v or None for k, v in actual.items()}, ref)
+        workflow.observe(
+            doc, request.user, version, {k: None if v == "" else v for k, v in actual.items()}, ref
+        )
         messages.success(request, "Outcome recorded. The original proposal is now visible.")
     elif cmd == "review":
         workflow.review(

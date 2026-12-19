@@ -72,7 +72,7 @@ These are adapter implementation choices for `main` **2026.08.0-beta11 or later*
 
 For a held submission, use a dedicated inbox comment operation only when the installed adapter can prove that the original membership, owner, routing, unread status and document are preserved. Require current authorization, the exact item and revision, one idempotent comment per submission, preservation of staff notes and readback. A stale item must be reviewed afresh. Resolve an uncertain write before considering any comment.
 
-The baseline stored document **Comment** control updates provider status and can change routing or remove an unassigned entry. The Incoming Docs description belongs to filing metadata. Neither is suitable for this action. The 0.8 alpha connector keeps the comment local to the authorized MOAI review page. It never automates these controls or substitutes a chart note. The benchmark exercises a separate comment-only operation on mock CARLOS.
+The baseline stored document **Comment** control updates provider status and can change routing or remove an unassigned entry. The Incoming Docs description belongs to filing metadata. Neither is suitable for this action. The 0.8 alpha connector keeps the comment local to the authorized MOAI review page. It never automates these controls or substitutes a chart note. Mock CARLOS applies the comment and any separately verified review route in one operation, preserving intake. A comment alone must never change routing. The connected adapter supports neither write.
 
 ## 3. Browser execution boundary
 
