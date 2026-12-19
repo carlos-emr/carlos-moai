@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CARLOS document worklists
-  version: 1.0.0-draft.3
+  version: 1.0.0-draft.4
   description: |
     Proposed extension to CARLOS main 2026.08.0-beta11 or later.
     These operations require new server support.
@@ -9,7 +9,7 @@ info:
     Use TLS and Cache-Control no-store. No response contains a storage path.
     Keys are local to the authorized deployment and clinic.
     Validate date, RFC 3339 date-time and UUID formats as assertions. Check
-    deadlines against server time both on acceptance and before execution.
+    deadlines against server time at acceptance and immediately before commit.
 servers:
   - url: /carlos/ws/services/document/worklists/v1
     description: Replace the example context with the configured CARLOS context.
@@ -144,7 +144,14 @@ paths:
         Automatic mode requires a dedicated service identity, atomicIdentityCheck,
         automationGrant and an active policyRevision on the selected source.
         Resolve authority from the signed request and server policy. Reject
-        mode substitution. Before committing an automatic filing, exclude
+        mode substitution. In both modes check validUntil and the current grant
+        at acceptance and under lock immediately before commit, including after
+        a 202 or restart. At or past the earlier deadline, refuse a new effect.
+        For a proven expiry refusal, prevent future execution under the key.
+        Return 422 with code expired on POST and noEffect with code expired
+        on lookup. Keep an uncertain outcome in recovery. Authorized replay
+        of a prior commitment returns the original receipt even after expiry.
+        Before committing an automatic filing, exclude
         concurrent changes and verify uniqueness across the patient population,
         the approved recipients, policy, expiry and single eligible membership.
         Under lock, revalidate the patient, source, type
@@ -157,7 +164,8 @@ paths:
         outcome after authorization. A changed request under that key gives 409.
         A source consumed by another operation gives 409. For a live source,
         a stale revision, fingerprint or patient check gives 412 with no change.
-        Preserve existing routes and clinical review state. Never sign a report.
+        Preserve existing routes and clinical review state. Record the new
+        routes created unread in the same transaction. Never sign a report.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
         - in: header
@@ -183,6 +191,7 @@ paths:
         '403': { $ref: '#/components/responses/Failure' }
         '409': { $ref: '#/components/responses/Failure' }
         '412': { $ref: '#/components/responses/Failure' }
+        '422': { $ref: '#/components/responses/Failure' }
         default: { $ref: '#/components/responses/Failure' }
   /operations/{operation}:
     get:
@@ -357,6 +366,10 @@ components:
         guarantees:
           type: array
           uniqueItems: true
+          description: |
+            conditionalWrite includes enforcement of the decision deadline
+            through commit. readback includes the original unread route
+            evidence and a separate observation of current effects.
           items:
             enum: [snapshot, conditionalWrite, replay, readback, patientOnly, multiRecipient, atomicIdentityCheck, automationGrant]
 
@@ -443,7 +456,7 @@ components:
     Plan:
       type: object
       additionalProperties: false
-      required: [mode, source, sha256, patient, type, description, routing, addProviderNos, complete, decisionRef]
+      required: [mode, source, sha256, patient, type, description, routing, addProviderNos, complete, decisionRef, validUntil]
       properties:
         mode: { enum: [assisted, automatic] }
         policyRevision:
@@ -455,7 +468,7 @@ components:
         validUntil:
           type: string
           format: date-time
-          description: Automatic decision deadline. Enforce the earlier of this and the server grant expiry.
+          description: Frozen exclusive deadline for this assisted approval or automatic decision. Never extend on retry.
         source: { $ref: '#/components/schemas/Key' }
         sha256: { $ref: '#/components/schemas/Fingerprint' }
         patient: { $ref: '#/components/schemas/PatientCheck' }
@@ -466,7 +479,9 @@ components:
           format: date
           description: Preserve the stored date if omitted. A new incoming filing requires an explicit verified date.
         routing: { enum: [full, patientOnly] }
-        addProviderNos: { $ref: '#/components/schemas/ProviderSet' }
+        addProviderNos:
+          $ref: '#/components/schemas/ProviderSet'
+          description: Approved additions only. Exclude providers already routed on the selected revision.
         complete:
           $ref: '#/components/schemas/Memberships'
           minItems: 1
@@ -482,7 +497,7 @@ components:
         - if:
             properties: { mode: { const: automatic } }
           then:
-            required: [policyRevision, category, validUntil, observationDate]
+            required: [policyRevision, category, observationDate]
             properties:
               complete: { maxItems: 1 }
               patient:
@@ -497,7 +512,6 @@ components:
             properties:
               policyRevision: false
               category: false
-              validUntil: false
     Effects:
       type: object
       additionalProperties: false
@@ -521,13 +535,19 @@ components:
     Applied:
       type: object
       additionalProperties: false
-      required: [operation, item, state, committedAt, committed, observedAt, observed]
+      required: [operation, item, state, committedAt, committed, createdUnreadProviderNos, observedAt, observed]
       properties:
         operation: { type: string, format: uuid }
         item: { $ref: '#/components/schemas/Key' }
         state: { const: committed }
         committedAt: { type: string, format: date-time }
         committed: { $ref: '#/components/schemas/Effects' }
+        createdUnreadProviderNos:
+          $ref: '#/components/schemas/ProviderSet'
+          description: |
+            Immutable evidence from the new routes stored unread at commit.
+            Must equal plan.addProviderNos as a set, including [] for no additions.
+            Exclude retained routes. Later reads never change this evidence.
         observedAt: { type: string, format: date-time }
         observed: { $ref: '#/components/schemas/Effects' }
     Unsettled:

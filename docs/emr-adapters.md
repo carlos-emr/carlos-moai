@@ -38,7 +38,7 @@ These are logical operations. A binding can use several native calls to implemen
 | `fileStored` | Current stored item and approved plan → receipt for the same document | Staff updates the original natively |
 | `fileIncoming` | Current incoming item and approved plan → one stored document and source disposition | Staff files natively |
 | `importNew` | Verified new external bytes and plan → new chart document or unassigned pending item | Local result only |
-| `verifyFiling` | Operation reference → current stored effects and completion state | Named staff verification required |
+| `verifyFiling` | Operation reference → original receipt, fresh stored effects and completion state | Named staff verification required |
 | `createPatient` | Approved new intake record → new chart reference and accepted fields | Authorized registration handoff |
 | `createTask` / `findTasks` | Assignee, authorized chart, task details or search filter → receipt or task page | Local assigned follow-up |
 | `openNative` | Authorized typed reference → permitted target navigation | Display manual instructions |
@@ -56,7 +56,7 @@ These are logical operations. A binding can use several native calls to implemen
 | Patient | Typed reference, names, date of birth, issuer and identifier when visible, version when applicable, status, responsible provider, conflicts and visibility limits |
 | Provider | Typed reference, display and matching names, active and routable flags, authorized site and optional verified identifiers |
 | Filing plan | Operation ID, source reference and revision, content fingerprint, chart and approved identity preconditions, category, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, mode, actor, deadline, decision and policy revisions |
-| Filing receipt | Same operation and source, verified chart and document references, approved category backed by the verified type and pinned mapping, applied fields and routes, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
+| Filing receipt | Same operation and source, verified chart and document references, approved category backed by the verified type and pinned mapping, applied fields and routes, new recipients whose routes were unread at commit, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
 | Filing observation | Binding, item and revision, original fingerprint, verified destination reference when known, action, observed fields, evidence source, observed time, optional event time and explicit unknowns. Keep current state separate from history. |
 | EMR task | Original submission, stable business purpose, approved assignee, permitted subject, minimum message, due date, priority, correlation marker, verified native task ID when available, assignment history and outcome |
 
@@ -66,7 +66,9 @@ Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, a
 
 **ADP-05.** Persist the immutable plan and a random operation ID before sending. The same logical effect keeps its ID across timeouts and restarts. Bind the ID to a canonical payload and target. A changed decision needs a new ID after reconciling the previous one. Serialize writes by underlying source, including aliases in multiple queues. Only one operation may be pending per submission. A later authorized task may use a verified result. It cannot repeat the earlier effect.
 
-**ADP-06.** A safe filing rechecks authority, source revision and the approved patient identity at the point of mutation. The adapter can use a reliable chart revision or compare the relevant authorized fields. It preserves unrelated links and clinical status. Verify against current target state. If only some steps succeeded, record exactly which, retain the original and repair only missing effects with fresh authorization. A lost response from a non-idempotent endpoint enters reconciliation. An unchanged patient search or absent inbox row is insufficient proof that a write failed.
+**ADP-06.** A safe filing rechecks authority, source revision and the approved patient identity at the point of mutation. The adapter can use a reliable chart revision or compare the relevant authorized fields. It preserves unrelated links and clinical status. For assisted and automatic queue filing the EMR must enforce the frozen decision deadline on acceptance and at commit. The host verifies that exactly the approved routes were added unread, then checks current routing separately. If either guarantee is missing, offer native handoff for that path.
+
+If only some steps succeeded, record exactly which, retain the original and repair only missing effects with fresh authorization. A lost response from a non-idempotent endpoint enters reconciliation. An unchanged patient search or absent inbox row is insufficient proof that a write failed.
 
 **ADP-07.** Distinguish exhausting all returned pages from covering the population needed for an identity decision. Report unknown coverage explicitly. If an authorized search is too narrow to establish uniqueness or exclude a duplicate, retain any permitted suggestions for review and require native confirmation. Never broaden privileges to fill this gap.
 

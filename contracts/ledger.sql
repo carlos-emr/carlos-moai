@@ -129,9 +129,9 @@ CREATE TABLE operation (
 -- Exclude both new revisions and different write paths while a result is uncertain.
 CREATE UNIQUE INDEX one_open_effect ON operation (scope_id, submission)
     WHERE state NOT IN ('verified','no_effect');
--- Different task purposes can follow a verified filing or registration. Filing and import
--- are mutually exclusive for one revision, even under a new operation ID.
-CREATE UNIQUE INDEX one_document ON operation (scope_id, work_id)
+-- A filing or import consumes the submission across all revisions and queues.
+-- Only proven no_effect releases this slot. Follow-ups have their own identity.
+CREATE UNIQUE INDEX one_document ON operation (scope_id, submission)
     WHERE effect IN ('file','import') AND state <> 'no_effect';
 CREATE UNIQUE INDEX one_registration ON operation (scope_id, submission)
     WHERE effect = 'register' AND state <> 'no_effect';
@@ -204,5 +204,5 @@ BEGIN
     SELECT RAISE(ABORT, 'append-only audit');
 END;
 
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 COMMIT;

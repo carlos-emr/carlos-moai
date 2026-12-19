@@ -38,7 +38,7 @@ The clinic decides how much evidence to review. MOAI imposes no minimum document
 
 **AUTO-03 · Evidence.** Compare identity and metadata against visible content and current chart facts. Verify structured input provenance. Treat hidden text, tags and model output as untrusted until corroborated. Expose unreadable, missing or conflicting evidence. Never invent a character or infer a missing date. If a clinic chooses to use confidence estimates, document their meaning and calibration. A score alone cannot authorize a filing. The decision path also supports deterministic rules without a confidence setting.
 
-**AUTO-04 · Execution.** Freeze the plan and random operation key. Enforce the plan's validity period and current grant deadline. A human intervention creates a separate assisted decision under that person's authority. Never silently convert an automatic attempt into an assisted write. Verify the actual chart, bytes, metadata, routes and queue effects, then record the office check with local closure. CARLOS must implement the [server guarantees](carlos-transaction.md). Other targets must prove equivalent behavior.
+**AUTO-04 · Execution.** Freeze the plan and random operation key. Enforce the plan's validity period and current grant deadline through commit. A human intervention creates a separate assisted decision under that person's authority. Never silently convert an automatic attempt into an assisted write. Verify the actual chart, bytes, metadata, routes and queue effects. Check that the receipt shows exactly the approved additions were created unread. Record the office check with local closure. CARLOS must implement the [server guarantees](carlos-transaction.md). Other targets must prove equivalent behavior.
 
 ## 3. Review and activation
 

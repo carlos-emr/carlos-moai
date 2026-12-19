@@ -79,7 +79,8 @@
     "complete": [
       "file_Q4"
     ],
-    "decisionRef": "decision_D04"
+    "decisionRef": "decision_D04",
+    "validUntil": "2026-04-12T17:25:00Z"
   },
   "applied": {
     "operation": "3aac901f-c025-4f89-86ba-401717d2a930",
@@ -101,6 +102,7 @@
         73001
       ]
     },
+    "createdUnreadProviderNos": [],
     "observedAt": "2026-04-12T17:12:03Z",
     "observed": {
       "documentId": 86001,
@@ -117,5 +119,17 @@
         73001
       ]
     }
+  },
+  "accepted": {
+    "operation": "3aac901f-c025-4f89-86ba-401717d2a930",
+    "item": "in_0412",
+    "state": "accepted",
+    "completedSteps": []
+  },
+  "alternativeRefusal": {
+    "operation": "3aac901f-c025-4f89-86ba-401717d2a930",
+    "item": "in_0412",
+    "state": "noEffect",
+    "code": "expired"
   }
 }
