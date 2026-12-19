@@ -48,7 +48,7 @@ When the clinic uses no FSA policy, require the configured assignment rule or an
 
 **INT-06.** Serialize competing submissions for the same verified identity at the site. Repeat duplicate and destination checks immediately before create. On stock endpoints without a transactional duplicate guard, a concurrent native registration is still possible. Require supervised submission and post-create duplicate review. A changed result cancels approval. On success read back the returned chart and compare identity and persisted assignment. Never repeat a create after a timeout until authorized reconciliation establishes the outcome.
 
-**INT-07.** Use the [registration and follow-up tasks](modules.md). Track chart creation and each separately approved follow-up independently. Use patient-specific target tasks only after a chart is verified. Send an approved message with a minimal opaque reference to the assigned person. Keep unlinked errors on the restricted intake list with the responsible staff member. If task creation fails after a chart was created, keep the chart receipt and retry or reconcile the task alone.
+**INT-07.** Use the [registration and follow-up tasks](modules.md). Track chart creation and each separately approved follow-up independently. Use patient-specific target tasks only after a chart is verified. Send an approved message with a minimal opaque reference to the assigned person. Keep unlinked errors on the restricted intake list with the responsible staff member. If the assignee changes, follow the same [reassignment rules](modules.md). Preserve the registration receipt while reconciling an uncertain follow-up.
 
 ## 4. Control progress
 

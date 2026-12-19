@@ -135,6 +135,8 @@ CREATE UNIQUE INDEX one_document ON operation (scope_id, work_id)
     WHERE effect IN ('file','import') AND state <> 'no_effect';
 CREATE UNIQUE INDEX one_registration ON operation (scope_id, submission)
     WHERE effect = 'register' AND state <> 'no_effect';
+-- The same business purpose keeps its token across assignees and revisions.
+-- The approved plan binds the recipient. Reassignment never inserts another task.
 CREATE UNIQUE INDEX one_task ON operation (scope_id, submission, purpose)
     WHERE effect = 'task' AND state <> 'no_effect';
 

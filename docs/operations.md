@@ -17,7 +17,20 @@
 
 Keep administrative access separate from chart access. Require both application permission and the corresponding target authority for patient-specific actions. For assisted writes record the named reviewer, delegated grant and dispatching service. For automatic writes record the dedicated service principal and scoped activation, with no per-document reviewer. A shared service grant cannot expand a reviewer's access. Use verified staff-to-site assignments and current target checks. Where the installation cannot enforce the reviewer's chart-level restrictions, require the staff member to work natively. See [authority and dispatch](technical-architecture.md).
 
-**OPS-02.** Each versioned clinic profile defines the following settings. Store secret references separately from exportable settings.
+**OPS-02 · Start with a built-in profile.** Once the site is configured, staff with setup permission choose a source and a starter in **Setup → Documents**. Show only the mappings and choices that need their attention. Both starters create ordinary profile drafts with preview selected, scheduling off and no write authority.
+
+| Starter | Default behavior |
+| --- | --- |
+| Report filing | Start with radiology. Propose the chart, title, date and permitted recipients for review. Hold unknown categories. |
+| Referral filing | Use the same filing steps for referrals. **Propose follow-up** starts off. Add the step only when selected, with a confirmed assignee and template. Only a verified filing can lead to a separately approved task. |
+
+Confirm the native document type, routing choices and exception owner. Preview the result and show which steps staff must complete in the EMR. Never guess a provider or enable an unavailable action. A missing optional capability leaves the filing steps usable. The [example](../examples/document-profiles.json) shows both starters on one source with the [follow-up option selected](../examples/document-workflow.json).
+
+**Advanced → Workflows** edits the same draft. Clinics can use either starter without opening the editor. Starter updates never overwrite local choices or activate a new revision.
+
+### Site settings
+
+Administrators configure these settings once per site and revise them as needed. Store secret references separately from exportable settings.
 
 | Area | Required choices |
 | --- | --- |
@@ -34,9 +47,9 @@ Keep administrative access separate from chart access. Require both application 
 
 ### Commissioning sequence
 
-1. Set up one site in preview. Verify the configured storage provider, binding, encrypted volume, journal settings and backup destination. Test authentication, effective grants, file access, OCR and any configured model with synthetic data. Verify all callbacks and endpoints against the permitted network list.
-2. Review active provider mappings, excluded destinations, supported document types, default titles and recipient rules. Select an exception owner and a backup. Test one unmatched and one known synthetic submission.
-3. Choose the first scan boundary after displaying the candidate count. Run once and reconcile counts. Start the schedule only when the initial selection is confirmed.
+1. Set up the site in preview. Verify storage, binding, backup, file access, processors, authentication and permitted network destinations. Run the adapter's read-only connection check before offering live actions. For CARLOS, use the [capability check](carlos.md).
+2. Select a starter. Confirm mappings and destinations. Choose an exception owner and backup. Preview a synthetic example and check how an unmatched case is held.
+3. Show the initial candidate count and let staff choose the scan boundary. Reconcile the preview before explicitly starting a schedule.
 4. Enable supported assisted operations by feature. An authorized supervisor can separately enable [unattended filing](unattended-filing.md) for an exact scope after verifying current authority, capabilities and safety controls. Evidence review and any volume limits are the clinic's choice. Leave every other source in its existing mode.
 
 ### Shadow evaluation

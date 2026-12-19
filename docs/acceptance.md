@@ -49,7 +49,7 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 
 ## CARLOS integration tests
 
-Run these checks against CARLOS `main` at `2026.08.0-beta11` or later. C08–C10 and C14–C15 require the proposed service. Client tests may use a contract double. Qualify native guarantees on the actual installation. Record which environment provided each result.
+Run these checks with synthetic data on an isolated installation of CARLOS `main` at `2026.08.0-beta11` or later. C08–C10 and C14–C15 require the proposed service. Client tests may use a contract double. Confirm effective grants and configuration on the installed system using read-only checks. Record which environment provided each result.
 
 | ID | Exercise | Pass condition |
 | --- | --- | --- |
@@ -68,6 +68,8 @@ Run these checks against CARLOS `main` at `2026.08.0-beta11` or later. C08–C10
 | C13 · CAR-04 / CAR-07 | Submit a file without a verified observation date. Create a separate follow-up across a daylight-saving transition. | The adapter holds the file before upload. The returned tickler instant resolves to the intended calendar day in the server time zone. |
 | C14 · CAR-08 | Change the selected patient's identity in the same timestamp second. Separately change queue memberships, send a placeholder recipient, and simulate an extra chart link during readback. | Stale decisions and invalid routes cause zero writes. The unexpected link keeps reconciliation open. No chart data enters ordinary logs. |
 | C15 · CAR-10–12 | Hold the native guard and race a second chart through registration, edit, import and merge paths. Reverse transaction order. Repeat for a hidden chart, an inactive competitor, ambiguous issuer and disabled guard. | Apply only if unique at commit. Refuse a pre-existing competitor even with unchanged chart A. No identity disclosure. A bypassable guard disables the guarantee and the write. |
+| C16 · Setup | Run **Test connection** against stock CARLOS, a fully verified extended installation and one missing the atomic patient guard. Revoke a grant and repeat. | No setup writes. Stock queue filing requires handoff. The guard is required for unattended filing. Show denials separately, never switch transports on failure and never enable automation from a test. |
+| C17 · CAR-07 | Reassign an open tickler in CARLOS. Search using the old owner, then verify the same ID under the new owner. Repeat with a completed tickler. | No replacement create or automatic update. Preserve the original receipt and record only verified changes. An empty search triggers reconciliation. |
 
 ## Standalone service and unattended filing tests
 
@@ -120,6 +122,8 @@ Use the [synthetic comparison](../examples/shadow-outcome.json) with the origina
 | O02 · OPS-04–07 | Overlap scheduled and manual runs, restart after an expired claim, then pause while work is queued and a write is pending. | One effective worker per revision, no new writes while paused, safe reconciliation of sent work and no missing discoveries. |
 | O03 · PRV-01–03 | Seed recognizable synthetic identifiers in names, text, filenames and error replies. Inspect routine logs, metrics, alerts, temporary storage and network calls. | No patient content outside approved stores and destinations. Audit access is restricted. Retention removes expired working copies. |
 | O04 · OPS-08–09 | Fail the model, let a queue become overdue, simulate a wrong-patient correction, then restore an older ledger snapshot. | Visible alerts, suspended affected automation, preserved correction evidence and reconciliation before writes resume. |
+| O05 · OPS-02 | Configure both starters without the advanced editor. Disable task creation, then restore it and explicitly select follow-up. Reopen the draft after an upgrade. | Preview works with no writes or schedule. Filing remains available independently. The optional step needs its own approval. Local choices survive. |
+| O06 · MOD-06 | Change the assignee before dispatch, during a timeout and after verified creation. Replay the same purpose under another workflow revision. | Old approval cannot send to a different recipient. Reconcile uncertainty first. Keep one obligation and one native task, with an auditable owner change. |
 
 ## Source history and missed arrivals
 

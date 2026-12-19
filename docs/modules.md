@@ -34,7 +34,7 @@ Keep attachment, routing, queue completion and byte preservation together in the
 
 **MOD-03 · Workflows order the steps.** A workflow connects skills and tasks. Steps can also run alone when their inputs are available. Staff can start a follow-up on a verified existing document without filing it again.
 
-In **Workflows**, a supervisor chooses a document category, a workflow and a clinic policy. **Add step** shows compatible actions and missing capabilities. Bind an earlier result, edit permitted settings and preview the changes before activation. Removing a step flags its dependents and preserves past receipts. No JSON editing is required.
+Start with a [built-in profile](operations.md). **Advanced → Workflows** lets a supervisor change the workflow or policy, add compatible steps, bind earlier results and preview changes. Removing a step flags its dependents and preserves past receipts. Neither path requires editing JSON.
 
 ### Five extension points
 
@@ -114,8 +114,17 @@ Resolve one current assignee and use an approved template. The component display
 
 1. Compute shared facts once per authorized input revision and configuration. Reuse evidence only within its scope and validity period. A failed skill holds dependent steps. Independent work can continue subject to shared safety checks.
 2. Show the proposed change. Recheck source, chart, grants, actor, policy and prerequisites. Evaluate follow-up against the final confirmed category on the verified receipt. A filing approval or unattended grant cannot authorize the follow-up. A correction invalidates pending dependent approvals.
-3. Serialize effects on the submission. The [ledger](storage.md) keeps a separate immutable decision and operation per effect. For a follow-up, derive a stable purpose from the business purpose and recipient within the submission. Renaming a step or upgrading its module never creates a fresh purpose. If a result is uncertain, reconcile that operation before any conflicting action.
-4. Only verified success satisfies a live prerequisite. Duplicate delivery of a verified receipt schedules the dependent step once. If task creation times out after filing, keep the filing verified and reconcile just the follow-up. A disabled module cannot strand recovery or cause a second filing.
+3. Serialize effects on the submission. The [ledger](storage.md) keeps an immutable decision and a separate operation for each effect. A follow-up belongs to the original submission and a stable business purpose such as `check-referral`. Changing the assignee, role, template, step name or workflow revision keeps that same obligation. A genuinely separate follow-up needs its own approved purpose.
+4. Only verified success satisfies a live prerequisite. Check for an existing obligation before proposing or reserving a task. If creation times out after filing, keep the filing verified and reconcile the original task. A disabled module cannot strand recovery or cause a second filing.
+
+**Reassign explicitly.** A change to the staff directory never transfers existing work by itself. If the intended recipient changes before dispatch, stop the old plan. Show the current and proposed assignee, require an authorized choice and record the actor, reason and time.
+
+| Existing follow-up | What staff can do |
+| --- | --- |
+| Unsent | Invalidate the old approval. Cancel any reservation only with proof of no dispatch. Approve the revised plan under the same purpose. |
+| Sending or uncertain | Resolve the original operation first. Do not issue another create. |
+| Verified and open | Reassign the same native task. Confirm its ID, chart and new owner before recording the change. Keep the original receipt and append the transfer. |
+| Completed | Show the recorded result. A change in staffing cannot reopen it. |
 
 **MOD-07 · Preview and shadow.** Run the same planners without write authority. Evaluate conditional branches against the sealed proposal, mark the assumed fields and keep these separate from actual observations. For an assumed prerequisite, show **Would propose after verified filing** with its assumptions. Never fabricate a chart ID or success. Freeze each prediction before observing outcomes. Compare each task to independent evidence for that specific effect. A confirmed filing says nothing about a follow-up. An unsupported comparison stays unknown. Count one arrival in source coverage even with multiple tasks. Report outcomes per action.
 

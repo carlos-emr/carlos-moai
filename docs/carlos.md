@@ -2,9 +2,17 @@
 
 [Project guide](../README.md) · [Adapter contract](emr-adapters.md) · [Worklist extension](../contracts/carlos-worklists.openapi.yaml) · [Acceptance](acceptance.md)
 
-**Minimum target** · CARLOS `main`, **2026.08.0-beta11 or later**. The stock route inventory was checked against [Beta 11 at d09ece3dacb](https://github.com/carlos-emr/carlos/tree/d09ece3dacb5cb3c127aa31cbb79ed88452aeb0c). Record the installed build from the authenticated About page and qualify each enabled feature with the clinic's grants and mappings. Repeat the same checks on later releases. The minimum version applies to the CARLOS adapter alone.
+**Minimum target** · CARLOS `main`, **2026.08.0-beta11 or later**. The stock route inventory was checked against [Beta 11 at d09ece3dacb](https://github.com/carlos-emr/carlos/tree/d09ece3dacb5cb3c127aa31cbb79ed88452aeb0c). Record the installed build from the authenticated About page and verify each enabled feature with the clinic's grants and mappings. Repeat the same checks on later releases. The minimum version applies to the CARLOS adapter alone.
 
-## 1. Choose an operating profile
+## 1. Check capabilities during setup
+
+**Test connection** runs read-only checks against the installed build before the clinic selects live actions. Verify the site and identity, inspect the available grants and use the [adapter path checks](carlos-driver.md) for each requested source and role. Use the worklist catalog where supported. Never test a write against a live patient, submit a dummy task or start a schedule.
+
+Show one result per action with the selected path, last check and any missing permission or guarantee. Distinguish **Available**, **Unsupported**, **Denied** and **Unavailable**. Treat unverified write guarantees as unavailable. Offer native handoff where permitted. Denial, timeout or an absent record never selects Playwright.
+
+Use synthetic records on an isolated installation to verify write behavior, including replay and concurrent changes where required. Match that evidence to the server and adapter build and configuration. Recheck affected capabilities after changes to the build, grants, source or mappings and enforce current authority at dispatch. Verification never turns automation on.
+
+### Expected capabilities
 
 | Use case | Stock CARLOS | With the proposed worklist service |
 | --- | --- | --- |
@@ -16,7 +24,7 @@
 | Incoming fax, file, mail or refile | Staff files in CARLOS | File the exact submission once and reconcile the resulting document |
 | Shadow comparison | Use authorized reads, a configured adapter path for missing details and independent staff verification | Prefer supported worklist reads. Require a proven link to the filed document. |
 | Unattended filing | Unavailable | Authorized Pending, Fax and File sources with a dedicated grant and atomic population check |
-| Patient registration and patient-specific follow-up | Approved create and tickler operations with reconciliation | Same services |
+| Patient registration and patient-specific follow-up | Approved creates and tickler readback. Staff reassign an existing tickler in CARLOS. | Same services |
 
 Keep a local review item for every native handoff. Staff record the actual chart, document number, routes and queue outcome. **No bulk queue automation on the stock REST profile.** A provider's inbox, SOAP sync by date and a Pending Docs queue have different membership semantics.
 
@@ -141,7 +149,9 @@ This example's blank health number requires a permitted, reviewed exception. Map
 
 CARLOS supplies the creator. Require a successful transport and `status` of `SUCCESS`. The response may have a null body and no new ID. Use `POST /tickler/search?startIndex=0&limit=20` with `{"assignee":"A17","demographicNo":73001,"status":"A"}` and inspect authorized pages for the exact opaque marker and fields. On search, `serviceDate` is epoch milliseconds. Compare its calendar date in the CARLOS server's configured time zone to the submitted date.
 
-An active-only search can miss a task that staff have already completed. If the result is inconclusive, check natively before retry. An error envelope, duplicate or missing result leaves follow-up unresolved. Use the local office queue for unattached exceptions and workflow commands. Free text in a chart never authorizes control actions.
+An active-only search can miss a completed task. An assignee filter can miss a transferred task. If the result is absent, duplicated or inconclusive, reconcile the original operation. Never repeat a create based on an empty search. Use the local office queue for unattached exceptions and workflow commands.
+
+**Reassignment.** Retain the native tickler `id` from verified readback. Beta 11's `POST /tickler/update` rewrites status, priority, message and service date alongside the assignee. It lacks an expected-version check for this change. For an existing task, direct authorized staff to edit that same tickler in CARLOS. Use the version-checked native editor where available. Verify the ID, chart, new assignee and preserved fields through `POST /tickler/search`. If evidence is missing or conflicting, keep the transfer open for staff verification. Never call `POST /tickler/add` to transfer work or use Playwright to bypass a missing write guarantee.
 
 ## 6. Proposed CARLOS worklist service
 

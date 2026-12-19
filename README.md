@@ -2,11 +2,11 @@
 
 **Functional and technical specifications · v1 draft**
 
-CARLOS MOAI is a standalone, modular platform for medical offices. Clinics configure workflows from [skills and tasks](docs/modules.md). Skills gather evidence from documents and authorized records. Tasks propose actions such as filing a report, importing an original, registering a patient or creating a follow-up. Staff can inspect each action and approve it separately.
+CARLOS MOAI is a standalone, modular platform for medical offices. Clinics can start with the [Report filing or Referral filing profiles](docs/operations.md). Advanced users can configure [skills and tasks](docs/modules.md). Skills gather evidence from documents and authorized records. Tasks propose actions such as filing a report, importing an original, registering a patient or creating a follow-up. Staff can inspect each action and approve it separately.
 
 A supervisor may authorize **unattended filing** for a selected source and document category. MOAI checks each document, verifies the result and assigns an office check. The clinic chooses how much shadow evidence to review. Other actions require staff approval. Clinical acknowledgement stays with the care team.
 
-**First target** · CARLOS EMR `main`, **2026.08.0-beta11 or later**. Each clinic connects through an EMR adapter. The document workflow, matching rules, review decisions and intake policies work with any adapter that meets the same contract. The [CARLOS adapter](docs/carlos-driver.md) uses the API wherever supported and can implement individual missing paths with Playwright.
+**First target** · CARLOS EMR `main`, **2026.08.0-beta11 or later**. Each clinic connects through an EMR adapter. The document workflow, matching rules, review decisions and intake policies work with any adapter that meets the same contract. The [CARLOS adapter](docs/carlos-driver.md) uses the API wherever supported and can implement individual missing paths with Playwright. Setup shows which actions are available, which need staff handoff and which require a CARLOS extension.
 
 **Default storage** · Embedded SQLite on one clinic-controlled host. Each site and EMR deployment pair has its own local ledger. No separate database server is required. The [storage interface](docs/storage.md) leaves room for a future PostgreSQL provider if workers need to share work across hosts.
 
@@ -16,7 +16,7 @@ A three-page fax has a cover sheet, a scanned radiology report and a page of fin
 
 If page 3 names a different patient, the assistant sees **Multiple patients** instead. The entire fax stays in its queue for staff to split and check. No chart gets a partial report.
 
-The [example clinic](examples/document-profiles.json) assigns referrals and radiology reports to the [same workflow](examples/document-workflow.json). Only a verified referral prompts staff to approve a follow-up. If the follow-up fails, the filing stays complete.
+The [example clinic](examples/document-profiles.json) assigns referrals and radiology reports to the [same workflow](examples/document-workflow.json). The clinic opted to propose a follow-up after a verified referral. Reassignment keeps the same task. If the follow-up fails, the filing stays complete.
 
 ## Reading guide
 
