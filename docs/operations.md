@@ -4,7 +4,7 @@
 
 ## 1. Set up a clinic
 
-**OPS-01.** Support a private service deployment on a clinic-controlled host or in containers. A local workstation can run preview and test jobs. The queue worker, OCR and model service can run together or on separate approved hosts. CPU-only operation must be available. The selected mode determines which dependencies are needed. A tag-only workflow can start without a model.
+**OPS-01.** Support a private service deployment on a clinic-controlled host or in containers. Use [embedded SQLite](storage.md) by default, with one persistent local file per site and EMR deployment. Run the web and queue roles on the file's host. OCR and model services may run on separate approved hosts without database access. A local workstation can run preview and test jobs. CPU-only operation must be available. A tag-only workflow can start without a model.
 
 | Role | Day-to-day controls |
 | --- | --- |
@@ -32,7 +32,7 @@ Keep administrative access separate from chart access. Require both application 
 
 ### Commissioning sequence
 
-1. Set up one site in preview. Test authentication, effective grants, file access, storage, OCR and any configured model with synthetic data. Verify all callbacks and endpoints against the permitted network list.
+1. Set up one site in preview. Verify the configured storage provider, binding, encrypted volume, journal settings and backup destination. Test authentication, effective grants, file access, OCR and any configured model with synthetic data. Verify all callbacks and endpoints against the permitted network list.
 2. Review active provider mappings, excluded destinations, supported document types, default titles and recipient rules. Select an exception owner and a backup. Test one unmatched and one known synthetic submission.
 3. Choose the first scan boundary after displaying the candidate count. Run once and reconcile counts. Start the schedule only when the initial selection is confirmed.
 4. Enable assisted writes per feature after its [acceptance gates](acceptance.md) pass. A supervisor enables [unattended filing](unattended-filing.md) separately after qualification, a shadow run and approval of the live limits. Leave every other source in its existing mode.
@@ -59,7 +59,7 @@ Keep administrative access separate from chart access. Require both application 
 
 **OPS-06.** A starting retry policy permits three retries after the initial read at 30 seconds, 2 minutes and 10 minutes, respecting a longer server delay. Retry only transient work. An invalid file is quarantined immediately. A permanently failed read produces one assigned exception and cannot block later work. For uncertain writes follow the [adapter guarantees](emr-adapters.md). A claim expiring during application leads to reconciliation. Never run a second blind create.
 
-**OPS-07.** Pausing increments the control epoch and blocks every new dispatch, including earlier approvals. List all operations that have passed the dispatch boundary as in flight. Verify them even while paused. To stop uncommitted automatic work at the EMR, also suspend the server grant and reconcile the commit order. Draining stops new claims and accounts for in-flight work before exit. A global emergency stop suspends every write path, including notifications to an EMR. Resuming requires current grants and revalidation of outstanding plans. During a prolonged outage provide native processing instructions and reconcile staff changes before resuming.
+**OPS-07.** Pausing increments the control epoch and blocks every new dispatch, including earlier approvals. List all operations that have passed the dispatch boundary as in flight. Verify them even while paused. To stop uncommitted automatic work at the EMR, also suspend the server grant and reconcile the commit order. Draining stops new claims and accounts for in-flight work before exit. A global emergency stop suspends every write path, including notifications to an EMR. Persist the global stop independently of individual binding restores. Every dispatcher must check it as part of dispatch authorization and default to stopped if its state is unknown. Resuming requires current grants and revalidation of outstanding plans. During a prolonged outage provide native processing instructions and reconcile staff changes before resuming.
 
 ## 3. Safeguard patient information
 
@@ -71,6 +71,8 @@ Keep administrative access separate from chart access. Require both application 
 
 ## 4. Monitor and correct
 
-**OPS-08.** Show the heartbeat, active configuration, last good scan, last verified write, queue depth, oldest unreviewed age, retries, item counts by state, processing times, model availability, free space and active holds. Separate lack of new work from an interrupted scan. Alert the assigned team on missed scans, an overdue exception, authentication failure, sustained dependency outage, storage pressure, unknown writes or a pause. Reconcile each run's distinct discoveries to open and terminal items, with repeated sightings reported separately.
+**OPS-08.** Show the heartbeat, active configuration, last good scan, last verified write, queue depth, oldest unreviewed age, retries, item counts by state, processing times, model availability, free space, latest verified backup, storage contention and active holds. Separate lack of new work from an interrupted scan. Alert the assigned team on missed scans, an overdue exception, authentication failure, sustained dependency outage, storage pressure, unknown writes or a pause. Reconcile each run's distinct discoveries to open and terminal items, with repeated sightings reported separately.
 
 **OPS-09.** Review a daily list of automatic decisions and all unresolved exceptions. Track corrections by cause, category, source and policy version. On a suspected wrong-patient filing, stop affected automation, preserve the decision and access evidence, notify the authorized clinic lead through the approved channel and correct the chart using the native process. Review other affected decisions before resuming. Rolling back a profile never undoes a chart write. Restore tests must demonstrate that a backup with an older ledger cannot cause duplicate imports.
+
+**OPS-10.** Use the active provider's [backup and restore procedure](storage.md). For SQLite, take online backups of each ledger and preserve the associated protected objects. Verify recovery quarterly, including an in-flight operation and a stale snapshot. Keep sending disabled until the operator has verified the binding, compared the external audit records and reconciled any gap with the target.
