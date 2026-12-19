@@ -15,7 +15,7 @@
 | Existing pending document | Staff edits and completes it in CARLOS | Conditional in-place update and verified administrative completion |
 | Incoming fax, file, mail or refile | Staff files in CARLOS | File the exact submission once and reconcile the resulting document |
 | Shadow comparison | Use authorized reads, a configured adapter path for missing details and independent staff verification | Prefer supported worklist reads. Require a proven link to the filed document. |
-| Unattended filing | Unavailable | Qualified Pending, Fax and File sources with a dedicated grant and atomic population check |
+| Unattended filing | Unavailable | Authorized Pending, Fax and File sources with a dedicated grant and atomic population check |
 | Patient registration and patient-specific follow-up | Approved create and tickler operations with reconciliation | Same services |
 
 Keep a local review item for every native handoff. Staff record the actual chart, document number, routes and queue outcome. **No bulk queue automation on the stock REST profile.** A provider's inbox, SOAP sync by date and a Pending Docs queue have different membership semantics.
@@ -126,7 +126,7 @@ For a new external document approved for a chart, the JSON shape is shown below.
 
 This example's blank health number requires a permitted, reviewed exception. Map validated contact fields to `phone`, `cellPhone`, `alternativePhone` and `email` where present. Supply both address objects. Omit `demographicNo` on create. A supplied number returns 400. Omit `admissionProgramId` because a nonzero value returns 410. A program preference or resident assignment that cannot be verified on create remains an explicit native task. Never generate an admission or perform a full-record update to satisfy an import preference. Verify the returned `demographicNo` with a detail read and correlate it to the approved row.
 
-**CAR-07.** To request an authorized patient-specific follow-up send the following body to `POST /tickler/add`.
+**CAR-07.** The [follow-up module](modules.md) uses the same tickler paths for an approved action on a verified document or after registration. Verify the subject and assignee afresh under the responsible staff grant. Never reuse the unattended filing grant. To request an authorized patient-specific follow-up send the following body to `POST /tickler/add`.
 
 ```json
 {
@@ -145,13 +145,14 @@ An active-only search can miss a task that staff have already completed. If the 
 
 ## 6. Proposed CARLOS worklist service
 
-**CAR-08.** The following six routes are **new work for CARLOS**. The [OpenAPI contract](../contracts/carlos-worklists.openapi.yaml) specifies their proposed payloads. Mount under `{base}/ws/services/document/worklists/v1`, reuse the scoped OAuth boundary and require the same native access controls as the relevant staff action. A missing catalog on the configured profile leaves stock features available. Require `snapshot`, `conditionalWrite`, `replay`, `readback` and the selected source's `canFile` flag for worklist filing. Check `patientOnly` or `multiRecipient` when the plan needs them.
+**CAR-08.** The six worklist routes and the optional [CAR-15 history read](document-history.md) are **new work for CARLOS**. The [OpenAPI contract](../contracts/carlos-worklists.openapi.yaml) specifies their proposed payloads. Mount under `{base}/ws/services/document/worklists/v1`, reuse the scoped OAuth boundary and require the same native access controls as the relevant staff action. A missing catalog on the configured profile leaves stock features available. Require `snapshot`, `conditionalWrite`, `replay`, `readback` and the selected source's `canFile` flag for worklist filing. Check `patientOnly` or `multiRecipient` when the plan needs them.
 
-**Execution mode.** Send `mode=assisted` under the individual reviewer's grant for a confirmed decision. Send `mode=automatic` only under an approved service grant with `atomicIdentityCheck` and `automationGrant`, matching `automationPolicies` on the selected source, and a current qualification. Include `policyRevision`, `category`, `validUntil` and `observationDate`. The [filing transaction](carlos-transaction.md) defines required server enforcement, population checks, recovery and readback. A missing guarantee disables unattended filing even if assisted filing works.
+**Execution mode.** Send `mode=assisted` under the individual reviewer's grant for a confirmed decision. Send `mode=automatic` only under an approved service grant with `atomicIdentityCheck` and `automationGrant`, matching `automationPolicies` on the selected source, and explicit clinic activation for that revision. Include `policyRevision`, `category`, `validUntil` and `observationDate`. The [filing transaction](carlos-transaction.md) defines required server enforcement, population checks, recovery and readback. A missing guarantee disables unattended filing even if assisted filing works.
 
 | Proposed method and suffix | Required result |
 | --- | --- |
 | `GET /catalog` | Authorized source keys including folder and queue, active type codes, version and guarantees |
+| `GET /events?source=…&cursor=…&limit=…` | Optional source history. Return a scoped opening checkpoint or an ordered page of native events with coverage and a resumable cursor. |
 | `GET /items?source=…&limit=…&cursor=…` | One stable page of authorized eligible items and a continuation token |
 | `GET /items/{item}` | Current authoritative snapshot, content fingerprint, memberships, owners, routes and strong ETag |
 | `GET /items/{item}/content` | Original incoming bytes under the requested revision. Stored items use the stock content route. |
@@ -170,7 +171,7 @@ A deployment may implement equivalent guarantees through another supported CARLO
 
 **Native behavior to preserve.** Use the queue visibility and completion checks behind `DmsInboxManage2Action`, the protected document and incoming-file checks in `IncomingDocumentCapacityResponse`, and the metadata, routing and incoming filing rules behind `ManageDocument2Action`. Expose shared CARLOS business operations through an authorized service. Keep all native data types, paths and transaction details inside CARLOS and its adapter.
 
-## 7. Failure handling and qualification
+## 7. Failure handling and adapter verification
 
 **CAR-09.** Inspect HTTP status, content type and the expected body shape. A login page, malformed JSON, interrupted stream or 200 error envelope is a failure. A write whose result is unclear enters reconciliation.
 
@@ -183,4 +184,4 @@ A deployment may implement equivalent guarantees through another supported CARLO
 | 409, 410 or 412 | Refresh a stale item, restart an expired snapshot or correct an unsupported registration field as appropriate. |
 | 429, timeout or 5xx | Respect backoff. For writes, check the operation or obtain native confirmation before repeating. |
 
-**Check against the installed build.** In the CARLOS repository, inspect `src/main/resources/applicationContextREST.xml`, `carlos.properties`, `webserv/oauth/OAuthScopes.java` and the registered `DocumentService`, `InboxService`, `DemographicService`, `ProviderService` and `TicklerWebService` resources. Use the deployed OAuth checks described in `docs/ui-tests/oauth-clinical-api.md` and synthetic fixtures for this adapter. Confirm the document content, date and provider-linking policies in `docs/document-api-content-policy.md`, `docs/rest-json-dates.md` and `docs/provider-linking-rules.md`. Repeat qualification after a server or permission change.
+**Check against the installed build.** In the CARLOS repository, inspect `src/main/resources/applicationContextREST.xml`, `carlos.properties`, `webserv/oauth/OAuthScopes.java` and the registered `DocumentService`, `InboxService`, `DemographicService`, `ProviderService` and `TicklerWebService` resources. Use the deployed OAuth checks described in `docs/ui-tests/oauth-clinical-api.md` and synthetic fixtures for this adapter. Confirm the document content, date and provider-linking policies in `docs/document-api-content-policy.md`, `docs/rest-json-dates.md` and `docs/provider-linking-rules.md`. Verify the affected operations again after a server or permission change.

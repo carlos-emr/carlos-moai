@@ -2,7 +2,7 @@
 
 [Architecture](technical-architecture.md) · [SQLite schema](../contracts/ledger.sql) · [Operations](operations.md) · [Acceptance](acceptance.md)
 
-**Default installation.** Run the application on one host with embedded SQLite. Give each binding (one EMR deployment and site) its own file on encrypted, persistent local storage. Multiple browsers can review work and several workers can process documents concurrently. SQLite serializes the short writes to each file. A clinic can run preview, assisted operation and qualified unattended filing with this configuration.
+**Default installation.** Run the application on one host with embedded SQLite. Give each binding (one EMR deployment and site) its own file on encrypted, persistent local storage. Multiple browsers can review work and several workers can process documents concurrently. SQLite serializes the short writes to each file. A clinic can run preview, assisted operation and authorized unattended filing with this configuration.
 
 ## 1. Selecting a provider
 
@@ -24,23 +24,27 @@ The application depends on a `LedgerStore` interface. Pass an authenticated scop
 | --- | --- |
 | `open` / `read` | Validate the expected binding, schema version and caller access. Read one scope at a time, including counts and audit exports. |
 | `recordPage` | Compare generation and cursor. Record unique submissions and sightings and advance the checkpoint together. |
+| `recordEventPage` | Check stream, expected cursor, positions and cumulative admissions. Commit events, protected proof references, coverage and the next cursor together. Keep this checkpoint separate from discovery. |
+| `recordStep` | Version each [task](modules.md) and its dependency receipts. Deduplicate scheduling on work, workflow revision and step. Check the stable business purpose across revisions at reservation. |
 | `claimNext` / `renew` | Grant one live lease per item. Return owner, epoch, version and expiry. A stale owner cannot renew or publish results. |
 | `recordDecision` / `applyCommand` | Check expected version and authority. Commit the decision or control change, audit and command result together. Reuse the saved result for an authorized identical replay. |
 | `recordShadowCase` | Enroll each submission once per run and freeze the first prediction and its evidence before adding outcomes. No executable decision, operation or daily slot. |
-| `recordObservation` / `reviewShadowCase` | Deduplicate source observations. Append evidence, independent labels and review revisions with actor, time and audit. New material evidence invalidates prior review and release status. |
-| `sealEvaluation` | Snapshot the entire cohort and review versions, counts and policy digest. Refuse a stale version or incomplete run. Bind sign-offs to the exact report. |
+| `recordObservation` / `reviewShadowCase` | Deduplicate source observations. Append evidence, optional labels and review revisions with actor, time and audit. New material evidence reopens the affected review and flags stale summaries. |
+| `snapshotEvaluation` | Optionally record the cohort, evidence available, outstanding work and policy revision as of a chosen boundary. Reject stale writes. Preserve incomplete snapshots with their gaps. |
 | `reserve` | Check all relevant revisions for a prior effect. Reserve the operation key and any daily capacity, advance work and append audit together. |
 | `beginDispatch` | Recheck current controls, decision, lease, version and deadline. Exactly one caller can commit the transition from `reserved` to `sending`. |
 | `recordOutcome` | Persist evidence of the effect or uncertainty. For verified filings commit the receipt, work disposition, office check and audit together. |
 | `listUnresolved` / `snapshot` | Recover the same pending operation IDs after restart. Produce a consistent backup with scope, schema version, snapshot time and last audit event. |
 
-Use the same interface for local profile revisions, approval evidence, qualifications and command receipts. Return `applied`, `replay`, `stale`, `conflict`, `denied`, `busy`, `unavailable` or `unknownCommit` for mutations. Only a new `applied` result from `beginDispatch` permits the remote call. On an ambiguous local commit, reread the durable state under the original key. Treat an observed `sending` as potentially sent and reconcile. A database retry must never repeat an EMR call.
+Use the same interface for local profile revisions, approval evidence, supervisor activations and command receipts. Return `applied`, `replay`, `stale`, `conflict`, `denied`, `busy`, `unavailable` or `unknownCommit` for mutations. Only a new `applied` result from `beginDispatch` permits the remote call. On an ambiguous local commit, reread the durable state under the original key. Treat an observed `sending` as potentially sent and reconcile. A database retry must never repeat an EMR call.
 
-For shadow mode, key each run by scope and run UUID, each case by run and stable submission token, and each observation by case and source event key or canonical evidence digest. Ignore a poll timestamp alone when identifying repeat observations. Store protected fields under encrypted references. Keep comparison results and review revisions append-only. Reference the sealed cohort version at activation. Include shadow records in retention, backups and provider migrations. These records extend the core [ledger schema](../contracts/ledger.sql) through provider migrations.
+For shadow mode, key each run by scope and run UUID, each case by run and stable submission token, each prediction by case and step, and each observation by case and source event key or canonical evidence digest. Ignore a poll timestamp alone when identifying repeat observations. Store protected fields under encrypted references. Keep comparison results and review revisions append-only. For automatic decisions `activation_id` references an explicit supervisor authorization of the current scope. That record may reference available evidence. It never requires a shadow report. Include step, journal and shadow records in retention, backups and provider migrations. These records extend the core [ledger schema](../contracts/ledger.sql) through provider migrations.
 
 ## 3. SQLite provider
 
 **Initialize.** Use a maintained, patched SQLite build supporting strict tables, partial indexes, `RETURNING` and subsecond Unix timestamps. Commission a new file explicitly using the [reference DDL](../contracts/ledger.sql), insert its expected binding with dispatch stopped and validate it before activation. Check the embedded library's actual feature support and schema version. Use ordered provider migrations with a verified backup and exclusive maintenance access. Refuse a newer unsupported schema.
+
+**Step authorization.** In schema version 2, `decision` pins the step key, effect and purpose under the immutable profile revision. Bind prerequisite receipts, exact module versions, accepted fields and settings in the protected plan digest. The reservation must match the approved mode, effect and purpose. For follow-ups use a stable opaque 16-byte purpose token within the submission, independent of workflow revisions. The host checks prerequisite status and recomputes the plan digest before sending. An earlier draft decision without this binding cannot authorize a new call. Preserve its recovery references and verify prior effects before requesting a new decision.
 
 **Isolate.** Authorize the scope before selecting a file. Open an existing file in read/write mode without the create flag. Check the stored scope, deployment, site, adapter key and contract major against trusted configuration. Never share a connection across bindings or attach another clinic's database. Scope all queries and use composite foreign keys. SQLite has no per-user database roles. Restrict the file, directory, temporary storage, backups and journal files to the service and authorized maintenance processes. Use separate service identities and volumes where clinics require independent host access.
 

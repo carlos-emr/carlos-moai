@@ -1,0 +1,162 @@
+{
+  "opening": {
+    "source": "fax_Q9",
+    "stream": "journal_9",
+    "after": 40,
+    "through": 40,
+    "until": 40,
+    "arrivals": 20,
+    "asOf": "2026-04-12T16:00:00Z",
+    "coverage": "complete",
+    "events": [],
+    "next": "opaque_40"
+  },
+  "pages": [
+    {
+      "source": "fax_Q9",
+      "stream": "journal_9",
+      "after": 40,
+      "through": 42,
+      "until": 43,
+      "arrivals": 21,
+      "asOf": "2026-04-12T16:10:00Z",
+      "coverage": "complete",
+      "events": [
+        {
+          "position": 41,
+          "kind": "arrived",
+          "item": "fax_71",
+          "revision": "\"rev_71\"",
+          "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+          "at": "2026-04-12T16:01:00Z",
+          "origin": "import"
+        },
+        {
+          "position": 42,
+          "kind": "filed",
+          "item": "fax_71",
+          "revision": "\"rev_71\"",
+          "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+          "at": "2026-04-12T16:03:00Z",
+          "origin": "staff",
+          "effects": {
+            "documentId": 807,
+            "demographicNo": 73001,
+            "chartOwners": [
+              73001
+            ],
+            "type": "radiology",
+            "description": "Left wrist radiograph",
+            "observationDate": "2026-04-11",
+            "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+            "providerNos": [
+              "A17",
+              "Q04"
+            ],
+            "remaining": [],
+            "hasUnassignedRoute": false,
+            "patientRoute": true
+          },
+          "completed": [
+            "fax_Q9"
+          ]
+        }
+      ],
+      "next": "opaque_42"
+    },
+    {
+      "source": "fax_Q9",
+      "stream": "journal_9",
+      "after": 42,
+      "through": 43,
+      "until": 43,
+      "arrivals": 22,
+      "asOf": "2026-04-12T16:10:00Z",
+      "coverage": "complete",
+      "events": [
+        {
+          "position": 43,
+          "kind": "arrived",
+          "item": "fax_72",
+          "revision": "\"rev_72\"",
+          "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+          "at": "2026-04-12T16:06:00Z",
+          "origin": "import"
+        }
+      ],
+      "next": "opaque_43"
+    },
+    {
+      "source": "fax_Q9",
+      "stream": "journal_9",
+      "after": 43,
+      "through": 44,
+      "until": 44,
+      "arrivals": 22,
+      "asOf": "2026-04-12T16:15:00Z",
+      "coverage": "complete",
+      "events": [
+        {
+          "position": 44,
+          "kind": "corrected",
+          "item": "fax_71",
+          "revision": "\"rev_71\"",
+          "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+          "at": "2026-04-12T16:13:00Z",
+          "origin": "staff",
+          "effects": {
+            "documentId": 807,
+            "demographicNo": 73001,
+            "chartOwners": [
+              73001
+            ],
+            "type": "radiology",
+            "description": "Left wrist radiograph",
+            "observationDate": "2026-04-12",
+            "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+            "providerNos": [
+              "A17",
+              "Q04"
+            ],
+            "remaining": [],
+            "hasUnassignedRoute": false,
+            "patientRoute": true
+          },
+          "completed": []
+        }
+      ],
+      "next": "opaque_44"
+    }
+  ],
+  "queueScans": [
+    {
+      "at": "2026-04-12T16:00:00Z",
+      "visible": []
+    },
+    {
+      "at": "2026-04-12T16:10:00Z",
+      "visible": [
+        "fax_72"
+      ]
+    }
+  ],
+  "predictions": [
+    {
+      "item": "fax_72",
+      "revision": "\"rev_72\"",
+      "action": "wouldHold",
+      "sealedAt": "2026-04-12T16:11:00Z"
+    }
+  ],
+  "expected": {
+    "arrivals": 2,
+    "detected": 1,
+    "wouldFile": 0,
+    "wouldHold": 1,
+    "unevaluatedAfterDetection": 0,
+    "missed": [
+      "fax_71"
+    ],
+    "comparable": 0
+  }
+}

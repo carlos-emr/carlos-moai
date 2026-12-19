@@ -13,6 +13,7 @@
     "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a"
   },
   "prediction": {
+    "task": "file-document",
     "sealedAt": "2026-04-12T16:21:04Z",
     "action": "wouldFile",
     "chart": "73001",
@@ -79,7 +80,7 @@
     "possibleDifferences": [
       "observationDate"
     ],
-    "blocksRelease": true
+    "needsEvidence": true
   },
   "verifiedDisposition": {
     "evidenceRef": "proof_201",
@@ -114,7 +115,7 @@
     "differences": [
       "observationDate"
     ],
-    "blocksRelease": true
+    "reviewOpen": true
   },
   "adjudication": {
     "labelers": [
@@ -126,7 +127,7 @@
     "proposalCorrect": true,
     "rawAgreement": false,
     "nativeFollowUp": "open",
-    "blocksRelease": true
+    "correctionRequested": true
   },
   "emrMutations": 0
 }

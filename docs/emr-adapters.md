@@ -8,8 +8,9 @@ The workflow decides **what should happen**. An adapter establishes **what this 
 
 | Owner | Responsibilities |
 | --- | --- |
-| Core | Work claims, policy, evidence, classification, matching decisions, approval, durable operation history, exceptions and reporting |
-| Input connector | Read-only intake batches, local folders and trusted upload provenance. It may supply a file or row without any EMR connection. |
+| Shared platform | Work claims, authorization, immutable evidence, approval, dispatch, durable operation history, exceptions and reporting |
+| [Skills and tasks](modules.md) | Extract and compare evidence, propose scoped effects and explain differences using typed data |
+| Input connector | Read-only intake batches, independent arrival manifests, local folders and trusted upload provenance. It may supply a file or row without any EMR connection. |
 | OCR and inference providers | Return page evidence, candidates and uncertainty. They have no EMR authority. |
 | EMR adapter | Access grants, native queues, content, provider and patient lookup, category mapping, native writes, receipts, verification and safe navigation |
 | Site configuration | Choose the adapter instance, allowed sources, routing policy, issuer rules, mappings, limits, retention and credentials by reference |
@@ -29,6 +30,7 @@ These are logical operations. A binding can use several native calls to implemen
 | `readWork` | Item reference → current revision, disposition, known owners, routes, queue effects and content identity | No conditional filing |
 | `readContent` | Reference and expected revision when available → bounded original stream with verified length and fingerprint | Use separately supplied original for preview only |
 | `readFilingDetails` | Authorized source and linked stored document reference → current filing facts with field coverage, observation time and provenance, plus original disposition when supported | Use independently verified staff evidence or keep the shadow comparison incomplete |
+| `readWorkEvents` | Source and optional checkpoint → ordered admissions, native dispositions, corrections, stream boundary and coverage under the [history contract](document-history.md) | Use independent manifests and verified receipts where available. Label unknown coverage. |
 | `findPatients` | A typed identifier, complete birth date or name, status filter, continuation and limit → candidates, page completeness, population coverage and next token | No automatic match or registration |
 | `readPatient` | Chart reference → authorized identity facts, eligibility, current MRP, version or observation time | No verified chart choice |
 | `listProviders` | Site and continuation → permitted active recipients and stable references | Require native handoff for unverified recipients |
@@ -43,7 +45,7 @@ These are logical operations. A binding can use several native calls to implemen
 
 **ADP-03.** Each capability is `available`, `unsupported`, `denied` or `unavailable` with a safe reason. Report per-operation guarantees separately, including revision checks, deduplication, verification, recipient cardinality and queue effects. Presence of an HTTP route alone proves none of those guarantees. Intersect target support, current grants, site policy and user role. Show any missing requirement before enabling a workflow. Loss of authority must block the operation even if cached results exist.
 
-**ADP-04.** Validate a requested mode as a whole. Preview can run on local bytes alone. Chart suggestions require both patient operations. Full routing also requires a current directory. Stock imports need `importNew`, a checked chart or authorized pending destination and reviewed field mappings. Automated queue filing needs complete enumeration, current source metadata and bytes, current patient and destination checks, active type validation, the matching file operation and `verifyFiling`. It also needs conflict detection, recoverable operation keys and confirmed queue effects. Report unsupported combinations with the exact missing guarantee.
+**ADP-04.** Validate each selected task and mode, including required dependencies. A verified filing does not require a task-creation capability. A follow-up requires separate authority over a verified chart, a valid assignee, `createTask` and a way to verify the result. Preview can run on local bytes alone. Chart suggestions require both patient operations. Full routing also requires a current directory. Stock imports need `importNew`, a checked chart or authorized pending destination and reviewed field mappings. Automated queue filing needs complete enumeration, current source metadata and bytes, current patient and destination checks, active type validation, the matching file operation and `verifyFiling`. It also needs conflict detection, recoverable operation keys and confirmed queue effects. Report unsupported combinations with the exact missing guarantee.
 
 ## 3. Records the core can rely on
 
@@ -53,24 +55,24 @@ These are logical operations. A binding can use several native calls to implemen
 | Evidence | Field name, value or explicit unknown, origin, page and region or text offsets, quality, alternatives, extraction version and any correction |
 | Patient | Typed reference, names, date of birth, issuer and identifier when visible, version when applicable, status, responsible provider, conflicts and visibility limits |
 | Provider | Typed reference, display and matching names, active and routable flags, authorized site and optional verified identifiers |
-| Plan | Operation ID, source reference and revision, content fingerprint, chart and approved identity preconditions, category, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, mode, actor, deadline, decision and policy revisions |
-| Receipt | Same operation and source, target reference, applied fields and routes, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
+| Filing plan | Operation ID, source reference and revision, content fingerprint, chart and approved identity preconditions, category, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, mode, actor, deadline, decision and policy revisions |
+| Filing receipt | Same operation and source, verified chart and document references, approved category backed by the verified type and pinned mapping, applied fields and routes, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
 | Filing observation | Binding, item and revision, original fingerprint, verified destination reference when known, action, observed fields, evidence source, observed time, optional event time and explicit unknowns. Keep current state separate from history. |
-| Task | Purpose, recipient, permitted subject, minimum message, due date, priority, correlation marker and outcome |
+| EMR task | Purpose, recipient, permitted subject, minimum message, due date, priority, correlation marker and outcome |
 
 Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, and a concrete time zone for scheduling. An unknown or withheld value differs from an explicit empty field. A proposal may omit unresolved facts. A write may omit only optional fields with known target semantics. Every field outside the approved change is preserved.
 
 ## 4. Mutation and failure guarantees
 
-**ADP-05.** Persist the immutable plan and a random operation ID before sending. The same logical effect keeps its ID across timeouts and restarts. Bind the ID to a canonical payload and target. A changed decision needs a new ID after reconciling the previous one. Serialize writes by underlying source, including aliases in multiple queues. Two different operations cannot both own the same revision.
+**ADP-05.** Persist the immutable plan and a random operation ID before sending. The same logical effect keeps its ID across timeouts and restarts. Bind the ID to a canonical payload and target. A changed decision needs a new ID after reconciling the previous one. Serialize writes by underlying source, including aliases in multiple queues. Only one operation may be pending per submission. A later authorized task may use a verified result. It cannot repeat the earlier effect.
 
 **ADP-06.** A safe filing rechecks authority, source revision and the approved patient identity at the point of mutation. The adapter can use a reliable chart revision or compare the relevant authorized fields. It preserves unrelated links and clinical status. Verify against current target state. If only some steps succeeded, record exactly which, retain the original and repair only missing effects with fresh authorization. A lost response from a non-idempotent endpoint enters reconciliation. An unchanged patient search or absent inbox row is insufficient proof that a write failed.
 
 **ADP-07.** Distinguish exhausting all returned pages from covering the population needed for an identity decision. Report unknown coverage explicitly. If an authorized search is too narrow to establish uniqueness or exclude a duplicate, retain any permitted suggestions for review and require native confirmation. Never broaden privileges to fill this gap.
 
-**ADP-08.** Automatic filing requires two additional guarantees. The target must check the entire relevant population for competing charts while excluding concurrent identity changes through commitment. It must enforce a dedicated service grant for the exact source and policy revision, reject mode substitution and check current authority at commit. Report each guarantee per binding and source. A second client search, a matching chart timestamp or a generic document-write scope cannot satisfy these requirements. An adapter lacking either guarantee must decline unattended filing and retain all supported assisted operations. See [unattended filing](unattended-filing.md) for the remaining gates.
+**ADP-08.** Automatic filing requires two additional guarantees. The target must check the entire relevant population for competing charts while excluding concurrent identity changes through commitment. It must enforce a dedicated service grant for the exact source and policy revision, reject mode substitution and check current authority at commit. Report each guarantee per binding and source. A second client search, a matching chart timestamp or a generic document-write scope cannot satisfy these requirements. An adapter lacking either guarantee must decline unattended filing and retain all supported assisted operations. See [unattended filing](unattended-filing.md) for the per-document safeguards.
 
-**ADP-09.** Resolve each operation and source variant independently. Keep the implementation behind the adapter. [CARLOS path selection](carlos-driver.md) prefers native APIs and can use a qualified Playwright implementation for a missing path. All implementations enforce the same scope, permissions and typed results. A failure or denial never authorizes a different transport. An incomplete observation cannot prove a filing, and a shadow observation can never become a write receipt.
+**ADP-09.** Resolve each operation and source variant independently. Keep the implementation behind the adapter. [CARLOS path selection](carlos-driver.md) requires the API whenever available. Only a confirmed missing path may use an approved Playwright implementation. All implementations enforce the same scope, permissions and typed results. A failure or denial never authorizes a different transport. An incomplete observation cannot prove a filing, and a shadow observation can never become a write receipt.
 
 | Normalized result | Core response |
 | --- | --- |

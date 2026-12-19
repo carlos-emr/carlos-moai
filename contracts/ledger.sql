@@ -82,21 +82,25 @@ CREATE TABLE decision (
     work_id BLOB NOT NULL CHECK (length(work_id) = 16),
     decision_id BLOB NOT NULL CHECK (length(decision_id) = 16),
     profile_revision BLOB NOT NULL CHECK (length(profile_revision) = 16),
+    step_key TEXT NOT NULL CHECK (length(step_key) > 0),
+    effect TEXT NOT NULL CHECK (effect IN ('file','import','register','task')),
+    purpose BLOB NOT NULL CHECK (length(purpose) = 16),
     control_epoch INTEGER NOT NULL CHECK (control_epoch >= 0),
     mode TEXT NOT NULL CHECK (mode IN ('assisted','automatic')),
     principal_id BLOB NOT NULL CHECK (length(principal_id) = 16),
     reviewer_id BLOB CHECK (length(reviewer_id) = 16),
-    qualification_id BLOB CHECK (length(qualification_id) = 16),
+    activation_id BLOB CHECK (length(activation_id) = 16),
     plan_ref BLOB NOT NULL CHECK (length(plan_ref) = 16),
     plan_digest BLOB NOT NULL CHECK (length(plan_digest) = 32),
     issued_at INTEGER NOT NULL DEFAULT (CAST(round(unixepoch('subsec') * 1000) AS INTEGER)),
     expires_at INTEGER NOT NULL,
     PRIMARY KEY (scope_id, decision_id),
-    UNIQUE (scope_id, work_id, decision_id, mode),
+    UNIQUE (scope_id, work_id, decision_id, mode, effect, purpose),
     FOREIGN KEY (scope_id, work_id) REFERENCES work (scope_id, work_id),
+    CHECK (mode = 'assisted' OR effect = 'file'),
     CHECK (expires_at > issued_at),
-    CHECK ((mode = 'assisted' AND reviewer_id IS NOT NULL AND qualification_id IS NULL)
-        OR (mode = 'automatic' AND qualification_id IS NOT NULL AND reviewer_id IS NULL))
+    CHECK ((mode = 'assisted' AND reviewer_id IS NOT NULL AND activation_id IS NULL)
+        OR (mode = 'automatic' AND activation_id IS NOT NULL AND reviewer_id IS NULL))
 ) STRICT;
 
 -- One row is both the write reservation and the recovery record.
@@ -117,15 +121,15 @@ CREATE TABLE operation (
     UNIQUE (scope_id, decision_id),
     UNIQUE (scope_id, work_id, operation_id),
     FOREIGN KEY (scope_id, work_id, submission) REFERENCES work (scope_id, work_id, submission),
-    FOREIGN KEY (scope_id, work_id, decision_id, mode)
-        REFERENCES decision (scope_id, work_id, decision_id, mode),
+    FOREIGN KEY (scope_id, work_id, decision_id, mode, effect, purpose)
+        REFERENCES decision (scope_id, work_id, decision_id, mode, effect, purpose),
     CHECK (mode = 'assisted' OR effect = 'file'),
     CHECK (state NOT IN ('verified','no_effect') OR receipt_ref IS NOT NULL)
 ) STRICT;
 -- Exclude both new revisions and different write paths while a result is uncertain.
 CREATE UNIQUE INDEX one_open_effect ON operation (scope_id, submission)
     WHERE state NOT IN ('verified','no_effect');
--- Different task purposes can follow a verified registration. Filing and import
+-- Different task purposes can follow a verified filing or registration. Filing and import
 -- are mutually exclusive for one revision, even under a new operation ID.
 CREATE UNIQUE INDEX one_document ON operation (scope_id, work_id)
     WHERE effect IN ('file','import') AND state <> 'no_effect';
@@ -198,5 +202,5 @@ BEGIN
     SELECT RAISE(ABORT, 'append-only audit');
 END;
 
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 COMMIT;
