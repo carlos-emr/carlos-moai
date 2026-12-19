@@ -4,6 +4,31 @@ import re
 import unicodedata
 
 JUNK = (
+    "sales demonstration",
+    "introductory offer",
+    "contact our sales",
+    "lease terms",
+    "book your space",
+    "trial period",
+    "ask for a quote",
+    "request a quote",
+    "price list",
+    "order form enclosed",
+    "no obligation",
+    "volume pricing",
+    "monthly rate",
+    "trade-in",
+    "join our team",
+    "open house",
+    "free quote",
+    "buy now",
+    "bundle price",
+    "publicitaire",
+    "offre de lancement",
+    "recrutement",
+    "prime de recommandation",
+    "inscription gratuite",
+    "salon professionnel",
     "sales",
     "commercial",
     "leasing",
@@ -168,6 +193,9 @@ OFFICE = (
     "transmission failure",
     "fax error",
     "technical support",
+    "building inspection",
+    "changement de local",
+    "fire inspection",
     "switchboard",
     "service call",
     "new fax number",
@@ -261,3 +289,36 @@ def classify(visible):
     if find(pages, PATIENT) or (promotion and office) or any(not page for page in pages):
         return "Uncertain", promotion or office
     return ("Junk" if promotion else "Office"), promotion or office
+
+
+# The first decision concerns patient relevance, including patient-specific forms
+# and requests that aren't completed clinical reports.
+IDENTIFIERS = re.compile(
+    r"\b(?:dob|naissance|date of birth|health card|ohip|ramq|date of service|date du service|study date|patient (?:name|id)|phn|mrn|hin|observation date)\b"
+    r"|(?:^|\n)patient\s+[^\n,]{1,60},"
+)
+CLINICAL = re.compile(
+    r"\b(?:specimen|diagnosis|clinical findings|impression|prescription|biopsy|radiology report|consultation report|laboratory results|rapport de consultation|resultats de laboratoire)\b"
+)
+
+
+def triage(pages):
+    """Inspect the whole fax before assigning a route. Never discard a page."""
+    bodies = [fold(p["text"]) for p in pages]
+    promo = find(bodies, JUNK)
+    admin = find(bodies, OFFICE)
+    identified = any(IDENTIFIERS.search(body) for body in bodies)
+    medical = any(CLINICAL.search(body) for body in bodies)
+    if any(not body.strip() for body in bodies) or (promo and (admin or identified or medical)):
+        return "Uncertain", promo or admin
+    if identified or medical:
+        if admin and (not identified or not IDENTIFIERS.search(bodies[admin[0] - 1])):
+            return "Uncertain", admin
+        return "Patient", None
+    if (promo or admin) and find(bodies, PATIENT):
+        return "Uncertain", promo or admin
+    if promo:
+        return "Junk", promo
+    if admin:
+        return "Office", admin
+    return "Uncertain", None

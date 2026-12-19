@@ -8,3 +8,7 @@ __pycache__/
 packages/*
 !packages/.gitkeep
 benchmark-runs/
+
+ai-packages/*
+!ai-packages/.gitkeep
+.models/

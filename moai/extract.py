@@ -50,11 +50,13 @@ def main():
     resource.setrlimit(resource.RLIMIT_CPU, (90, 100))
     resource.setrlimit(resource.RLIMIT_AS, (1024**3, 1024**3))
     resource.setrlimit(resource.RLIMIT_FSIZE, (20_000_000, 20_000_000))
+    models = os.getenv("MOAI_OCR_MODELS")
     result = []
     api = None
     total = 0
     for index, (image, text) in enumerate(read_pages(sys.stdin.buffer.read()), 1):
         source = "Text"
+        checks = []
         if sum(c.isalpha() for c in text) < 30:
             from tesserocr import PyTessBaseAPI
 
@@ -62,8 +64,18 @@ def main():
                 directory = os.environ["MOAI_TESSDATA"]
                 languages = "eng+fra" if Path(directory, "fra.traineddata").exists() else "eng"
                 api = PyTessBaseAPI(path=directory, lang=languages)
-            api.SetImage(image)
+            scan = image
+            if models:
+                # -I removes the script directory. Only allow the packaged sibling module.
+                if str(Path(__file__).resolve().parent) not in sys.path:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import region_ocr
+
+                scan = region_ocr.straighten(image)
+            api.SetImage(scan)
             text = api.GetUTF8Text()
+            if models:
+                checks = region_ocr.corroborate(api, scan, models)
             source = "OCR"
         text = "\n".join(row.strip() for row in text.splitlines() if row.strip())
         total += len(text)
@@ -71,7 +83,7 @@ def main():
             raise ValueError("length")
         image.thumbnail((1400, 1850))
         image.convert("RGB").save(Path(f"{index}.jpg"), quality=88)
-        result.append(dict(text=text, method=source))
+        result.append(dict(text=text, method=source, regions=checks))
     if not result:
         raise ValueError("empty")
     print(json.dumps(result))

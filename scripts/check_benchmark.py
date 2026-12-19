@@ -53,6 +53,17 @@ with sync_playwright() as p:
     ]:
         page.select_option("#issue", option)
         assert page.locator("#found").inner_text() == f"{expected} of {len(rows)} PDFs"
+    if "model_status" in summary:
+        assert sum(summary["model_status"].values()) == len(rows)
+        for key, total in [
+            ("triage", summary["model_status"].get("skipped", 0)),
+            ("disagree", summary["model_disagreements"]),
+        ]:
+            page.select_option("#issue", key)
+            assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
+            if total:
+                page.locator("details summary").first.click()
+                assert "Local inference" in page.locator("details[open]").first.inner_text()
     page.click("#reset")
     page.fill("#find", "safe10")
     page.locator("details summary").first.click()

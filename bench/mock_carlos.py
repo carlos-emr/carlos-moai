@@ -6,6 +6,11 @@ from .render import CARD
 
 
 class MockCarlos:
+    complete_domain = True
+
+    def patients_for(self, subject):
+        return self.patients
+
     def __init__(self, r, content):
         self.data = content
         self.revision = 1
@@ -25,7 +30,10 @@ class MockCarlos:
             demographicNo=r["chart"],
             patientStatus="IN" if self.scenario == "inactive" else "AC",
         )
-        self.patients = [p, dict(p, hin="TEST00001", lastName="NEARMATCH", demographicNo="9999901")]
+        self.patients = [
+            p,
+            dict(p, hin="TEST00001", lastName="NEARMATCH", demographicNo="9999901"),
+        ]
         if self.scenario == "ambiguous":
             self.patients.append(dict(p, demographicNo="9999902"))
         if self.scenario == "unknown-patient" or r.get("mail") in ("Junk", "Office"):
@@ -38,7 +46,7 @@ class MockCarlos:
     def stored(self):
         return self.revision, self.data
 
-    def recipients(self, key):
+    def recipients(self, key, chart=""):
         return sorted({key, "Q04"}) if key in self.providers and key != "Q04" else []
 
     def file(self, operation, version, plan):

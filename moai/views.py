@@ -129,7 +129,12 @@ def worklist(request):
     return render(
         request,
         page_template,
-        {"docs": page, "counts": stats, "tab": tab, "automatic": ledger.automatic_enabled()},
+        {
+            "docs": page,
+            "counts": stats,
+            "tab": tab,
+            "automatic": ledger.automatic_enabled(),
+        },
     )
 
 
@@ -157,7 +162,11 @@ def import_stored(request):
     client = carlos.for_user(request.user)
     number = request.POST.get("number", "")
     raw = client.stored(number)
-    metadata = {"number": number, "deployment": client.deployment}
+    metadata = {
+        "number": number,
+        "deployment": client.deployment,
+        "directory": client.directory,
+    }
     item = request.POST.get("item", "").strip()
     if item:
         metadata["worklist"] = carlos.worklist_snapshot(
@@ -247,14 +256,20 @@ def command(request, pk):
     doc = document(request, pk)
     cmd = request.POST.get("action_name")
     version = request.POST.get("version", "")
-    if cmd == "approve":
+    if cmd in ("directory", "skip_directory"):
+        client = carlos.for_user(request.user) if cmd == "directory" else None
+        workflow.finish_directory(doc, request.user, version, client)
+    elif cmd == "approve":
         form = forms.Correction(request.POST)
         if not form.is_valid() or str(doc.work.version) != version:
             raise ledger.Conflict("Review the title, date and current version.")
         ledger.reserve(
             doc,
             request.user,
-            {"title": form.cleaned_data["title"], "date": form.cleaned_data["date"].isoformat()},
+            {
+                "title": form.cleaned_data["title"],
+                "date": form.cleaned_data["date"].isoformat(),
+            },
             request.session.get_expiry_date(),
         )
         messages.success(request, "The simulation is queued for verification.")
@@ -269,10 +284,16 @@ def command(request, pk):
         client = carlos.for_user(request.user)
         actual = client.filing_details(doc)
         workflow.observe(
-            doc, request.user, version, actual, doc.snapshot["worklist"]["item"], "CARLOS"
+            doc,
+            request.user,
+            version,
+            actual,
+            doc.snapshot["worklist"]["item"],
+            "CARLOS",
         )
         messages.success(
-            request, "Read current filing from CARLOS. Timing of the staff action is unverified."
+            request,
+            "Read current filing from CARLOS. Timing of the staff action is unverified.",
         )
     elif cmd == "outcome":
         form = forms.Actual(request.POST)
@@ -284,7 +305,11 @@ def command(request, pk):
         messages.success(request, "Outcome recorded. The original proposal is now visible.")
     elif cmd == "review":
         workflow.review(
-            doc, request.user, version, request.POST.get("finding"), request.POST.get("note", "")
+            doc,
+            request.user,
+            version,
+            request.POST.get("finding"),
+            request.POST.get("note", ""),
         )
         messages.success(request, "Finding saved in MOAI. No EMR changes.")
     elif cmd == "check":
@@ -372,7 +397,8 @@ def setup(request):
             form = forms.TypeForm(request.POST, instance=item)
             if not form.is_valid():
                 messages.error(
-                    request, "Check the type key, unique CARLOS value, label and guidance."
+                    request,
+                    "Check the type key, unique CARLOS value, label and guidance.",
                 )
             else:
                 with transaction.atomic():
@@ -385,7 +411,8 @@ def setup(request):
                     row.save(update_fields=["stopped", "control_epoch"])
                     ledger.audit("category.change", request.user)
                 messages.success(
-                    request, "Classification updated for new documents. Simulation paused."
+                    request,
+                    "Classification updated for new documents. Simulation paused.",
                 )
             return redirect("setup")
         else:

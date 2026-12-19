@@ -22,3 +22,8 @@
 !bench
 !bench/**
 bench/**/__pycache__/
+
+!requirements-ai.txt
+!ai-packages
+!ai-packages/.gitkeep
+!ai-packages/*.whl

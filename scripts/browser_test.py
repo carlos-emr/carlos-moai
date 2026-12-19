@@ -81,6 +81,17 @@ with sync_playwright() as p:
     click("Archive preview")
     print("uploaded preview → archive", flush=True)
     if os.getenv("MOAI_BENCHMARK_RUN"):
+        if os.getenv("MOAI_AI")=="1":
+            case=Path(os.environ["MOAI_BENCHMARK_RUN"])/"cases"/"safe03-001-fax.pdf"
+            go("/")
+            click("Add document")
+            page.locator("input[type=file]").set_input_files(case)
+            click("Process document")
+            page.get_by_text("multilingual-e5-small-int8",exact=False).first.wait_for()
+            page.get_by_text("Date cross-check",exact=False).wait_for()
+            page.get_by_text("No confirmed chart match").wait_for()
+            click("Archive preview")
+            print("French fax, local classifier and date evidence",flush=True)
         demo_path = Path(os.environ["MOAI_BENCHMARK_RUN"]) / "cases" / "safe10-001-native.pdf"
         go("/")
         click("Add document")

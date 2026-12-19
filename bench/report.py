@@ -24,13 +24,35 @@ def metrics(rows):
             r["actual"]["action"] != "File" and r["expected"]["action"] == "File" for r in rows
         ),
     }
+    result.update(
+        eligible=sum(r["expected"]["action"] == "File" for r in rows),
+        correct_filings=sum(r["actual"]["action"] == "File" and not r["different"] for r in rows),
+        retained=sum(r["actual"]["action"] == "Hold" for r in rows),
+        incorrect_charts=sum(
+            bool(r["actual"]["chart"]) and "chart" in r["different"] for r in rows
+        ),
+        model_status=dict(Counter(r["analysis"]["status"] for r in rows)),
+        models=dict(
+            Counter(r["analysis"]["model"] for r in rows if r["analysis"]["status"] == "ok")
+        ),
+        confirmed_scan_dates=sum(bool(r["checkedDates"]) for r in rows),
+        model_disagreements=sum(
+            "Classifier and report evidence disagree" in r["holds"] for r in rows
+        ),
+        hold_reasons=dict(Counter(h for r in rows for h in r["holds"])),
+        paired=dict(Counter(r["change"] for r in rows if r["change"])),
+    )
     elapsed = sorted(r["ms"] for r in rows if r["ms"])
     if elapsed:
         result.update(
-            median_ms=statistics.median(elapsed), p95_ms=elapsed[(len(elapsed) * 95 - 1) // 100]
+            median_ms=statistics.median(elapsed),
+            p95_ms=elapsed[(len(elapsed) * 95 - 1) // 100],
         )
     for field in FIELDS:
         result[field + "_matches"] = sum(r["actual"][field] == r["expected"][field] for r in rows)
+        positive = [r for r in rows if r["expected"][field]]
+        result[field + "_present"] = len(positive)
+        result[field + "_present_matches"] = sum(field not in r["different"] for r in positive)
     for field, value in [("mail", "Junk"), ("mail", "Office")]:
         key = value.lower()
         result[key + "_expected"] = sum(r["expected"][field] == value for r in rows)
@@ -87,6 +109,12 @@ def write(bundle, document):
                 values[f"{field}_{side}"] = ", ".join(value) if isinstance(value, list) else value
         values.update(
             proposal=r["actual"]["proposed"],
+            model=r["analysis"].get("model", ""),
+            inference=r["analysis"]["status"],
+            hint=r["analysis"].get("purpose", ""),
+            inspected_pages=" ".join(map(str, r["analysis"].get("pages", []))),
+            basis=r["basis"],
+            description=r["description"],
             differences=", ".join(r["different"]),
             holds=" / ".join(r["holds"]),
         )

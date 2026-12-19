@@ -14,7 +14,7 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Q
 
-from . import ledger, skills
+from . import inference, ledger, pipeline, skills
 from .adapters import simulator
 from .models import Category, Document, Observation, Prediction, Review, Work
 
@@ -33,7 +33,14 @@ FIELDS = (
 
 
 def enqueue(
-    data, actor, mode="preview", *, source="upload", identity=None, revision=None, metadata=None
+    data,
+    actor,
+    mode="preview",
+    *,
+    source="upload",
+    identity=None,
+    revision=None,
+    metadata=None,
 ):
     if not 0 < len(data) <= settings.MAX_BYTES:
         raise Conflict("Choose a nonempty document up to 25 MiB.")
@@ -96,6 +103,9 @@ def decode(data, path):
     env = {
         "MOAI_TESSDATA": os.getenv("MOAI_TESSDATA", "/usr/share/tesseract-ocr/5/tessdata"),
         "OMP_THREAD_LIMIT": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MOAI_OCR_MODELS": os.getenv("MOAI_OCR_MODELS", ""),
     }
     result = subprocess.run(
         [sys.executable, "-I", str(settings.ROOT / "moai/extract.py")],
@@ -117,13 +127,25 @@ def extract(doc, path):
         raise ValueError()
     pages = decode(data, path)
     trusted = simulator.eligible(doc)
-    facts = skills.propose(
-        pages,
-        doc.snapshot["categories"],
-        trusted=trusted,
-        candidates=[simulator.PATIENT] if trusted else [],
-        recipients=simulator.PROVIDERS if trusted else [],
-    )
+    if trusted:
+        facts = skills.propose(
+            pages,
+            doc.snapshot["categories"],
+            trusted=True,
+            candidates=[simulator.PATIENT],
+            recipients=simulator.PROVIDERS,
+        )
+    else:
+        facts = pipeline.assess(pages, doc.snapshot["categories"], inference.configured())
+        # A shadow reviewer gets the same pre-seal step for every imported
+        # document, so the presence of a button cannot reveal a patient hint.
+        directory_step = (
+            doc.source == "carlos"
+            and doc.snapshot.get("directory")
+            and (doc.mode == "shadow" or (facts["subject"] and facts["mail"] == "Patient"))
+        )
+        if not directory_step:
+            facts = pipeline.resolve(facts)
     return facts, len(pages)
 
 
@@ -154,6 +176,14 @@ def process(job):
                 facts.update(action="Hold", queue="Retained")
             for i in range(1, count + 1):
                 Path(tmp, f"{i}.jpg").replace(root / f"{i}.jpg")
+            if "subject" in facts:
+                # The isolated worker has no network or CARLOS grants. Only the
+                # importing staff member can run the optional read step.
+                doc.snapshot["pending"] = {"facts": facts, "pages": count}
+                doc.save(update_fields=["snapshot"])
+                ledger.advance(doc, "review")
+                ledger.audit("directory.pending", None, doc)
+                return
             evidence = facts.pop("evidence")
             Prediction.objects.create(
                 document=doc,
@@ -169,6 +199,39 @@ def process(job):
                     ledger.reserve(doc)
                 except Conflict:
                     ledger.audit("automatic", None, doc, "held")
+
+
+def finish_directory(doc, user, version, client):
+    if (
+        doc.source != "carlos"
+        or doc.creator_id != user.pk
+        or doc.mode not in MODES
+        or "pending" not in doc.snapshot
+        or doc.work.state != "review"
+        or str(doc.work.version) != str(version)
+    ):
+        raise Conflict("The document is no longer waiting for a directory check.")
+    if client and client.deployment != doc.snapshot["deployment"]:
+        raise Conflict("The target deployment has changed.")
+    # Authorize and finish transport outside the SQLite transaction.
+    draft = doc.snapshot["pending"]
+    facts = pipeline.resolve(draft["facts"], client)
+    with transaction.atomic():
+        doc = ledger.locked(doc.pk, version)
+        if doc.work.state != "review" or "pending" not in doc.snapshot:
+            raise Conflict("This document has already been analyzed.")
+        doc.snapshot.pop("pending")
+        doc.save(update_fields=["snapshot"])
+        evidence = facts.pop("evidence")
+        Prediction.objects.create(
+            document=doc,
+            fields=facts,
+            evidence=evidence,
+            pages=draft["pages"],
+            epoch=doc.snapshot["epoch"],
+        )
+        ledger.advance(doc, "previewed")
+        ledger.audit("directory.check", user, doc, "read" if client else "skipped")
 
 
 def tick():

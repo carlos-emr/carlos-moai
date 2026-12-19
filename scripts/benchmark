@@ -1,12 +1,18 @@
 #!/bin/sh
-# The container has no mounts or network. Its stdout is one self-contained ZIP.
+# The container has no clinic mounts or network. Its stdout is one self-contained ZIP.
 set -eu
 cd "$(dirname "$0")/.."
 umask 077
 mkdir -p benchmark-runs
 dest=$(mktemp -d "benchmark-runs/$(date -u +%Y%m%d-%H%M%S)-XXXXXX")
-docker compose -f compose.benchmark.yaml build benchmark >&2
-docker compose -f compose.benchmark.yaml run --rm -T --no-deps benchmark python -m bench "$@" > "$dest/report.zip"
+export COMPOSE_FILE=compose.benchmark.yaml
+if [ "${MOAI_AI:-0}" = 1 ]; then
+    test -f .models/e5/e5.onnx || { echo "Run scripts/get_models first" >&2; exit 1; }
+    export COMPOSE_FILE=compose.benchmark.yaml:compose.benchmark-ai.yaml
+    set -- --require-ai "$@"
+fi
+docker compose build benchmark >&2
+docker compose run --rm -T --no-deps benchmark python -m bench "$@" > "$dest/report.zip"
 if command -v unzip >/dev/null 2>&1; then
     unzip -q "$dest/report.zip" -d "$dest"
     printf 'Open %s/index.html in a browser.\n' "$dest"

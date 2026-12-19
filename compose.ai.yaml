@@ -1,0 +1,8 @@
+# Optional, CPU-only inference in the disconnected office worker.
+services:
+  worker:
+    environment:
+      MOAI_OCR_MODELS: /models/ocr
+      MOAI_E5_MODELS: /models/e5
+    volumes:
+      - ./.models:/models:ro

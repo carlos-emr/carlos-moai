@@ -7,7 +7,7 @@ from pathlib import Path
 
 import jsonschema
 
-from . import mail
+from . import dates, identity, mail
 
 ROOT = Path(__file__).resolve().parent.parent
 TAG_SCHEMA = json.loads((ROOT / "contracts/document-tag.schema.json").read_text())
@@ -298,7 +298,7 @@ def mentions(text, term):
     return bool(re.search(r"(?<!\w)" + re.escape(term.casefold()) + r"(?!\w)", text.casefold()))
 
 
-def describe(pages, categories, trusted=False):
+def describe(pages, categories, trusted=False, *, focus=None, mail_result=None):
     evidence = []
     hits = {}
     holds = []
@@ -308,21 +308,33 @@ def describe(pages, categories, trusted=False):
         visible.append(body)
         if not body:
             holds.append(f"Check unreadable or blank page {number}")
+        if focus is not None and number not in focus:
+            continue
         for key, spec in categories.items():
             terms = [*TERMS.get(key, ()), *spec["terms"].split(",")]
             for term in filter(None, (s.strip() for s in terms)):
                 if mentions(body, term):
                     hits[key] = True
                     evidence.append(
-                        {"page": number, "field": "Type", "text": term, "method": page["method"]}
+                        {
+                            "page": number,
+                            "field": "Type",
+                            "text": term,
+                            "method": page["method"],
+                        }
                     )
                     break
     text = "\n".join(visible)
-    mail_kind, signal = mail.classify(visible)
+    mail_kind, signal = mail_result or mail.classify(visible)
     if signal:
         number, phrase = signal
         evidence.append(
-            {"page": number, "field": "Mail", "text": phrase, "method": pages[number - 1]["method"]}
+            {
+                "page": number,
+                "field": "Mail",
+                "text": phrase,
+                "method": pages[number - 1]["method"],
+            }
         )
         holds.append(
             {
@@ -343,19 +355,26 @@ def describe(pages, categories, trusted=False):
     # in the heading for display but keep conflicting evidence on hold.
     primary = set()
     headings = [
-        re.split(r"(?i)\b(?:patient|dob|date of birth)\b", body, maxsplit=1)[0] for body in visible
+        re.split(r"(?i)\b(?:patient|dob|date of birth)\b", body, maxsplit=1)[0]
+        for i, body in enumerate(visible, 1)
+        if focus is None or i in focus
     ]
     for heading in headings:
         for key in hits:
             if any(mentions(heading, word) for word in TERMS.get(key, ())):
                 primary.add(key)
-    if len(hits) > 1 and len(primary) == 1 and len(visible) == 1:
-        holds.append("Multiple possible types")
+    if (
+        len(hits) > 1
+        and len(primary) == 1
+        and (len(visible) == 1 or focus is not None and len(focus) == 1)
+    ):
+        if focus is None:
+            holds.append("Multiple possible types")
         hits = {next(iter(primary)): True}
-    if len(hits) != 1 and mail_kind not in ("Junk", "Office"):
+    if focus is None and len(hits) != 1 and mail_kind not in ("Junk", "Office"):
         holds.append("Multiple possible types" if hits else "Unclassified document")
     category = next(iter(hits)) if len(hits) == 1 else ""
-    if category in ("lab", "consult", "radiology", "pathology") and not trusted:
+    if focus is None and category in ("lab", "consult", "radiology", "pathology") and not trusted:
         structured = {
             "lab": r"(?i)\b(?:reference|référence|intervalle|interval|range)\b[\s\S]*?\b(?:mmol/L|g/L|umol/L|µmol/L|U/L|mg/L|fL)\b",
             "radiology": r"(?im)^(?:findings|observations|résultats)\s*$[\s\S]*?^(?:impression|conclusion)\s*$",
@@ -370,17 +389,7 @@ def describe(pages, categories, trusted=False):
     title = {"Junk": "Possible junk fax", "Office": "Office correspondence"}.get(
         mail_kind, spec.get("label", "")
     )
-    date_pattern = r"(?i)\b(?:observation date|date of service|study date|date du service|date de l['’]examen)\s*:?\s*(\d{4}-\d\d-\d\d)\b"
-    dates = {}
-    for number, page in enumerate(visible, 1):
-        for value in re.findall(date_pattern, page):
-            dates.setdefault(value, number)
-    observed = ""
-    if len(dates) == 1:
-        try:
-            observed = date.fromisoformat(next(iter(dates))).isoformat()
-        except ValueError:
-            pass
+    observed, date_page = dates.observation(visible)
     if not observed:
         if mail_kind not in ("Junk", "Office"):
             holds.append("Confirm the observation date")
@@ -388,7 +397,7 @@ def describe(pages, categories, trusted=False):
         evidence.append(
             {
                 "field": "Date",
-                "page": dates[observed],
+                "page": date_page,
                 "text": observed,
                 "method": "Document",
             }
@@ -418,7 +427,7 @@ def describe(pages, categories, trusted=False):
             subject = person
         except (ValueError, KeyError, IndexError, jsonschema.ValidationError):
             holds.append("Structured data could not be confirmed")
-    if category in {"legal", "oldchart", "photo", "others"}:
+    if focus is None and category in {"legal", "oldchart", "photo", "others"}:
         holds.append("This document type needs staff review")
     return {
         "mail": mail_kind or ("Patient" if category else "Uncertain"),
@@ -434,29 +443,7 @@ def describe(pages, categories, trusted=False):
 
 
 def match_patient(facts, candidates):
-    subject = facts.pop("subject")
-    health = subject.get("healthId", {})
-    required = (
-        subject.get("given"),
-        subject.get("family"),
-        subject.get("birthDate"),
-        health.get("issuer"),
-        health.get("number"),
-        health.get("version"),
-    )
-    if not all(required):
-        return ""
-    plausible = [
-        p
-        for p in candidates
-        if p["hin"] == required[4]
-        or (p["firstName"], p["lastName"], p["birthDate"]) == required[:3]
-    ]
-    if len(plausible) != 1:
-        return ""
-    p = plausible[0]
-    actual = tuple(p[k] for k in ("firstName", "lastName", "birthDate", "hcType", "hin", "ver"))
-    return str(p["demographicNo"]) if actual == required and p["patientStatus"] == "AC" else ""
+    return identity.match(facts.pop("subject"), candidates)
 
 
 def propose(pages, categories, *, trusted=False, candidates=(), recipients=()):
@@ -464,7 +451,7 @@ def propose(pages, categories, *, trusted=False, candidates=(), recipients=()):
 
 
 def plan(facts, candidates, recipients):
-    if facts["mail"] in ("Junk", "Office"):
+    if facts.get("basis") == "triage" or facts["mail"] in ("Junk", "Office"):
         facts.pop("subject")
         facts.update(chart="", recipients=[], queue="Retained", action="Hold")
         return facts

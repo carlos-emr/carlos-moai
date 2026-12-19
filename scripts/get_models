@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Provision pinned local CPU weights. This script never processes documents."""
+
+import hashlib
+import os
+import shutil
+import tempfile
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent / ".models"
+E5 = "intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/"
+PADDLE = (
+    "PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx/resolve/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f/"
+)
+DOCTR = "openmasq/doctr-onnx/resolve/ee328612fd4d005969a880e5ece17a7d557d4f55/"
+MODELS = {
+    "e5/e5.onnx": (
+        E5 + "model_qint8_avx512_vnni.onnx",
+        "dd476dd0c2514e9b9be83aeb3853fac0763e0bdf4a71645407587d77c48a2d88",
+    ),
+    "e5/sentencepiece.bpe.model": (
+        E5 + "sentencepiece.bpe.model",
+        "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+    ),
+    "ocr/paddle.onnx": (
+        PADDLE + "inference.onnx",
+        "7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498",
+    ),
+    "ocr/paddle.yml": (
+        PADDLE + "inference.yml",
+        "0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84",
+    ),
+    "ocr/doctr.onnx": (
+        DOCTR + "crnn_mobilenet_v3_small.onnx",
+        "d89bbd3e732261c341c4cd50e3ad879233c852062866fd55b32c7d431dce301d",
+    ),
+}
+
+
+def verified(path, digest):
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest() == digest
+
+
+def main():
+    ROOT.mkdir(exist_ok=True)
+    ROOT.chmod(0o755)
+    for name, (source, digest) in MODELS.items():
+        target = ROOT / name
+        target.parent.mkdir(exist_ok=True)
+        target.parent.chmod(0o755)
+        if not target.exists() or not verified(target, digest):
+            with tempfile.TemporaryDirectory(dir=ROOT) as temp:
+                tmp = Path(temp) / target.name
+                with (
+                    urllib.request.urlopen(
+                        "https://huggingface.co/" + source, timeout=90
+                    ) as response,
+                    tmp.open("wb") as file,
+                ):
+                    shutil.copyfileobj(response, file)
+                if not verified(tmp, digest):
+                    raise ValueError(f"Checksum mismatch on {name}")
+                os.replace(tmp, target)
+        target.chmod(0o644)
+        print(f"Verified {name}")
+
+
+if __name__ == "__main__":
+    main()

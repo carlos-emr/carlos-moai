@@ -7,6 +7,8 @@ import sys
 import time
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from pathlib import Path
 
 from .cases import ROOT, VERSION, generate, result
 from .pipeline import prepare_worker, run
@@ -23,7 +25,17 @@ def main():
     parser.add_argument(
         "--compare", action="store_true", help="Read a prior results.json from stdin."
     )
+    parser.add_argument("--cases", type=Path, help="Use existing synthetic PDFs")
+    parser.add_argument("--decoded", type=Path, help="Replay previously decoded PDFs by digest")
+    parser.add_argument(
+        "--require-ai",
+        action="store_true",
+        help="Require successful inference on every patient fax",
+    )
     args = parser.parse_args()
+    if args.decoded and not args.cases:
+        parser.error("--decoded requires --cases")
+    runner = partial(run, cases=args.cases, decoded=args.decoded)
     previous = {}
     if args.compare:
         data = sys.stdin.buffer.read(32 * 1024 * 1024 + 1)
@@ -41,6 +53,14 @@ def main():
     for source in [
         "moai/skills.py",
         "moai/mail.py",
+        "moai/dates.py",
+        "moai/region_ocr.py",
+        "moai/inference.py",
+        "moai/semantic.py",
+        "moai/pipeline.py",
+        "moai/purpose.py",
+        "moai/identity.py",
+        "requirements-ai.txt",
         "moai/extract.py",
         "moai/workflow.py",
         "bench/mock_carlos.py",
@@ -51,23 +71,34 @@ def main():
     ]:
         fingerprint.update((ROOT.parent / source).read_bytes())
     revision = fingerprint.hexdigest()
-    print(f"{len(items)} synthetic faxes, {args.jobs} workers, no EMR access", file=sys.stderr)
+    print(
+        f"{len(items)} synthetic faxes, {args.jobs} workers, no EMR access",
+        file=sys.stderr,
+    )
     # Initialize Django before forking to avoid a first-use key race in the empty tmpfs.
     prepare_worker()
     with zipfile.ZipFile(sys.stdout.buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=3) as bundle:
         with ProcessPoolExecutor(max_workers=args.jobs, initializer=prepare_worker) as pool:
-            for i, (item, output) in enumerate(zip(items, pool.map(run, items), strict=True), 1):
+            for i, (item, output) in enumerate(zip(items, pool.map(runner, items), strict=True), 1):
                 row = result(item, output, previous)
+                if args.require_ai and (
+                    not output[2] or row["analysis"]["status"] in ("disabled", "empty", "failed")
+                ):
+                    raise RuntimeError(f"Model or decoder unavailable for {row['id']}")
                 results.append(row)
                 bundle.writestr(f"cases/{row['id']}.pdf", output[1])
                 bundle.writestr(f"text/{row['id']}.json", json.dumps(output[2], ensure_ascii=False))
                 if i % 20 == 0 or i == len(items):
-                    print(f"{i}/{len(items)}  {int(time.monotonic() - start)}s", file=sys.stderr)
+                    print(
+                        f"{i}/{len(items)}  {int(time.monotonic() - start)}s",
+                        file=sys.stderr,
+                    )
         if previous and not any(row["change"] for row in results):
             parser.error("No identical PDFs with matching expected outcomes in the prior run")
         document = dict(
             version=VERSION,
             revision=revision,
+            replay=bool(args.decoded),
             suite=args.suite,
             seed=args.seed,
             copies=args.copies,

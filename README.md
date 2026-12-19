@@ -12,13 +12,16 @@ With Docker Compose v2 installed, run the following in this checkout.
 
 Create a supervisor account when prompted. Open `http://127.0.0.1:8080/` to try the worklist, document review, shadow comparisons and office checks. Run `./scripts/demo stop` to stop it. The training volume persists between runs.
 
-**Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. Rules suggest document types, dates and possible junk. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. Only the built-in simulator can exercise assisted and unattended filing. No CARLOS write path is enabled.
+**Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. The [processing pipeline](docs/document-processing.md) checks every page for safety, sorts the mail and combines deterministic checks with an optional local multilingual classifier. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. Only the built-in simulator can exercise assisted and unattended filing. No CARLOS write path is enabled.
 
 ## Test with Canadian faxes
 
 ```sh
-./scripts/benchmark --suite full
+./scripts/get_models
+MOAI_AI=1 ./scripts/benchmark --suite full
 ```
+
+The model download is separate from inference. The worker and benchmark run offline. Omit `MOAI_AI=1` to run the rules and Tesseract baseline. See [local inference setup](docs/running.md#local-inference).
 
 Review **310 original cases** in three forms each, for **930 PDFs**. The [benchmark guide](docs/benchmark.md) describes the mock CARLOS adapter, report filters, scan variants and comparisons. No login, network connection to CARLOS or model key is needed. The [running guide](docs/running.md) covers configuration and automated tests.
 

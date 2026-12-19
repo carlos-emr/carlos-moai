@@ -17,6 +17,8 @@
 
 Use Python 3.13, Django 5.2 LTS, server-rendered HTML with HTMX and embedded SQLite. Ship one versioned application image with the SQLite driver. The `web` role serves the office UI and private JSON API. The `worker` role schedules scans, processes evidence, evaluates policies, dispatches authorized work and checks outcomes. Run both roles together on one clinic-controlled host by default. Staff can connect from multiple workstations. There is no inbound connection from the EMR and no requirement to install MOAI in its application server.
 
+**Document assessment.** The [shared processing pipeline](document-processing.md) performs packet checks and mail triage before chart work. A bounded local model proposes a purpose. Deterministic checks validate the evidence, identity and routing independently. A directory adapter supplies facts. It cannot relax the holds. The offline harness uses the same assessment with mock CARLOS and a separate answer key.
+
 **Work ledger.** SQLite records each submission, approval, attempt, receipt and next due action. The worker claims due rows directly. If it stops during a send, the next worker looks up the original operation before considering any retry. One host needs no separate job broker.
 
 **Storage decision.** Use one SQLite file per site and EMR deployment on a persistent local volume. Concurrent processing uses short, serialized ledger writes. Choose the storage provider independently of the EMR adapter. The [storage contract](storage.md) defines the guarantees a future PostgreSQL provider must preserve if the clinic needs workers on several hosts. The default installation has no database server dependency. Only the EMR can enforce the final chart and queue checks.

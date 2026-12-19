@@ -1,0 +1,37 @@
+# Local document processing
+
+[Running the pilot](running.md) · [Canadian fax benchmark](benchmark.md) · [Shadow review](shadow-dashboard.md)
+
+A return-to-work form and a prescription renewal are patient-related even when neither is a clinical result. The first decision is whether the packet belongs in a patient workflow. Every route keeps the original available for review.
+
+## Order of checks
+
+| Step | What MOAI checks | When it needs staff |
+| --- | --- | --- |
+| 1. Read the packet | Check the stored digest, decode within resource limits, retain a rendering of every page and extract text. Use English and French OCR when the text layer has too little content. | An unreadable file is quarantined. A blank page, a missing or inconsistent page number, priority language or a changed report blocks unattended filing. |
+| 2. Sort the mail | Inspect the entire packet for patient identifiers, clinical terms, office notices and commercial signals. | Patient material mixed with a promotion stays uncertain. Office mail, possible junk and uncertain mail bypass chart lookup and remain available for review. A standalone flyer may have no page counter. |
+| 3. Identify the purpose | For patient material, skip apparent cover sheets and start with the first substantive page. A sparse or generic opening can add context from up to three substantive pages in total. The classifier sees short excerpts from those pages. | A request, conflicting reports, a disabled type, an unavailable configured model or a disagreement about a routine report blocks unattended filing. A suggestion supported only by the model needs review. |
+| 4. Verify the facts | Scan all pages for other reports, patient conflicts, requested recipients and labelled service dates. Normalize casing, separators and spacing. Use a short heading from the document for the description when available. | Different patients, incomplete identity, uncertain routing, ambiguous dates and later conflicting evidence remain on hold. MOAI does not split or discard a mixed packet. |
+| 5. Check the directory | Look for an exact match on full name, birth date, issuer, health number and version. Check active status, competitors and the explicit recipient. CARLOS also checks the responsible provider. | A partial or similar name can help order a review list. An approximate match cannot select a chart. Restricted visibility cannot establish uniqueness across the clinic. |
+| 6. Apply policy | Require a configured routine result, independent evidence of completion, a confirmed patient, verified recipients and no outstanding holds. Recheck the submission and verify any simulated receipt. | The mock can refuse stale or duplicate work. The office pilot allows simulated writes only for the built-in training fixture. Uploads and CARLOS reads remain read-only. |
+
+An urgent or incomplete fax remains in the staff workflow. A priority marker is a reason to review. It cannot guarantee clinical urgency detection or replace the clinic's existing urgent-result process.
+
+## Replaceable components
+
+- [Mail triage](../moai/mail.py) runs before detailed classification. When ordinary rules leave an unmarked packet unclear, the local model can suggest possible junk. Unclear mail cannot trigger a chart search.
+- [The classifier interface](../moai/inference.py) accepts page-linked excerpts and returns one validated purpose. [Multilingual E5](../moai/semantic.py) compares each excerpt set to English and French purpose descriptions with normalized embeddings. No answer keys, chart directories, tools or credentials are provided to the model. Excerpts can still contain sensitive information. Keep inference local.
+- [Purpose resolution](../moai/purpose.py) maps internal purposes to enabled chart types. Pharmacy, appointment and hospital correspondence can map to the configured other-document type. Referral and requisition suggestions do not establish a completed report. Office and junk labels are separate from the chart catalogue.
+- [Image checks](../moai/region_ocr.py) estimate small rotations using page rules. Tesseract locates labelled date crops. PaddleOCR and docTR recognize the same pixels separately. A scanned service date needs agreement with at least one other recognizer and no different valid reading. A birth date or fax stamp cannot supply the service date. Correcting skew never changes the stored original.
+- [Date parsing](../moai/dates.py) accepts calendar-valid year-first values separated by hyphens, periods or slashes. An ambiguous month/day order stays unresolved. [Identity matching](../moai/identity.py) preserves leading zeros, accents and distinct digits. No guessed character substitutions are allowed.
+- [The shared workflow](../moai/pipeline.py) assembles evidence and applies the holds. A driver supplies directory facts. It cannot override the checks. The worker has no network or CARLOS credentials. Only the web service can finish an authorized directory read.
+
+The alternate local chat adapter uses an OpenAI-compatible service on a Unix socket. Set `MOAI_AI_SOCKET` and the matching `MOAI_AI_MODEL` in the worker and mount its private socket. Leave `MOAI_E5_MODELS` unset to use that adapter. Its JSON schema accepts a single purpose. An unknown value, extra object, mismatched model or incomplete response fails closed. Keep server logging disabled and isolate its socket. The supplied AI configuration uses E5 in the worker process and needs no inference service.
+
+## Design references and model terms
+
+[Long document classification](https://arxiv.org/abs/2204.06683) and [Lost in the Middle](https://arxiv.org/abs/2307.03172) describe the value and limitations of longer context. [Multi-page DocVQA](https://arxiv.org/abs/2212.05935) motivates tracking the source page. These papers do not establish an optimal page count for clinic faxes. The three-page bound limits model input and the whole-packet checks remain mandatory.
+
+[Multilingual E5](https://arxiv.org/abs/2402.05672) describes the embedding family. [Selective classification](https://arxiv.org/abs/1705.08500) motivates measuring both errors and the amount of work deferred to people. No clinical error guarantee follows from either paper.
+
+The [setup script](../scripts/get_models) downloads pinned artifacts and verifies their SHA-256 digests. Their publishers list [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) under MIT and [Latin PP-OCRv5](https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx) and the [docTR ONNX conversion](https://huggingface.co/openmasq/doctr-onnx) under Apache 2.0. Weights are excluded from Git. Review the relevant licenses and notices before redistributing weights or packaged images.

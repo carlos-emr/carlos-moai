@@ -1,0 +1,7 @@
+services:
+  benchmark:
+    environment:
+      MOAI_OCR_MODELS: /models/ocr
+      MOAI_E5_MODELS: /models/e5
+    volumes:
+      - ./.models:/models:ro

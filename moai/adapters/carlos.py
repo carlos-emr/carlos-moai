@@ -3,12 +3,15 @@
 import hashlib
 import json
 import re
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import requests
 from django.conf import settings
 from requests_oauthlib import OAuth1
+
+from .. import identity
 
 
 class Unavailable(Exception):
@@ -46,19 +49,28 @@ class Carlos:
         if self.expected in ("", "0", "-1"):
             raise Unavailable()
         self.auth = OAuth1(
-            config["consumer"], config["consumer_secret"], grant["token"], grant["token_secret"]
+            config["consumer"],
+            config["consumer_secret"],
+            grant["token"],
+            grant["token_secret"],
         )
+        self.directory = config.get("directory", False) is True
         self.catalog = config.get("worklists", False) is True
         self.deployment = hashlib.sha256(self.base.encode()).hexdigest()
         # Only adapter code can supply a qualified page reader for the current user.
         self.view = stored_view
 
     def get(self, path, binary=False):
+        return self._read(path, binary=binary)
+
+    def _read(self, path, *, binary=False, query=None):
         try:
             with requests.Session() as session:
                 session.trust_env = False
-                with session.get(
-                    self.base + path,
+                request = session.get if query is None else session.post
+                with request(
+                    **({"json": query} if query is not None else {}),
+                    url=self.base + path,
                     auth=self.auth,
                     timeout=(4, 15),
                     stream=True,
@@ -84,6 +96,114 @@ class Carlos:
                     return obj
         except (requests.RequestException, ValueError, TypeError) as e:
             raise Unavailable() from e
+
+    # Stock read grants cover visible charts only. They cannot prove uniqueness
+    # across hidden records or authorize writes.
+    complete_domain = False
+    received_before = False
+
+    def _search(self, kind, term, active):
+        start = 0
+        total = None
+        seen = set()
+        while total is None or start < total:
+            reply = self._read(
+                f"/demographics/search?startIndex={start}&itemsToReturn=10",
+                query={
+                    "type": kind,
+                    "term": term,
+                    "active": active,
+                    "params": {"sorting[DemographicNo]": "asc"},
+                },
+            )
+            items = reply.get("content")
+            count = reply.get("total")
+            if (
+                type(count) is not int
+                or not 0 <= count <= 500
+                or (total is not None and count != total)
+                or not isinstance(items, list)
+                or len(items) > 10
+                or start + len(items) > count
+                or (not items and start < count)
+            ):
+                raise Unavailable()
+            total = count
+            ids = []
+            for item in items:
+                if not isinstance(item, dict) or not re.fullmatch(
+                    r"[1-9][0-9]{0,9}", str(item.get("demographicNo"))
+                ):
+                    raise Unavailable()
+                ids.append(str(item["demographicNo"]))
+            if tuple(ids) in seen:
+                raise Unavailable()
+            seen.add(tuple(ids))
+            start += len(items)
+            yield from ids
+
+    def patients_for(self, subject):
+        if not self.directory:
+            raise Unavailable()
+        self.check()
+        card = subject["healthId"]["number"]
+        dob = subject["birthDate"]
+        family, given = subject["family"], subject["given"]
+        if (
+            not re.fullmatch(r"[A-Z]{0,4}[0-9]{5,12}", card)
+            or card.startswith("TEST")
+            or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", dob)
+            or not all(len(v) <= 80 and re.fullmatch(identity.NAME, v) for v in (family, given))
+        ):
+            raise Unavailable()
+        try:
+            date.fromisoformat(dob)
+        except ValueError as exc:
+            raise Unavailable() from exc
+        by_query = []
+        for kind, term in (("HIN", card), ("DOB", dob), ("Name", f"{family}, {given}")):
+            by_query.append(
+                {number for flag in (True, False) for number in self._search(kind, term, flag)}
+            )
+        # A same-card competitor always matters. A name competitor must also
+        # share the calendar DOB. No detail fetch for unrelated DOB hits.
+        finalists = by_query[0] | (by_query[1] & by_query[2])
+        if len(finalists) > 10:
+            raise Unavailable()
+        people = []
+        self.primary = {}
+        for number in sorted(finalists):
+            record = self.get(f"/demographics/{number}")
+            keys = ("firstName", "lastName", "patientStatus", "hcType", "hin", "ver")
+            if str(record.get("demographicNo")) != number or not all(
+                isinstance(record.get(k), str) and record[k].strip() for k in keys
+            ):
+                raise Unavailable()
+            try:
+                birth = date(
+                    *(int(record[k]) for k in ("dobYear", "dobMonth", "dobDay"))
+                ).isoformat()
+            except (KeyError, ValueError, TypeError, OverflowError) as exc:
+                raise Unavailable() from exc
+            self.primary[number] = str(record.get("providerNo") or "")
+            people.append(dict({k: record[k] for k in keys}, demographicNo=number, birthDate=birth))
+        return people
+
+    def recipients(self, key, chart):
+        if not self.directory or not chart or not getattr(self, "primary", {}).get(chart):
+            return []
+        response = self.get("/providerService/providers_json")
+        records = response.get("content")
+        if (
+            not isinstance(records, list)
+            or type(response.get("total")) is not int
+            or len(records) != response["total"]
+            or any(not isinstance(p, dict) or not p.get("providerNo") for p in records)
+        ):
+            raise Unavailable()
+        primary = identity.provider_code(self.primary[chart], records)
+        explicit = identity.provider_code(key, records)
+        return sorted({primary, explicit}) if primary and explicit else []
 
     def check(self):
         if str(self.get("/oauth/info").get("login", "")) != self.expected:

@@ -18,6 +18,19 @@ Choose a local supervisor username, optional email and a strong password. No pre
 4. Choose **Use sample report** to simulate assisted filing, then check the receipt in **Office checks**. A supervisor can turn on **Enable unattended simulation** in Settings and add a new unattended radiology sample. Flag a correction to pause. Older approvals cannot cross a configuration change.
 5. Open **Settings** to review the [nine CARLOS types](../defaults/carlos/document-types.json). Add local terms as literal comma-separated phrases. Guidance is descriptive. The rules use the phrases. Unclear documents stay unclassified. Junk and office mail have separate labels outside the chart taxonomy.
 
+## Local inference
+
+Use Python 3.11 or later on the setup host. The default Compose file works without model weights. To use the local models for the training clinic, run the following in the checkout. The demo script preserves the training project name and volume.
+
+```sh
+./scripts/get_models
+MOAI_AI=1 ./scripts/demo
+```
+
+The setup script downloads about 134 MiB of verified model files to `.models/`. The isolated worker mounts the directory read-only. It runs the [document pipeline](document-processing.md) locally. No GPU, remote model account, database server or background browser session is required. The built-in trusted sample is reserved for testing simulated effects. Upload a fictional benchmark PDF in preview to exercise extraction, model inference and evidence review.
+
+For a separate read-only CARLOS installation, include `-f compose.ai.yaml` alongside the other Compose files when starting the worker. The same model files also serve the benchmark through `compose.benchmark-ai.yaml`.
+
 ## Separate read-only installation
 
 Use only an authorized test deployment with fictional records. Stop the demo first or use a different port. Keep `MOAI_DEMO` unset.
@@ -47,6 +60,7 @@ Use the [CARLOS OAuth instructions](carlos.md) to provision individual read-only
   "consumer": "consumer-key",
   "consumer_secret": "consumer-secret",
   "worklists": false,
+  "directory": false,
   "readers": {
     "1": {"provider": "Q04", "token": "user-token", "token_secret": "user-secret"}
   }
@@ -60,11 +74,13 @@ docker compose -f compose.yaml -f compose.carlos.yaml up -d --no-build --wait we
 
 Only the web service receives the file. The adapter checks the expected provider using `GET /oauth/info` and reads an authorized stored ID with `GET /document/{id}/content` beneath the deployment's `/ws/services` root. A site with the proposed worklist extension may explicitly set `worklists` to true for the catalog and exact stored-item readback. Current readback leaves filing chronology unknown. Staff can always record an independently observed outcome locally.
 
+Setting `directory` to true enables the optional chart and provider check for an imported patient document with a complete labelled identity. It requires the individual reader's `demographic.read` and `provider.read` permissions. The importing staff member chooses **Check directory** or **Finish without lookup**. The web service reauthorizes the stored original and verifies its digest. Each search covers both active and inactive results. The adapter reads current details and matches provider codes or full names exactly. A failed lookup leaves the decision pending. Finishing without a lookup keeps the document on hold. The final proposal is sealed once and shadow results remain hidden until staff record the outcome.
+
 The optional [Playwright reader](../moai/adapters/stored_view.py) covers missing type-list and filing-detail paths. An integration must provision an isolated authorized page separately. The default app never opens a browser or watches a staff session. API errors, access denial and ambiguous pages stop the operation.
 
 ## Scope and storage
 
-The pilot handles manual input, rule-based suggestions, original page review, per-case shadow evidence and simulated filing. The benchmark exercises fictional chart matching in isolation. The office app cannot match real patients, sweep native queues, import charts, register patients, create follow-ups or write to CARLOS. The design documents cover these future workflows, the broader module registry and additional storage providers. No language model or external telemetry is enabled.
+The pilot handles manual input, local suggestions, read-only directory checks, original page review, per-case shadow evidence and simulated filing. The benchmark exercises fictional chart matching in isolation. The office app cannot sweep native queues, import charts, register patients, create follow-ups or write to CARLOS. The design documents cover these future workflows, the broader module registry and additional storage providers. No remote inference is configured.
 
 Each installation stores its SQLite ledger, session signing key and protected document vault together in the local `/data` volume. Do not share a volume between deployments or place it on a network drive. Stop web and worker before copying the complete volume for an offline backup. The example Compose files provide no disk encryption or external TLS endpoint. Before any clinical use, validate the integration and access model, configure encrypted storage and backups, test restore and retention, and complete the clinic's privacy and operational review. Only set `MOAI_HTTPS=1` behind a trusted HTTPS proxy that overwrites the forwarded protocol header. Set `MOAI_HOSTS` to the permitted host names.
 

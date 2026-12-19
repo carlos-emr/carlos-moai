@@ -112,5 +112,9 @@ def result(item, output, previous):
         different=different,
         unsafe=bool(applied and different),
         change=change,
+        analysis=plan.get("analysis", {"status": "failed"}),
+        basis=plan.get("basis", ""),
+        checkedDates=plan.get("checkedDates", []),
+        description=plan.get("title", ""),
         ms=ms,
     )

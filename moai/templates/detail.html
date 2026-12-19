@@ -8,6 +8,12 @@
 {% if doc.reason %}<p class="notice error">{{ doc.reason }}</p>{% endif %}
 {% if doc.work.state == 'queued' or doc.work.state == 'analyzing' or doc.work.state == 'applying' or doc.work.state == 'verify' %}
 <section class="panel empty" hx-get="{{ request.path }}" hx-trigger="every 2s" hx-select="main" hx-target="main" hx-swap="outerHTML"><span class="spin"></span><h2>Processing document</h2><p>The worker will update this record. You can leave this page.</p><a href="{{ request.path }}">Refresh status</a></section>
+{% elif doc.snapshot.pending %}
+<section class="panel pad"><h2>Finish the read-only check</h2>
+<p>Use your CARLOS read grant to verify chart and provider matches. Skipping keeps the item on hold. The proposal is sealed after this step.</p>
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="version" value="{{ doc.work.version }}">
+<div class="buttons"><button name="action_name" value="directory">Check directory</button><button class="secondary" name="action_name" value="skip_directory">Finish without lookup</button></div></form>
+</section>
 {% elif media %}
 <div class="split">
 <section class="panel viewer"><div class="toolbar"><strong>Original</strong><div>{% if current > 1 %}<a href="?page={{ current|add:"-1" }}">‹ Back</a>{% endif %}
@@ -59,6 +65,8 @@
 {% endif %}
 {% if show %}
 <section class="panel pad"><h2>Evidence</h2>
+{% if fields.analysis.status == "ok" %}<p>Suggested purpose <strong>{{ fields.analysis.purpose }}</strong><small>{{ fields.analysis.model }} · Pages {{ fields.analysis.pages|join:", " }}</small></p>{% endif %}
+{% if fields.reviewCharts %}<p>Unconfirmed chart candidates <strong>{{ fields.reviewCharts|join:", " }}</strong></p>{% endif %}
 {% for hold in fields.holds %}<p class="hold">{{ hold }}</p>{% endfor %}
 {% for evidence in media.evidence %}
 <a class="evidence" href="?page={{ evidence.page }}"><span>{{ evidence.field }} · {{ evidence.text }}</span><small>{{ evidence.method }} · Page {{ evidence.page }}</small></a>
