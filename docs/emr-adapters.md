@@ -1,0 +1,85 @@
+# EMR adapter contract
+
+[Project guide](../README.md) · [Document rules](functional-spec.md) · [CARLOS binding](carlos.md) · [Conformance cases](../examples/adapter-cases.json)
+
+The workflow decides **what should happen**. An adapter establishes **what this deployment permits**, translates the decision into native operations and returns evidence of what happened. CARLOS is the first binding. The same application can run two clinics with different bindings.
+
+## 1. Boundaries
+
+| Owner | Responsibilities |
+| --- | --- |
+| Core | Work claims, policy, evidence, classification, matching decisions, approval, durable operation history, exceptions and reporting |
+| Input connector | Read-only intake batches, local folders and trusted upload provenance. It may supply a file or row without any EMR connection. |
+| OCR and inference providers | Return page evidence, candidates and uncertainty. They have no EMR authority. |
+| EMR adapter | Access grants, native queues, content, provider and patient lookup, category mapping, native writes, receipts, verification and safe navigation |
+| Site configuration | Choose the adapter instance, allowed sources, routing policy, issuer rules, mappings, limits, retention and credentials by reference |
+
+**ADP-01.** Resolve a target once per job by registered adapter key, contract major version, deployment ID and site. Bind that identity to every reference, cache key, checkpoint, approval, audit event and operation. Refuse mismatched references before I/O. Never move pending work across deployments when configuration changes. Two services with the same numerical ID can represent different people.
+
+**ADP-02.** Store native IDs as opaque strings in a typed reference `{target, site, kind, id}`. Preserve case and leading zeroes. Never parse a reference for routing policy. The adapter translates native IDs, null markers, result envelopes, pagination, authentication, date formats, status vocabularies and URLs. The core must work when IDs are nonnumeric, when the target has no provider inbox, and when pagination uses opaque continuation tokens.
+
+## 2. Capabilities and normalized operations
+
+These are logical operations. A binding can use several native calls to implement one operation. All calls take a site-bound actor, deadline and correlation ID. Reads are side-effect free with respect to patient and queue state.
+
+| Capability | Request → result | When absent |
+| --- | --- | --- |
+| `describe` | Verify identity and return contract version, allowed operations, source descriptors, supported file types, field limits and verification guarantees | Keep target disabled |
+| `listWork` | Source, continuation and bound → page of items, next token and snapshot boundary | Explicit selection or local input only |
+| `readWork` | Item reference → current revision, disposition, known owners, routes, queue effects and content identity | No conditional filing |
+| `readContent` | Reference and expected revision when available → bounded original stream with verified length and fingerprint | Use separately supplied original for preview only |
+| `findPatients` | A typed identifier, complete birth date or name, status filter, continuation and limit → candidates, coverage and next token | No automatic match or registration |
+| `readPatient` | Chart reference → authorized identity facts, eligibility, current MRP, version or observation time | No verified chart choice |
+| `listProviders` | Site and continuation → permitted active recipients and stable references | Require native handoff for unverified recipients |
+| `listTypes` | Site → active native document types and constraints | Use a reviewed mapping for preview and staff verification |
+| `fileStored` | Current stored item and approved plan → receipt for the same document | Staff updates the original natively |
+| `fileIncoming` | Current incoming item and approved plan → one stored document and source disposition | Staff files natively |
+| `importNew` | Verified new external bytes and plan → new chart document or unassigned pending item | Local result only |
+| `verifyFiling` | Operation reference → current stored effects and completion state | Named staff verification required |
+| `createPatient` | Approved new intake record → new chart reference and accepted fields | Authorized registration handoff |
+| `createTask` / `findTasks` | Assignee, authorized chart, task details or search filter → receipt or task page | Local assigned follow-up |
+| `openNative` | Authorized typed reference → permitted target navigation | Display manual instructions |
+
+**ADP-03.** Each capability is `available`, `unsupported`, `denied` or `unavailable` with a safe reason. Report per-operation guarantees separately, including revision checks, deduplication, verification, recipient cardinality and queue effects. Presence of an HTTP route alone proves none of those guarantees. Intersect target support, current grants, site policy and user role. Show any missing requirement before enabling a workflow. Loss of authority must block the operation even if cached results exist.
+
+**ADP-04.** Validate a requested mode as a whole. Preview can run on local bytes alone. Chart suggestions require both patient operations. Full routing also requires a current directory. Stock imports need `importNew`, a checked chart or authorized pending destination and reviewed field mappings. Automated queue filing needs complete enumeration, current source metadata and bytes, current patient and destination checks, active type validation, the matching file operation and `verifyFiling`. It also needs conflict detection, recoverable operation keys and confirmed queue effects. Report unsupported combinations with the exact missing guarantee.
+
+## 3. Records the core can rely on
+
+| Record | Required information |
+| --- | --- |
+| Work item | Target and site, stable submission reference, source kind, optional stored-document reference, queue reference, revision, received instant, media type, size, current state and known ownership |
+| Evidence | Field name, value or explicit unknown, origin, page and region or text offsets, quality, alternatives, extraction version and any correction |
+| Patient | Typed reference, names, date of birth, issuer and identifier when visible, version when applicable, status, responsible provider, conflicts and visibility limits |
+| Provider | Typed reference, display and matching names, active and routable flags, authorized site and optional verified identifiers |
+| Plan | Operation ID, source reference and revision, content fingerprint, chart, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, actor and decision revision |
+| Receipt | Same operation and source, target reference, applied fields and routes, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
+| Task | Purpose, recipient, permitted subject, minimum message, due date, priority, correlation marker and outcome |
+
+Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, and a concrete time zone for scheduling. An unknown or withheld value differs from an explicit empty field. A proposal may omit unresolved facts. A write may omit only optional fields with known target semantics. Every field outside the approved change is preserved.
+
+## 4. Mutation and failure guarantees
+
+**ADP-05.** Persist the immutable plan and a random operation ID before sending. The same logical effect keeps its ID across timeouts and restarts. Bind the ID to a canonical payload and target. A changed decision needs a new ID after reconciling the previous one. Serialize writes by underlying source, including aliases in multiple queues. Two different operations cannot both own the same revision.
+
+**ADP-06.** A safe filing rechecks authority and revision at the point of mutation. It preserves unrelated links and clinical status. Verify against current target state. If only some steps succeeded, record exactly which, retain the original and repair only missing effects with fresh authorization. A lost response from a non-idempotent endpoint enters reconciliation. An unchanged patient search or absent inbox row is insufficient proof that a write failed.
+
+| Normalized result | Core response |
+| --- | --- |
+| `applied` | Compare receipt with plan, then verify independently or obtain manual verification |
+| `invalid` / `unsupported` | Block the plan and explain which input or capability needs correction |
+| `denied` / `reauthorize` | Stop affected work, revoke stale views and request authorized intervention |
+| `stale` / `gone` | Refresh membership and current state, invalidate old approval and resolve externally completed work |
+| `transient` | Retry a bounded read or a proven safe write with backoff |
+| `unknown` / `partial` | Reconcile before any new attempt. Keep the unresolved effect visible. |
+
+Preserve a safe native reason code and retry delay when available. Do not expose raw response bodies, access tokens or patient identifiers in diagnostics.
+
+## 5. Adding another target
+
+1. Register a new binding with its own settings validator, authentication, capability discovery and native mapping documentation.
+2. Translate references, evidence, recipients and results at that boundary. Provide an explicit mapping for every capability, including unavailable ones.
+3. Run the [shared scenarios](acceptance.md) using a simulated deployment and the new binding's sandbox. Compare normalized decisions and recorded effects.
+4. Test the most restricted mode first. Enable writes only for supported combinations that pass conflict, recovery, permission and verification tests.
+
+**Portability test.** Run identical evidence through a simulated target with string keys, cursor pagination and no inbox, then through the CARLOS binding. The selected patient and category must be equivalent. The former can support patient-only filing while rejecting a full-routing request. Neither run requires an EMR-specific branch in the workflow, a different classifier or a new set of review screens.

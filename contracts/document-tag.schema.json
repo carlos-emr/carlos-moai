@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MOAI structured PDF tag v1",
+  "description": "Hints from an approved document stream. Compare to visible evidence and verify using the site adapter before filing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "category",
+    "subject"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+      "description": "An enabled semantic category key from the clinic profile."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "\\S"
+    },
+    "observationDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "given",
+        "family",
+        "birthDate"
+      ],
+      "properties": {
+        "given": {
+          "$ref": "#/$defs/personName"
+        },
+        "family": {
+          "$ref": "#/$defs/personName"
+        },
+        "birthDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "healthId": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "issuer",
+            "number"
+          ],
+          "properties": {
+            "issuer": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]{1,15}$"
+            },
+            "number": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]{1,32}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]{1,8}$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "personName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "\\S"
+    }
+  }
+}

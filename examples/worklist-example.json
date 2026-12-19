@@ -1,0 +1,106 @@
+{
+  "catalog": {
+    "version": 1,
+    "sources": [
+      {
+        "key": "file_Q4",
+        "folder": "File",
+        "queue": 4,
+        "canFile": true
+      }
+    ],
+    "types": [
+      "radiology"
+    ],
+    "guarantees": [
+      "snapshot",
+      "conditionalWrite",
+      "replay",
+      "readback",
+      "patientOnly"
+    ]
+  },
+  "page": {
+    "snapshot": "snap04",
+    "items": [
+      {
+        "item": "in_0412",
+        "kind": "incoming",
+        "receivedAt": "2026-04-12T16:20:00Z",
+        "mediaType": "application/pdf",
+        "size": 41513,
+        "state": "eligible"
+      }
+    ],
+    "next": null
+  },
+  "item": {
+    "item": "in_0412",
+    "kind": "incoming",
+    "receivedAt": "2026-04-12T16:20:00Z",
+    "mediaType": "application/pdf",
+    "size": 41513,
+    "state": "eligible",
+    "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+    "memberships": [
+      "file_Q4"
+    ],
+    "chartOwners": [],
+    "providerNos": [],
+    "hasUnassignedRoute": false
+  },
+  "headers": {
+    "If-Match": "\"rev_8\"",
+    "Idempotency-Key": "3aac901f-c025-4f89-86ba-401717d2a930"
+  },
+  "plan": {
+    "source": "file_Q4",
+    "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+    "patient": {
+      "demographicNo": 73001,
+      "patientStatus": "AC",
+      "providerNo": "A17",
+      "lastUpdateDate": 1775905200000
+    },
+    "type": "radiology",
+    "description": "Left wrist radiograph",
+    "observationDate": "2026-04-12",
+    "routing": "patientOnly",
+    "addProviderNos": [],
+    "complete": [
+      "file_Q4"
+    ],
+    "decisionRef": "decision_D04"
+  },
+  "applied": {
+    "operation": "3aac901f-c025-4f89-86ba-401717d2a930",
+    "item": "in_0412",
+    "state": "committed",
+    "committedAt": "2026-04-12T17:12:00Z",
+    "committed": {
+      "documentId": 86001,
+      "demographicNo": 73001,
+      "type": "radiology",
+      "description": "Left wrist radiograph",
+      "observationDate": "2026-04-12",
+      "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+      "providerNos": [],
+      "remaining": [],
+      "hasUnassignedRoute": false,
+      "patientRoute": true
+    },
+    "observedAt": "2026-04-12T17:12:03Z",
+    "observed": {
+      "documentId": 86001,
+      "demographicNo": 73001,
+      "type": "radiology",
+      "description": "Left wrist radiograph",
+      "observationDate": "2026-04-12",
+      "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+      "providerNos": [],
+      "remaining": [],
+      "hasUnassignedRoute": false,
+      "patientRoute": true
+    }
+  }
+}

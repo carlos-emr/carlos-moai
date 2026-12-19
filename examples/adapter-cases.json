@@ -1,0 +1,342 @@
+{
+  "contract": 1,
+  "submission": {
+    "site": "sandbox",
+    "target": "memory-east",
+    "source": "pending",
+    "item": "in-7",
+    "revision": "r8",
+    "document": "doc-B12",
+    "queued": true
+  },
+  "evidence": {
+    "given": "Sample",
+    "family": "Example",
+    "birthDate": "1984-08-16",
+    "healthId": {
+      "issuer": "TEST",
+      "number": "00000814",
+      "version": "AB"
+    },
+    "category": "radiology",
+    "description": "Left wrist radiograph",
+    "observationDate": "2026-04-12",
+    "orderingProvider": "Dr. Avery Synthetic"
+  },
+  "directory": {
+    "providers": {
+      "p-A": "Dr. Avery Synthetic",
+      "p-Q": "Office review",
+      "p-Z": "Referral desk"
+    },
+    "patients": {
+      "pt-K": {
+        "given": "Sample",
+        "family": "Example",
+        "birthDate": "1984-08-16",
+        "healthId": {
+          "issuer": "TEST",
+          "number": "00000814",
+          "version": "AB"
+        },
+        "active": true,
+        "mrp": "p-A"
+      }
+    }
+  },
+  "defaults": {
+    "mode": "automatic",
+    "input": "pending",
+    "policy": "full",
+    "tracking": "p-Q",
+    "categoryRecipient": null,
+    "matchedPatients": [
+      "pt-K"
+    ],
+    "searchComplete": true,
+    "providerRoutes": true,
+    "coverageComplete": true,
+    "knownRecipients": [],
+    "supportsConditionalFile": true,
+    "sourceRevision": "r8",
+    "referenceTarget": "memory-east",
+    "delivery": "normal",
+    "testEvent": "none"
+  },
+  "cases": [
+    {
+      "id": "B01",
+      "label": "Same ordering provider and MRP",
+      "overrides": {},
+      "expect": {
+        "state": "closed",
+        "decision": "verified",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 1,
+        "patient": "pt-K",
+        "addedRecipients": [
+          "p-A",
+          "p-Q"
+        ],
+        "membershipsCompleted": 1
+      }
+    },
+    {
+      "id": "B02",
+      "label": "Patient only with no inbox capability",
+      "overrides": {
+        "input": "incoming",
+        "policy": "patientOnly",
+        "providerRoutes": false
+      },
+      "expect": {
+        "state": "closed",
+        "decision": "verified",
+        "newDocuments": 1,
+        "existingDocumentsUpdated": 0,
+        "patient": "pt-K",
+        "addedRecipients": [],
+        "membershipsCompleted": 1
+      }
+    },
+    {
+      "id": "B03",
+      "label": "Full routing requested on a target with no provider inbox",
+      "overrides": {
+        "providerRoutes": false
+      },
+      "expect": {
+        "state": "review",
+        "decision": "unsupported",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B04",
+      "label": "One extra recipient, one retained recipient",
+      "overrides": {
+        "categoryRecipient": "p-Z",
+        "knownRecipients": [
+          "p-Q"
+        ]
+      },
+      "expect": {
+        "state": "closed",
+        "decision": "verified",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 1,
+        "patient": "pt-K",
+        "addedRecipients": [
+          "p-A",
+          "p-Z"
+        ],
+        "membershipsCompleted": 1
+      }
+    },
+    {
+      "id": "B05",
+      "label": "Complete evidence and no matching chart",
+      "overrides": {
+        "matchedPatients": []
+      },
+      "expect": {
+        "state": "review",
+        "decision": "unmatched",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B06",
+      "label": "A later candidate page is unavailable",
+      "overrides": {
+        "searchComplete": false
+      },
+      "expect": {
+        "state": "review",
+        "decision": "incompleteSearch",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B07",
+      "label": "Source changed while waiting for approval",
+      "overrides": {
+        "mode": "assisted",
+        "sourceRevision": "r9",
+        "testEvent": "approveRevisionR8"
+      },
+      "expect": {
+        "state": "review",
+        "decision": "stale",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B08",
+      "label": "Provider grant lost before submission",
+      "overrides": {
+        "testEvent": "revokeBeforeWrite"
+      },
+      "expect": {
+        "state": "review",
+        "decision": "denied",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B09",
+      "label": "Two workers claim the same revision",
+      "overrides": {
+        "testEvent": "parallelClaims"
+      },
+      "expect": {
+        "state": "closed",
+        "decision": "verified",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 1,
+        "patient": "pt-K",
+        "addedRecipients": [
+          "p-A",
+          "p-Q"
+        ],
+        "membershipsCompleted": 1
+      }
+    },
+    {
+      "id": "B10",
+      "label": "Commit succeeds and the response is lost",
+      "overrides": {
+        "delivery": "timeoutAfterCommit",
+        "testEvent": "verifyOperation"
+      },
+      "expect": {
+        "state": "closed",
+        "decision": "verified",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 1,
+        "patient": "pt-K",
+        "addedRecipients": [
+          "p-A",
+          "p-Q"
+        ],
+        "membershipsCompleted": 1
+      }
+    },
+    {
+      "id": "B11",
+      "label": "Stored document needs a native edit",
+      "overrides": {
+        "supportsConditionalFile": false
+      },
+      "expect": {
+        "state": "review",
+        "decision": "nativeHandoff",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B12",
+      "label": "Submission has a reference from a different target",
+      "overrides": {
+        "referenceTarget": "memory-west"
+      },
+      "expect": {
+        "state": "review",
+        "decision": "targetMismatch",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B13",
+      "label": "Preview has a complete candidate and no remote side effects",
+      "overrides": {
+        "mode": "preview"
+      },
+      "expect": {
+        "state": "previewed",
+        "decision": "suggestion",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B14",
+      "label": "One page lies beyond the processing limit",
+      "overrides": {
+        "coverageComplete": false
+      },
+      "expect": {
+        "state": "review",
+        "decision": "incompletePages",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B15",
+      "label": "A different submission contains identical bytes",
+      "overrides": {
+        "testEvent": "possibleRedelivery"
+      },
+      "expect": {
+        "state": "review",
+        "decision": "possibleDuplicate",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    },
+    {
+      "id": "B16",
+      "label": "Existing chart changes during filing",
+      "overrides": {
+        "testEvent": "changedPatientAtCommit"
+      },
+      "expect": {
+        "state": "review",
+        "decision": "stale",
+        "newDocuments": 0,
+        "existingDocumentsUpdated": 0,
+        "patient": null,
+        "addedRecipients": [],
+        "membershipsCompleted": 0
+      }
+    }
+  ]
+}

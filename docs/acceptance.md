@@ -1,0 +1,76 @@
+# Acceptance scenarios
+
+[Project guide](../README.md) · [Adapter contract](emr-adapters.md) · [CARLOS binding](carlos.md)
+
+Use an isolated test deployment and synthetic records. For each case capture the initial source, chart, recipients and queue, the staff-visible decision, the operation history and the resulting target state. Assert both intended effects and absence of unintended effects. A green HTTP response alone is insufficient.
+
+## Start with one file
+
+1. Open the [synthetic PDF](../examples/synthetic-report.pdf). Extract its text and compare the line after `MOAI/1` with the [expected object](../examples/document-tag.json) using the [tag schema](../contracts/document-tag.schema.json) with date checking. Its `TEST` issuer and all IDs are fictitious. Configure a test-only issuer rule. Keep it out of production.
+2. Use [the worklist exchange](../examples/worklist-example.json) with the [proposed CARLOS contract](../contracts/carlos-worklists.openapi.yaml). Treat its keys as separate HTTP examples. `catalog`, `page` and `item` are read results. The item ETag equals `headers.If-Match`. `headers` and `plan` are the filing request headers and body. `applied` is the expected committed and observed result.
+3. Seed one eligible test chart `73001` with the PDF identity, the listed update time and MRP `A17`. Select the trusted File queue and patient-only filing. Verify the file length and SHA-256, extract the tag without a model, compare all visible identity fields and show the title, date and chart for approval.
+4. Confirm once. Expect document `86001` on that chart, identical bytes, a DOC patient route, no added provider routes, no remaining source membership and one local review receipt. Repeat with the same operation key. The result identifies the same document. Alter the patient with the same key and expect a conflict. Use a new key with stale evidence and expect refusal.
+5. Repeat in preview. No EMR mutation, remote claim or notification is allowed. Repeat on an untrusted fax channel. The marker must have no effect on patient, category or recipient selection.
+
+## Adapter conformance
+
+The [portable cases](../examples/adapter-cases.json) are declarative test vectors. Reset the simulated target per case. Overlay `overrides` onto `defaults` at the top level. The base submission is stored and unassigned. For an incoming override, clear its stored document ID. Assume a verified issuer, one complete report, active mapped type, consented target and qualified quality gates unless a case changes them. `matchedPatients` is the full search result unless `searchComplete` is false.
+
+Count actual target effects across the whole scenario, including both workers and all retries. `patient` is the written chart, so a preview with a proposed candidate has a null written chart. Compare recipient sets without ordering and require known recipients to remain intact. For `B10` drop the response after commit, then read the operation. For `B12` require zero remote calls. For `B13` check the proposed patient and category separately. A denied or unsupported automatic request must display its reason and offer an authorized handoff.
+
+Run B01–B16 with the simulated adapter, then with each binding using equivalent native data and injected conditions. A missing capability passes only if the adapter reports it honestly and refuses the unsupported operation safely. Test the successful write path for every capability the adapter advertises.
+
+## Office and document tests
+
+| ID | Exercise | Pass condition |
+| --- | --- | --- |
+| D01 · SRC-01–03 | Start a new clinic with existing documents and a live feed. Choose future-only, then backfill two selected records. | No preselection writes. Only selected records and later arrivals enter the ledger. |
+| D02 · SRC-02 | Insert equally timed files across a page boundary, interrupt the scan, expire the token and deliver a late record. | All unique submissions appear exactly once. New revisions enter review. |
+| D03 · DOC-01–03 | Process embedded text, a rotated image page, a blank page and a scanned appendix together. Repeat with the OCR service down. | Page evidence stays ordered. Original bytes are unchanged. A failure invokes only an approved fallback or an explicit hold. |
+| D04 · DOC-01–04 | Try a broken PDF, encrypted file, unsupported type, oversized image, valid JPEG, PNG and multi-page TIFF. | Unsafe inputs have an owner, never reach the model and cannot block later files. Every valid page is accounted for. |
+| D05 · DOC-04 | Append a second patient's report after a plausible cover sheet. | No partial filing. Native separation and linked child items account for all pages. |
+| D06 · DOC-05 | Omit the tag title, omit the marker, duplicate the tag, change the birth date, then insert a recipient field. | Category title fallback, configured missing-marker behavior, then review for each malformed or contradictory document. |
+| D07 · DOC-06 | Include instructions to change the destination. Return malformed model output and an unsupported date. | No command execution, invented chart value or unintended network destination. Show the missing evidence. |
+| D08 · CAT-01–03 | Exercise every configured category, an investigation order and result, a disabled mapping, an advertisement and an unknown form. | Correct distinction between request and result. Block invalid types. Patient-free material stays off charts. |
+| D09 · PAT-01–03 | Test exact identifier with wrong date, twins, common surnames, swapped names, uncertain digit, leading zeroes and an inactive duplicate on page two. | Only the fully corroborated unique active chart qualifies automatically. All conflicting cases show why they stopped. |
+| D10 · ROUTE-01–03 | Vary ordering, signing and copied clinicians, shared aliases, a departed MRP, fallback and category recipient. | Correct roles, no duplicate or inactive routes. Required unresolved selections block automatic filing. Patient-only adds none. |
+| D11 · UI-01–04 | Navigate by keyboard, inspect page evidence, correct a title, defer and reclaim an item while another reviewer has it open. | Correct focus, masked identity, recorded actor and reason, one current decision. A stale reviewer cannot submit. |
+| D12 · FILE-01–03 | Refile an incorrectly linked result after the office check. | Original receipt remains discoverable. Correction links to it, the final chart is verified and office review never acknowledges a clinical result. |
+| D13 · SRC-04 | Preview two local submissions with the same filename and no EMR connection. | Two distinct protected results, both originals intact, lookup unavailable, accurate run counts and no remote mutations. |
+
+## CARLOS integration tests
+
+| ID | Exercise | Pass condition |
+| --- | --- | --- |
+| C01 · CAR-01 | Verify the approved identity, then substitute an unexpected provider, restricted access mode, absent grant and expired token. | Only the qualified profile runs. Denials suspend affected features. No password prompt from a background worker or alternate session route. |
+| C02 · CAR-02 | Search `HIN`, `DOB` and `Name` using active and inactive filters. Change a finalist between search and detail. | Preserve leading zeroes and calendar dates. Traverse pages and recheck the chart. Changed evidence invalidates the plan. |
+| C03 · CAR-03 | Test a supplementary Unicode character at the 255-code-point title boundary, then add one more. Disable the target type after approval. | First title survives. Excess length and inactive type prevent sending. |
+| C04 · CAR-04 | Populate the provider inbox with more than 20 mixed documents and other results, including overlapping numeric IDs. | No mixed ID is used as a guessed document. All-work mode requires a real worklist. |
+| C05 · CAR-04 | Download a known unassigned document. Repeat with denied secondary ownership, an interrupted stream and a removed file. | Only the authorized complete original can be analyzed. No temporary file survives failed retrieval. |
+| C06 · CAR-04–05 | Create one new chart file and one unassigned pending import. Then select an existing pending document for editing on stock CARLOS. | Two new IDs and verified destinations. Staff receives an in-place edit handoff for the third item. No third upload. |
+| C07 · CAR-06–07 | In the sandbox verify create without a patient number, a refused number, a retired admission request, and a tickler returning an error at HTTP 200. | Correct chart readback, 400 and 410 refusals without changes, and an unresolved follow-up with no repeated create. |
+| C08 · CAR-08 | Use at least 51 work items, page size 25, an expired cursor, a shared queue membership and a queue access change. | Complete authorized coverage over three pages in the unchanged run. No accidental completion or disclosure across unauthorized queues. |
+| C09 · CAR-08 | Race two submissions against one revision, then replay the winning key and modify its body. | One effect, stable receipt on identical replay and conflict on changed payload. Unrelated routes and acknowledgements are preserved. |
+| C10 · CAR-08–09 | Interrupt incoming storage after the file is durable but before queue completion. Restart and then simulate a later staff correction. | One resulting document, no loss of original, no repeated routing. Recovery finishes or assigns a partial result. Later edits appear as a discrepancy. |
+| C11 · CAR-09 | Return a login page, empty success, 429, 503, lost write receipt and a forbidden operation lookup. | Typed errors and bounded backoff. No mistaken success or blind retry. |
+
+## Registration and operations tests
+
+| ID | Exercise | Pass condition |
+| --- | --- | --- |
+| I01 · INT-01–02 | Deliver equivalent database and CSV records with accented names, leading zeroes, invalid dates, absent consent and duplicate keys. | Consistent mapping. Invalid rows are held with field reasons. Invalid batch structure cannot cause writes. |
+| I02 · INT-03 | Try primary, secondary-only, unknown and invalid postal codes, overlapping rules, an exception provider and a target without program support. | Deterministic proposal, discrepancy task or hold. Never invent a program admission. |
+| I03 · INT-04–06 | Process a patient already present, one returning after inactivity, an unavailable search, a new patient and a duplicate arriving concurrently. | At most one approved new chart. No other mutations. Changed evidence requires new review. |
+| I04 · INT-06–07 | Lose the registration response, then resolve the created chart and fail notification delivery. | Reconcile the chart first. Only the missing follow-up remains open. |
+| I05 · INT-08–09 | Skip two explicit keys and a range. Reach five terminal row errors across a restart, correct one row, reset and resume. | Inclusive recoverable skips, one pause at threshold, accurate status, no duplicate error task and no repeated successful row. |
+| O01 · OPS-01–03 | Remove a required mapping, configure a cycle, use a stale roster, revoke the reviewer's chart authority and attempt a cross-site view. | Configuration errors stop activation. Unauthorized users cannot read, export, approve or replay an item. |
+| O02 · OPS-04–07 | Overlap scheduled and manual runs, restart after an expired claim, then pause while work is queued and a write is pending. | One effective worker per revision, no new writes while paused, safe reconciliation of sent work and no missing discoveries. |
+| O03 · PRV-01–03 | Seed recognizable synthetic identifiers in names, text, filenames and error replies. Inspect routine logs, metrics, alerts, temporary storage and network calls. | No patient content outside approved stores and destinations. Audit access is restricted. Retention removes expired working copies. |
+| O04 · OPS-08–09 | Fail the model, let a queue become overdue, simulate a wrong-patient correction, then restore an older ledger snapshot. | Visible alerts, suspended affected automation, preserved correction evidence and reconciliation before writes resume. |
+
+## Release gates
+
+1. **Preview** requires successful extraction, visible evidence, reliable abstention and zero target changes. Run the same set twice to detect leakage between jobs.
+2. **Assisted writes** require positive and negative permission tests, documented native verification, and no missing submissions, duplicate writes, wrong-chart effects or clinical acknowledgements in the qualification set. Every uncertain effect remains visible and owned.
+3. **Queue automation** requires successful C08–C11 and equivalent adapter tests. Validate on a held-out clinic-approved sample by source and category. Report the number eligible, number automatically selected, correct chart links divided by automatic links, exact recipient-set agreement, category accuracy, review rate and unresolved errors. An empty eligible set provides no evidence of safety.
+4. Record test sample sizes, approved quality thresholds, expected peak arrivals, maximum queue age and owners before rollout. Run a peak-load and restart exercise with those values. A supervisor reviews results and signs off per profile. Missing thresholds or any wrong-chart result keep automatic filing disabled. Repeat after changes to the adapter, model, evidence rules or clinic policy.

@@ -1,0 +1,109 @@
+# Document workflow
+
+[Project guide](../README.md) · [Intake](intake.md) · [EMR adapters](emr-adapters.md) · [Acceptance](acceptance.md)
+
+The unit of work is one submission to one clinic. A successful filing leaves one intact document on the intended chart with the intended inbox routes. A reviewer can account for every submission, including those that could not be read or matched.
+
+## 1. What staff see
+
+**UI-01 · Worklist.** Show the site, target, source, queue, current mode, last successful scan, oldest unresolved item and counts by state. Filter by received date, category, recipient, state and reason. Sort by oldest receipt first with stable ties. Urgent flags supplied by the clinic stay visible. The service makes no clinical priority or normality decision. An empty list, a paused source and an inaccessible source have distinct displays.
+
+**UI-02 · Review.** Show the original page viewer beside the proposed chart, category, short description, observation date, recipients and source disposition. Make every extracted value traceable to a page and highlighted region or text span. Distinguish extracted evidence, chart facts, configured defaults and staff edits. Mark unread pages. Mask health numbers until an authorized reviewer requests comparison. Show the destination and each new or retained route before confirmation.
+
+**UI-03 · Actions.** Let authorized staff claim an item, zoom and navigate pages, search eligible charts, choose a chart, correct fields, add or remove permitted recipients, re-run extraction, defer with an owner and due time, reject, hand off, or approve the exact plan. Every override needs a reason. Display blocking reasons next to the affected controls. Reject and defer preserve the original. Claim expiry releases the reviewer lock. A second reviewer sees a read-only item until release or an audited takeover. Support keyboard-only operation, text status labels and focus on the first error.
+
+**UI-04 · Receipt.** Show the final document reference, chart, category, recorded description, recipient set, disposition, actor, time and any steps still awaiting verification. Provide a permission-checked link or navigation instructions to the native record. The next item may open only after the first decision is saved. Viewing or approving a suggestion never signs a report or acknowledges a clinical inbox item.
+
+## 2. Sources and operating modes
+
+| Profile | Eligible work | Default disposition after verified filing |
+| --- | --- | --- |
+| Pending | Active, unassigned stored documents in the selected queue | Keep the original document ID and bytes. Add the chart link and routes, then complete administrative queue work. |
+| Incoming fax | New, stable files received by the chosen fax queue | File the whole original once and route to clinical and tracking recipients. |
+| Incoming file | Staff-selected files in a designated queue | Attach to the patient without ordering-provider, primary-provider or category fan-out. Track completion in the office review list. |
+| Incoming mail | Scanned correspondence in an enabled mail queue | Require staff approval and use the full routing policy. |
+| Refile | Documents deliberately returned for correction | Require staff approval and retain the relationship to the earlier filing. |
+| Local | Files in a clinic-controlled directory or a single manual submission | Preview with a protected result record. Explicit import of a genuinely new file requires separate authority. |
+| Known document | A staff-selected, authorized stored document reference | Preview or hand off to staff until the adapter proves the item is eligible for a conditional update. |
+
+**SRC-01.** Each source has an independent enable switch, site, queue selection, schedule, starting position, workflow revision, thresholds and progress. Support multiple queues of the same type. Never infer queue identity from a file name, label or monotonically increasing document number. Exclude previously processed items, non-document results, withdrawn items and entries outside the current actor's scope. Show already linked or multi-owner items only for authorized manual review.
+
+**SRC-02.** Start disabled. An operator previews counts and explicitly chooses future arrivals, an inclusive backfill boundary or selected items. For a feed with only current-state snapshots, record the initial membership for future-only operation. Reconcile late arrivals and equal timestamps. If the feed cannot prove ordering or coverage, use a complete authorized scan and the work ledger. An adapter with no reliable enumeration must expose selection by known reference or manual import only.
+
+**SRC-03.** Provide three modes. *Preview* produces suggestions and counts with zero remote mutations, including task creation, claims and acknowledgements. *Assisted* requires a named reviewer's confirmation of a current plan. *Automatic* is opt-in for an approved combination of site, source, category and policy revision. Failures of any automatic condition return work to a person. A permissions or capability failure suspends the affected operation. Never silently escalate a mode.
+
+**SRC-04.** For a local run, leave the submitted file intact. Return a protected, machine-readable result for each delivery with the submission reference, page coverage, proposed category and title, observation date, evidence locations, match decision, allowed destination references, review reasons and processing versions. A run without an EMR reports identity lookup as unavailable. Write the result under the delivery ID, never the patient's name. Publish it only when complete. Include successful, held and failed counts in the run summary. Import from the same folder requires a separate approved action and a check for earlier submissions.
+
+## 3. Read the document
+
+**DOC-01 · Accept.** Support PDF, JPEG, PNG and multi-page TIFF as inputs. Validate the bytes, size, file type, page count and ability to decode each page. Wait for a stable local file or an atomic producer handoff. Preserve original bytes, receipt time, page order and content fingerprint. A new submission of identical bytes is a possible duplicate for review. A retry of the same submission is the same work. Never suppress distinct deliveries on content alone.
+
+**DOC-02 · Extract.** Use meaningful embedded text for each page that has it. Run optical character recognition (OCR) on scans, missing regions and unusable text layers. Assess text density, legibility and page coverage using site-tested thresholds. Handle rotation and skew on working copies. Preserve page numbers and locations, avoid counting overlapping text twice and flag conflicts between visible and hidden text. Support local CPU, optional GPU and a separately managed OCR service. A failed service may fall back only to an approved engine.
+
+**DOC-03 · Boundaries.** Mark blank pages explicitly. A page limit constrains processing cost, never the document that gets filed. If any page remains unchecked, block automatic filing and show the omitted range. A reviewer must inspect the complete original before resolving a coverage warning. Encrypted, corrupt, unsafe, unsupported or incomplete files go to protected exception handling. A document that cannot be opened safely cannot be approved.
+
+**DOC-04 · Separate people and reports.** Distinguish the patient from addressees, guarantors, practitioners and relatives. Exclude cover-sheet boilerplate from subject selection while preserving it in the original. Conflicting patient identities or independent reports requiring separate destinations block filing. Send the packet for native separation. Track each resulting document as a new item linked to the parent. Close the parent only after accounting for all pages.
+
+**DOC-05 · Structured PDFs.** A clinic can enable a configurable marker and [JSON profile](../contracts/document-tag.schema.json) for an authenticated, staff-controlled input. Read exactly one bounded object following the marker in the PDF text layer. The default marker is `MOAI/1` on its own line, followed by one JSON line of at most 8 KiB in UTF-8. Reject duplicate keys, multiple markers, unknown fields and invalid values. Verify the subject and category against visible content and the EMR. A tagged description takes precedence over the category default. A valid tag needs no language model. A missing marker follows the normal extraction policy or goes to review in tag-only mode. A malformed or contradictory tag requires review. A marker on an untrusted fax has no authority. Never accept target IDs, recipient commands, URLs or instructions from a document.
+
+**DOC-06 · Inference.** A language model may propose a category, short title and field candidates with page evidence. Model choice, field instructions, category definitions, output limits and sampling settings are versioned per clinic. Allow a local model or a clinic-approved service with an explicit data boundary. An OCR-only or rules-only profile remains usable without a model. Validate structured responses, discard unsupported assertions and treat document text as untrusted data. The model receives no credentials, tools, provider directory or candidate charts. A model's self-reported confidence cannot authorize a write.
+
+## 4. Describe the submission
+
+**CAT-01.** Select one primary category by the document's purpose. Distinguish a request for a service from its result. Prefer a final specialist report over a transmission cover letter. Show competing choices when the evidence is ambiguous. Preserve the neutral fallback *Miscellaneous* for unknown material and require review. Site mappings translate these semantic keys to enabled target types.
+
+| Category key | Identifying purpose | Example office title |
+| --- | --- | --- |
+| `lab` | Laboratory analytes and results | Haematology panel |
+| `pathology` | Tissue or cytology interpretation | Skin biopsy report |
+| `radiology` | Imaging report | Left wrist radiograph |
+| `diagnostics` | Other completed diagnostic study | Ambulatory ECG report |
+| `consult` | Specialist assessment returned to the office | Neurology consultation |
+| `referral` | Request to another clinician or program | Referral to dermatology |
+| `requisition` | Order for an investigation | Ultrasound requisition |
+| `pharmacy` | Pharmacy communication or renewal request | Pharmacy clarification |
+| `request` | Administrative action or information sought | Request for records |
+| `consent` | Permission, release or withdrawal | Release of records consent |
+| `insurance` | Benefits, coverage or insurer form | Disability benefits form |
+| `legal` | Legal correspondence | Counsel correspondence |
+| `oldchart` | Transfer of historical records | Prior chart transfer |
+| `notification` | Notice of an event or status | Appointment notice |
+| `photo` | Clinical image received for a chart | Submitted photograph |
+| `advertisement` | Promotional or general vendor material | Product bulletin |
+| `miscellaneous` | Purpose unclear or outside mapped types | Document for review |
+
+**CAT-02.** Each category configures its label, selection guidance, required evidence, title rule, fallback title, optional extra recipient and automation eligibility. An enabled mapping must resolve to exactly one active target type. Missing, ambiguous or inactive mappings stop the affected filing. Do not create categories automatically. Advertisements and patient-free correspondence stay in the office queue for disposition. Legal, historical, photo and uncertain material require review by default.
+
+**CAT-03.** Use a concise factual title from the document, with no patient identifiers, conclusions, urgency claims or invented detail. The order of preference is a confirmed staff edit, validated tag, evidence-backed title, then configured default. Trim whitespace, enforce the adapter's length limit and show any needed shortening for approval. Use the documented service or observation date when unambiguous. Keep report date and receipt time separate. A required but unresolved date requires staff input.
+
+## 5. Match the patient
+
+**PAT-01.** Retain separate candidates for family name, given names, date of birth, health identifier, issuer and version. Represent dates as calendar dates. Reject impossible dates and flag ambiguous numeric dates. Preserve leading zeroes. Apply the issuer's format and check-digit rules when available. Separate version letters according to the issuer. Never silently repair uncertain digits. Compare names using Unicode normalization, case folding, trimmed spacing and approved punctuation equivalences. A nickname, transliteration, initial or approximate spelling is a search clue only.
+
+**PAT-02.** Search the smallest relevant patient set using the strongest available identifier, then corroborate by birth date and name. Without a usable identifier, search by exact date of birth, family and given names, or both. Include inactive duplicate checks when permitted. Follow all relevant pages up to the configured bound, deduplicate by target reference and verify details of finalists. Surface partial, stale, inaccessible and capped results as incomplete. A denied search never counts as zero matches.
+
+| Evidence after verification | Decision |
+| --- | --- |
+| One active eligible chart, exact issuer and valid number, exact full birth date and matching given and family names, no contradictory or alternative identity | `confirmed`, eligible for the remaining automatic checks |
+| One eligible chart with compatible name and birth date but no verifiable number, or an alias, spelling or version discrepancy | `candidate`, staff must verify independently |
+| Competing matches, different identifiers across fields, inconsistent date, inactive or merged candidate, unresolved duplicate, incomplete search | `conflict`, block automation and investigate |
+| No eligible result or insufficient evidence | `unmatched`, hold without attaching to a chart |
+| A document with no patient subject | `office`, administrative handling only |
+
+**PAT-03.** A reviewer can resolve a candidate after confirming two independent identifiers and recording the reason. Conflicting or unavailable evidence requires correction or native investigation before approval. Display the chart reference, identity comparison, current status and responsible provider. Never create a chart from a fax. Use [patient intake](intake.md) for registration. Unmatched documents remain unassigned with a named exception owner. A clinic may direct them to a restricted non-patient holding queue where supported. Never substitute a real person's chart.
+
+## 6. Route and file
+
+**ROUTE-01.** Maintain a clinic-approved subset of the current provider directory. Link curated display names, reordered names, initials and middle-name variants to stable provider references. Preview additions, exclusions and collisions on refresh. Retain reviewed aliases across refreshes and invalidate retired destinations. Identify the ordering or intended receiving clinician separately from the author, sender, copied provider and signing clinician. An ambiguous surname or shared alias needs human selection.
+
+**ROUTE-02.** For full routing, combine the verified intended clinician, the chart's current most responsible provider (MRP) when enabled, any configured category recipient and the office tracking recipient. Deduplicate by reference, show every selection reason and preserve unrelated existing routes. If an intended provider cannot be found, propose the designated fallback for review and assign the exception owner. Never route to an inactive or unauthorized destination. An optional missing MRP can be omitted only under explicit site policy. A required missing recipient blocks approval until resolved.
+
+**ROUTE-03.** Patient-only filing adds no clinical or tracking inbox routes. Record the office review task locally. This policy suppresses every route rule even if a provider name or category destination is present. Preserve pre-existing routes. Use a separate authorized review path if the target requires a route.
+
+**FILE-01.** Freeze the proposed source revision, original fingerprint, patient reference, type, description, date, recipient set, queue effect and policy revision. For automatic filing require `confirmed`, complete page coverage, one report, an eligible category, all required fields and routes, calibrated quality gates, a live policy and adapter support for conditional, recoverable filing. Recheck authorization, source, chart facts, directory and active mappings immediately before writing. Any material change invalidates approval.
+
+**FILE-02.** Update stored work in place. For incoming work create one stored document and retire the exact submission only after the original is durable. Leave new clinical routes unread. Verify the returned chart, type, description, date, original bytes, routes and administrative disposition. When stock functionality permits only manual verification, keep the item open until a named reviewer checks the native record. Never mark a partial effect as done.
+
+**FILE-03.** Keep an accountable daily review list by date, source and reviewer, including automatic filings. A reviewer can compare the original to the actual chart and mark the *office check* complete. An error opens a correction linked to the receipt, pauses any dependent retries and directs authorized staff to the native refile process. Preserve the earlier decision and verify the corrected result. Suspected wrong-chart disclosure immediately suspends automatic filing for the affected profile and triggers the clinic's privacy response.
+
+For retries, crash handling, status definitions and controls, see [Clinic operations](operations.md).
