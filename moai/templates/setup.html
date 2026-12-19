@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% block body %}
+<div class="heading"><div><h1>Settings</h1><p>{{ clinic }} · Local staff accounts</p></div></div>
+{% if demo %}
+<section class="panel pad"><div class="between"><h2>Training simulator</h2><span class="pill">{{ mode|capfirst }}</span></div>
+<p>Applies only to new copies of the built-in radiology report. Uploaded documents cannot be filed. Changing policy invalidates pending approvals.</p>
+<form class="buttons" method="post">{% csrf_token %}<input type="hidden" name="command" value="simulation">
+<button name="mode" class="secondary danger" value="stopped">Pause filing</button>
+<button name="mode" class="secondary" value="assisted">Assisted only</button><button name="mode" value="automatic">Enable unattended simulation</button></form></section>
+{% elif connected %}
+<section class="panel pad"><h2>CARLOS read access</h2><p>Check the active patient types reported by the configured worklist service.</p>
+<form method="post">{% csrf_token %}<button name="command" value="catalog">Check catalog</button></form>
+{% if catalog != None %}<p>Active types · {{ catalog|join:", "|default:"None" }}</p>{% endif %}</section>
+{% endif %}
+<div class="heading compact"><div><h2>Document types</h2><p>CARLOS patient chart defaults. Changes apply to new documents only.</p></div>
+<button class="secondary" data-open="custom"><svg><use href="#plus"/></svg>Add type</button></div>
+<section class="panel types">
+{% for t in types %}<details><summary><strong>{{ t.label }}</strong><code>{{ t.native }}</code><span>{% if t.enabled %}Active{% else %}Off{% endif %}</span></summary>
+<div class="edit">{% include 'typeform.html' %}</div></details>{% endfor %}
+</section>
+<dialog id="custom"><div class="dialog-title"><h2>Local document type</h2><button data-close class="icon">×</button></div>{% include 'typeform.html' %}</dialog>
+{% endblock %}

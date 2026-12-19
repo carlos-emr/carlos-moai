@@ -13,7 +13,15 @@
       }
     ],
     "types": [
-      "radiology"
+      "lab",
+      "consult",
+      "insurance",
+      "legal",
+      "oldchart",
+      "radiology",
+      "pathology",
+      "others",
+      "photo"
     ],
     "guarantees": [
       "snapshot",

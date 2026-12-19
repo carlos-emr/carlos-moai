@@ -1,0 +1,23 @@
+<div id="queue" {% if counts.processing %}hx-get="{{ request.get_full_path }}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+<div class="metrics">
+<a href="?tab=waiting"><span>Ready for review</span><strong>{{ counts.waiting }}</strong></a>
+<a href="?tab=processing"><span>Processing</span><strong>{{ counts.processing }}</strong></a>
+<a href="?tab=held"><span>Needs attention</span><strong>{{ counts.held }}</strong></a>
+<a href="?tab=closed"><span>Completed</span><strong>{{ counts.closed }}</strong></a>
+</div>
+<div class="tabs">
+<a href="/" {% if tab == 'all' %}aria-current="page"{% endif %}>All documents <b>{{ counts.all }}</b></a>
+<a href="?tab=waiting" {% if tab == 'waiting' %}aria-current="page"{% endif %}>Ready for review</a>
+<a href="?tab=processing" {% if tab == 'processing' %}aria-current="page"{% endif %}>Processing</a>
+<a href="?tab=held" {% if tab == 'held' %}aria-current="page"{% endif %}>Needs attention</a>
+<a href="?tab=junk" {% if tab == 'junk' %}aria-current="page"{% endif %}>Possible junk <b>{{ counts.junk }}</b></a>
+<a href="?tab=closed" {% if tab == 'closed' %}aria-current="page"{% endif %}>Completed</a>
+</div>
+<section class="panel scroll"><table>
+<thead><tr><th>Document</th><th>Type</th><th>Mode</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody>
+{% for doc in docs %}<tr><td><a class="doc" href="{% url 'detail' doc.pk %}"><i><svg><use href="#file"/></svg></i><span>{% if doc.source == 'carlos' %}CARLOS document{% else %}{{ doc.prediction.fields.title|default:"Document for review" }}{% endif %}<small>{{ doc.source|capfirst }} · {{ doc.reference }}</small></span></a></td>
+<td>{% if doc.source != 'carlos' %}{{ doc.prediction.fields.type|default:"—" }}{% else %}—{% endif %}</td><td>{{ doc.mode|capfirst }}</td><td>{{ doc.created|date:"M j, H:i" }}</td>
+<td><span class="pill {{ doc.work.state }}">{% if doc.work.state == "review" %}Ready for review{% elif doc.work.state == "previewed" %}Preview ready{% elif doc.work.state == "closed" and doc.mode == "preview" %}Archived{% elif doc.work.state == "closed" %}Verified{% else %}{{ doc.work.state|capfirst }}{% endif %}</span></td><td><a class="icon" href="{% url 'detail' doc.pk %}" aria-label="Open {{ doc.reference }}"><svg><use href="#arrow"/></svg></a></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><svg><use href="#inbox"/></svg><h2>{% if tab == 'all' %}Your worklist is empty{% else %}No matching documents{% endif %}</h2><p>{% if tab == 'all' %}Add a document for a private, read-only preview.{% else %}Select another view to see more documents.{% endif %}</p></div></td></tr>{% endfor %}
+</tbody></table></section>
+{% include 'pagination.html' with items=docs %}</div>

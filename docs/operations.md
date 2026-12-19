@@ -15,14 +15,16 @@
 | Auditor | Inspect authorized event history, configuration changes and aggregate performance |
 | Service identity | Perform only enabled operations within the site's grants. It cannot grant itself review or clinical privileges. |
 
-Keep administrative access separate from chart access. Require both application permission and the corresponding target authority for patient-specific actions. For assisted writes record the named reviewer, delegated grant and dispatching service. For automatic writes record the dedicated service principal and scoped activation, with no per-document reviewer. A shared service grant cannot expand a reviewer's access. Use verified staff-to-site assignments and current target checks. Where the installation cannot enforce the reviewer's chart-level restrictions, require the staff member to work natively. See [authority and dispatch](technical-architecture.md).
+Create individual local staff accounts and assign site roles. Keep administrative access separate from chart access. Require both application permission and the corresponding target authority for patient-specific actions. For assisted writes record the named reviewer, delegated grant and dispatching service. For automatic writes record the dedicated service principal and scoped activation, with no per-document reviewer. A shared service grant cannot expand a reviewer's access. Use verified staff-to-site assignments and current target checks. Where the installation cannot enforce the reviewer's chart-level restrictions, require the staff member to work natively. See [authority and dispatch](technical-architecture.md).
 
 **OPS-02 · Start with a built-in profile.** Once the site is configured, staff with setup permission choose a source and a starter in **Setup → Documents**. Show only the mappings and choices that need their attention. Both starters create ordinary profile drafts with preview selected, scheduling off and no write authority.
 
+For CARLOS, prefill **Document types** with all [nine patient chart types](../defaults/carlos/document-types.json). Check them against the clinic’s current list. Show exact CARLOS values beside the labels. A clinic can narrow the choices per source or add a local category. Changing a starter never silently narrows the classification list.
+
 | Starter | Default behavior |
 | --- | --- |
-| Report filing | Start with radiology. Propose the chart, title, date and permitted recipients for review. Hold unknown categories. |
-| Referral filing | Use the same filing steps for referrals. **Propose follow-up** starts off. Add the step only when selected, with a confirmed assignee and template. Only a verified filing can lead to a separately approved task. |
+| Report filing | Offer the verified types for selection. Reuse the workflow for each selected category. Propose the chart, title, date and permitted recipients for review. Hold unknown categories. |
+| Referral filing | Confirm a clinic-specific mapping before filing. Never assume a referral request is a completed `consult`. **Propose follow-up** starts off. Add the step only when selected, with a confirmed assignee and template. Only a verified filing can lead to a separately approved task. |
 
 Confirm the native document type, routing choices and exception owner. Preview the result and show which steps staff must complete in the EMR. Never guess a provider or enable an unavailable action. A missing optional capability leaves the filing steps usable. The [example](../examples/document-profiles.json) shows both starters on one source with the [follow-up option selected](../examples/document-workflow.json).
 

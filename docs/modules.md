@@ -2,7 +2,7 @@
 
 [Project guide](../README.md) · [Architecture](technical-architecture.md) · [Example workflow](../examples/document-workflow.json) · [Adapter contract](emr-adapters.md)
 
-A clinic files referrals and radiology reports from the same queue. Both use the same routing policy. Only a verified referral leads to a proposed follow-up for staff approval. The [document profiles](../examples/document-profiles.json) and [workflow](../examples/document-workflow.json) show this setup.
+The example clinic has added a `referral` category and confirmed a matching local type. It files referrals and radiology reports from the same queue. Both use the same routing policy. Only a verified referral leads to a proposed follow-up for staff approval. The [document profiles](../examples/document-profiles.json) and [workflow](../examples/document-workflow.json) show this setup.
 
 **One application owns the safeguards.** MOAI enforces authentication, access and privacy, patient identity, mandatory holds, approvals, duplicate protection, transaction boundaries, audit, reconciliation and emergency stops. The receiving EMR still enforces its own permissions and commit checks. Modules can add restrictions. None can grant authority, override a refusal, silence an incident or mark its own operation complete.
 
@@ -47,6 +47,8 @@ Use the existing site configuration for the first two and the application regist
 | Action handler | Implement one protected effect through the normalized adapter. Multiple task planners can share it. | The `task` handler creates and checks a follow-up for either intake or filing. |
 | Review component | Present a task's permitted fields and return proposed edits to the common review screen. | A follow-up shows the assignee, message, due date and priority. |
 | Shadow evaluator | Compare a sealed proposal with independent evidence for that action and explain differences. | A matching chart with a different assignee records a recipient discrepancy. |
+
+**Vocabulary.** At setup, initialize the site's categories from the adapter defaults and save clinic changes in the existing settings revision. The host supplies `source.categories` with the selected keys, labels and guidance. Only the adapter needs native values. The set of categories the classifier can recognize may be larger than the set with a filing workflow. A category without a matching profile stays with staff.
 
 **Selection.** The source defines the shared steps for reading, checking and classifying a packet. In the example, `pages`, `packet` and `report` run once. The host uses the category to choose one profile, then continues to patient lookup. Reject duplicate keys and overlapping profiles. Missing, ambiguous or conflicting evidence goes to manual review. A source or category change invalidates the old proposal and repeats selection. Never accept a workflow instruction from a document.
 

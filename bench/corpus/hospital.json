@@ -1,0 +1,811 @@
+[
+  {
+    "id": "hos01",
+    "province": "ON",
+    "language": "en",
+    "layout": "report",
+    "facility": "Maple Quay District Hospital",
+    "department": "General internal medicine",
+    "title": "Discharge summary  /  Medical ward",
+    "category": "others",
+    "sections": [
+      [
+        "Most responsible diagnosis",
+        "Acute decompensated heart failure with preserved ejection fraction. A recent change in blister packaging coincided with a missed diuretic refill."
+      ],
+      [
+        "Course in hospital",
+        "Admitted from the emergency department with orthopnoea and a new oxygen requirement. Pulmonary congestion improved with diuresis. Walking independently on room air at discharge. Weight on leaving the ward was 73.6 kg."
+      ],
+      [
+        "Discharge investigations",
+        "Measure | On arrival | At discharge\nCreatinine | 119 µmol/L | 107 µmol/L\nPotassium | 4.1 mmol/L | 3.9 mmol/L"
+      ],
+      [
+        "Transition plan",
+        "Community pharmacy confirmed receipt of the reconciled medication list and replacement packs. Home nursing will review daily weights. The heart function clinic arranged follow-up and will check the repeat renal profile."
+      ]
+    ],
+    "age": 76,
+    "cover": true
+  },
+  {
+    "id": "hos02",
+    "province": "BC",
+    "language": "en",
+    "layout": "results",
+    "facility": "West Inlet Day Centre",
+    "department": "Endoscopy unit",
+    "title": "Screening colonoscopy  /  Procedure record",
+    "category": "others",
+    "sections": [
+      [
+        "Indication",
+        "Positive fecal immunochemical test through the screening program. No prior colonoscopy reported. Consent was obtained in the procedure area."
+      ],
+      [
+        "Extent and quality",
+        "Segment | Right | Transverse | Left | Total\nBoston score | 2 | 3 | 3 | 8"
+      ],
+      [
+        "Examination",
+        "Cecum reached. Appendiceal orifice and ileocecal valve photographed. Inspection time on withdrawal was nine minutes, excluding intervention. Scattered uncomplicated diverticula were seen in the sigmoid colon."
+      ],
+      [
+        "Specimen log",
+        "Jar | Location | Size | Technique | Retrieved\nA | Ascending | 5 mm | Cold snare | Yes\nB | Sigmoid | 4 mm | Cold snare | Yes"
+      ],
+      [
+        "Disposition",
+        "No immediate complications. Discharged from recovery with an escort. Both specimens were sent separately. The endoscopist will confirm the surveillance interval after histology is available."
+      ]
+    ],
+    "age": 62
+  },
+  {
+    "id": "hos03",
+    "province": "YT",
+    "language": "en",
+    "layout": "form",
+    "facility": "Slate Bend Community Hospital",
+    "department": "Emergency services",
+    "title": "Emergency department encounter",
+    "category": "others",
+    "sections": [
+      [
+        "Arrival and triage",
+        "Arrival | Acuity | Presenting complaint\nWalk-in | CTAS 4 | Hand injury"
+      ],
+      [
+        "Initial assessment",
+        "A sharp edge on a storage bin caused a cut over the left thenar eminence. The hand was washed before arrival. Tetanus immunization status was checked with the local health centre."
+      ],
+      [
+        "Examination and treatment",
+        "A 2 cm superficial laceration was explored under local anaesthetic. Thumb opposition and light touch were intact. No deep structure was exposed. The wound was irrigated and closed with interrupted nylon sutures."
+      ],
+      [
+        "Disposition",
+        "Returned home in stable condition. Dressing supplies and written precautions were provided. The community nursing station accepted the request for a wound check and subsequent suture removal."
+      ]
+    ]
+  },
+  {
+    "id": "hos04",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Centre hospitalier du Sentier-Bleu",
+    "department": "Urgence de proximité",
+    "title": "Résumé de visite à l’urgence",
+    "category": "others",
+    "sections": [
+      [
+        "Motif de consultation",
+        "Douleur au flanc droit, par épisodes, avec nausées depuis le réveil. Arrivée par ses propres moyens. Niveau de triage ETG 3."
+      ],
+      [
+        "Constatations",
+        "TA | Pouls | Température | Saturation\n128/74 mmHg | 86/min | 36,8 °C | 99 % à l’air ambiant"
+      ],
+      [
+        "Évolution",
+        "La douleur a diminué durant la période d’observation. L’échographie au chevet ne montre pas de dilatation importante des cavités rénales. La bandelette urinaire révèle du sang sans nitrites. La prise de liquides est bien tolérée."
+      ],
+      [
+        "Diagnostic de départ et suivi",
+        "Colique néphrétique probable. Retour à domicile avec consignes écrites. L’équipe de l’urgence vérifiera le résultat de la culture d’urine en attente et communiquera avec la personne au besoin."
+      ]
+    ]
+  },
+  {
+    "id": "hos05",
+    "province": "AB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Prairie Bluff Surgical Centre",
+    "department": "General surgery",
+    "title": "Operative record  /  Laparoscopic cholecystectomy",
+    "category": "others",
+    "sections": [
+      [
+        "Preoperative and postoperative diagnosis",
+        "Recurrent biliary colic with gallstones. No evidence of acute inflammation at operation."
+      ],
+      [
+        "Procedure",
+        "General anaesthesia. Four ports were placed under direct vision. The gallbladder was retracted to expose the hepatocystic triangle. The lower third was separated from the liver and the critical view of safety confirmed. The cystic duct and artery were clipped and divided separately."
+      ],
+      [
+        "Completion",
+        "The specimen was removed in a retrieval bag and submitted for routine examination. The gallbladder bed was dry with no visible bile leakage. Fascial and skin closures were completed. Instrument and sponge counts were correct."
+      ],
+      [
+        "Recovery",
+        "Estimated blood loss 15 mL. No drains. Transferred to the post-anaesthetic care unit in stable condition. Surgical clinic review is booked."
+      ]
+    ]
+  },
+  {
+    "id": "hos06",
+    "province": "NS",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Seaglass Regional Hospital",
+    "department": "Otolaryngology",
+    "title": "Inpatient opinion  /  Persistent dysphonia",
+    "category": "consult",
+    "sections": [
+      [
+        "Reason for review",
+        "The medical service asked me to assess a weak voice that persisted after extubation. Swallowing liquids has been uncomfortable. There has been no stridor at rest."
+      ],
+      [
+        "Flexible nasolaryngoscopy",
+        "Both vocal folds move symmetrically. Small areas of granulation are present over the posterior glottis. The airway is widely patent. There is no pooling of secretions or visible obstructing lesion."
+      ],
+      [
+        "Impression and plan",
+        "The appearance is consistent with recent instrumentation. I discussed voice care with the ward team. Speech language pathology will assess swallowing before the diet is advanced. I have arranged a further office examination if the dysphonia persists after discharge."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "hos07",
+    "province": "SK",
+    "language": "en",
+    "layout": "history",
+    "facility": "Harvest Hill Union Hospital",
+    "department": "Rural emergency department",
+    "title": "ED treatment record  /  Acute wheeze",
+    "category": "others",
+    "sections": [
+      [
+        "Arrival",
+        "Brought by ground ambulance after increasing shortness of breath during harvest work. History of asthma. Paramedics noted diffuse wheeze with no rash or facial swelling."
+      ],
+      [
+        "Observation flowsheet",
+        "Assessment | Respiratory rate | SpO2 | Peak flow\nTriage | 26/min | 93 % | 230 L/min\nReassessment | 18/min | 97 % | 370 L/min"
+      ],
+      [
+        "Progress",
+        "Improved with inhaled bronchodilator therapy. No supplemental oxygen required at final reassessment. Ambulated in the department without recurrence of distress. Inhaler technique was reviewed using a spacer."
+      ],
+      [
+        "ED discharge diagnosis",
+        "Asthma exacerbation. A written action plan was provided and a primary care appointment confirmed. No transfer to the regional hospital was required."
+      ]
+    ]
+  },
+  {
+    "id": "hos08",
+    "province": "MB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Aspen Forks Health Centre",
+    "department": "Nephrology service",
+    "title": "Renal consultation  /  Acute kidney injury",
+    "category": "consult",
+    "sections": [
+      [
+        "Clinical question",
+        "I was asked to assess the rise in creatinine after several days of gastrointestinal losses. Outpatient creatinine was 89 µmol/L. There was no recent contrast exposure."
+      ],
+      [
+        "Pertinent results",
+        "Test | Admission | Current\nCreatinine | 245 µmol/L | 156 µmol/L\nPotassium | 4.8 mmol/L | 4.3 mmol/L\nBicarbonate | 18 mmol/L | 22 mmol/L"
+      ],
+      [
+        "Assessment",
+        "The urine sediment is bland. Ultrasound shows no collecting system dilatation. The trajectory after fluid replacement supports a haemodynamic component to the kidney injury."
+      ],
+      [
+        "Recommendations to the ward",
+        "Medication reconciliation is underway with the unit pharmacist. I will review the repeat chemistry and volume status on rounds. The discharging team has agreed to arrange outpatient blood work once oral intake is reliable."
+      ]
+    ],
+    "age": 68
+  },
+  {
+    "id": "hos09",
+    "province": "NT",
+    "language": "en",
+    "layout": "form",
+    "facility": "Willow Narrows Health Centre",
+    "department": "Emergency stabilization bay",
+    "title": "Interfacility transport  /  Clinical handover",
+    "category": "others",
+    "sections": [
+      [
+        "Reason for transfer",
+        "Persistent right lower quadrant pain with guarding. Surgical assessment and cross-sectional imaging are unavailable locally. The regional hospital has accepted transfer following telephone discussion."
+      ],
+      [
+        "Condition before departure",
+        "Time | BP | Pulse | SpO2\n14 h 10 | 118/72 mmHg | 98/min | 98 %\n15 h 20 | 116/70 mmHg | 92/min | 98 %"
+      ],
+      [
+        "Care in progress",
+        "Peripheral IV patent in the left forearm. Analgesia and fluids are recorded on the accompanying medication administration sheet. Pain has improved but focal tenderness persists. No change in level of consciousness."
+      ],
+      [
+        "Transport notes",
+        "Air ambulance crew received a verbal update and the sealed transfer package. Escort arrangements were confirmed with medical travel. The transfer desk will relay any delay to the accepting unit."
+      ]
+    ],
+    "hold": true,
+    "cover": true
+  },
+  {
+    "id": "hos10",
+    "province": "NU",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Nanuq Sound Regional Centre",
+    "department": "Inpatient access and flow",
+    "title": "Admission notice  /  Inpatient bed assigned",
+    "category": "others",
+    "sections": [
+      [
+        "Encounter status",
+        "Registration | Service | Admission route\nActive inpatient | General medicine | Community health centre"
+      ],
+      [
+        "Update for the local team",
+        "The assessment in the emergency area has ended. The person remains in hospital under the medical service for investigation of fever and reduced oral intake. A discharge date has not been established."
+      ],
+      [
+        "Coordination",
+        "The unit clerk has confirmed the home community and the preferred language for care discussions. An Inuktitut interpreter has been requested for the next meeting. Return travel is on hold until the clinical team confirms fitness to travel."
+      ],
+      [
+        "Documents to follow",
+        "A discharge summary and updated medication list will be issued separately when the admission ends. This message records the change in encounter status only."
+      ]
+    ],
+    "date": false
+  },
+  {
+    "id": "hos11",
+    "province": "NL",
+    "language": "en",
+    "layout": "report",
+    "facility": "Tidepool Peninsula Hospital",
+    "department": "Orthopaedic surgery",
+    "title": "Brief operative note  /  Distal radius fixation",
+    "category": "others",
+    "sections": [
+      [
+        "Indication",
+        "Displaced intra-articular fracture of the right distal radius with recurrent displacement in a cast. Operative and nonoperative options were discussed before consent."
+      ],
+      [
+        "Operative findings",
+        "The articular surface was reduced through a volar approach. A locking plate was applied and position checked with fluoroscopy. Final views showed restoration of radial height without visible joint penetration by the screws."
+      ],
+      [
+        "Implant and count record",
+        "Item | Quantity | Site\nVolar plate | 1 | Right wrist\nLocking screws | 6 | Distal fragment\nCortical screws | 3 | Shaft"
+      ],
+      [
+        "Disposition",
+        "The wound was closed and a padded slab applied. Fingers were warm and well perfused in recovery. Hand therapy received the postoperative protocol. A fracture clinic visit was arranged before discharge."
+      ]
+    ],
+    "age": 59
+  },
+  {
+    "id": "hos12",
+    "province": "PE",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Orchard Shore Hospital",
+    "department": "Surgical day care",
+    "title": "Day surgery discharge  /  Carpal tunnel release",
+    "category": "others",
+    "sections": [
+      [
+        "Reason for visit",
+        "Elective release of the left carpal tunnel for progressive nocturnal numbness despite a trial of splinting. The operative side was confirmed before local anaesthetic was given."
+      ],
+      [
+        "Recovery area",
+        "The procedure was completed as scheduled. The dressing remained dry. Finger movement and capillary refill were checked before the person left the department. No unplanned overnight stay was required."
+      ],
+      [
+        "Arrangements on leaving",
+        "The day surgery nurse reviewed elevation, dressing care and the symptoms that require urgent reassessment. The person demonstrated understanding using teach-back. A written information sheet and an appointment for removal of sutures were supplied. Transport home was confirmed."
+      ]
+    ]
+  },
+  {
+    "id": "hos13",
+    "province": "NB",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Hôpital de la Baie-des-Pins",
+    "department": "Endoscopie digestive",
+    "title": "Compte rendu de gastroscopie",
+    "category": "others",
+    "sections": [
+      [
+        "Indication",
+        "Dysphagie intermittente aux solides depuis plusieurs mois. Aucun épisode récent de blocage complet. Le consentement a été obtenu avant la sédation."
+      ],
+      [
+        "Description de l’examen",
+        "Progression de l’endoscope jusqu’à la deuxième portion du duodénum. La lumière de l’œsophage est libre. Présence de discrets sillons longitudinaux. La muqueuse gastrique et le bulbe duodénal sont sans particularité."
+      ],
+      [
+        "Prélèvements",
+        "Pot | Site | Nombre de fragments\nA | Œsophage distal | 3\nB | Œsophage proximal | 3"
+      ],
+      [
+        "Conclusion",
+        "Aucune sténose visible. Les prélèvements permettront de préciser la cause de la dysphagie. Le service d’endoscopie assurera le suivi des résultats. Retour à domicile avec accompagnement après la période de surveillance."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "hos14",
+    "province": "ON",
+    "language": "en",
+    "layout": "history",
+    "facility": "Canal Ridge Health Network",
+    "department": "Acute stroke unit",
+    "title": "Transfer summary  /  Inpatient rehabilitation",
+    "category": "others",
+    "sections": [
+      [
+        "Reason for admission",
+        "Sudden difficulty speaking and right arm weakness. An acute left hemispheric infarct was confirmed. No haemorrhagic conversion was seen during the admission."
+      ],
+      [
+        "Current function",
+        "Domain | Assistance | Equipment\nMobility | One person | Two-wheel walker\nMeals | Set-up | Adapted utensils\nCommunication | Extra time | Picture board"
+      ],
+      [
+        "Transfer status",
+        "Medically stable for intensive inpatient rehabilitation. The rehabilitation physician accepted the transfer. Family attended the planning conference and received a copy of the goals of care. Nursing staff documented a verbal handover."
+      ]
+    ],
+    "age": 71,
+    "cover": true,
+    "continuation": [
+      [
+        "Outstanding investigations",
+        "The prolonged rhythm monitor is still in place. The stroke prevention clinic will contact the rehabilitation unit when the final interpretation is available."
+      ],
+      [
+        "Medication reconciliation",
+        "The transfer prescription and the last administration times travelled with the transport crew. No medications were dispensed for home use."
+      ]
+    ]
+  },
+  {
+    "id": "hos15",
+    "province": "BC",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Rainfern Regional Hospital",
+    "department": "Emergency department follow-up desk",
+    "title": "Revised ED disposition  /  Callback completed",
+    "category": "others",
+    "sections": [
+      [
+        "Reason for addendum",
+        "The initial discharge record described an ankle sprain. A discrepancy on the final interpretation of the ankle films was flagged to the emergency physician after discharge."
+      ],
+      [
+        "Corrected diagnosis",
+        "Small nondisplaced avulsion fracture at the tip of the lateral malleolus. The ankle mortise is preserved. This replaces the provisional diagnosis on the earlier visit record."
+      ],
+      [
+        "Contact and follow-up",
+        "Contact was made by telephone. The person returned to the department for reassessment and fitting of a walking boot. Circulation and sensation were intact after fitting. Written advice was updated and the fracture clinic accepted the follow-up request."
+      ],
+      [
+        "Record handling",
+        "Retain this amendment with the original emergency encounter. No separate emergency visit was registered for the callback."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "hos16",
+    "province": "AB",
+    "language": "en",
+    "layout": "history",
+    "facility": "Prairie Crossing Medical Centre",
+    "department": "General surgery ward",
+    "title": "Postoperative discharge dictation",
+    "category": "others",
+    "sections": [
+      [
+        "Reason for stay",
+        "Admitted for elective repair of a recurrent ventral hernia. Dense adhesions limited safe access and the laparoscopic approach was converted to a short open incision."
+      ],
+      [
+        "Hospital course",
+        "Bowel function returned gradually. The surgical drain was removed when the output decreased. The incision was clean at the final dressing change. Physiotherapy assessed stair climbing before discharge."
+      ],
+      [
+        "Status on leaving",
+        "Tolerating a regular diet and walking without assistance. Oral analgesia was adequate. Transportation to the rural home community was confirmed."
+      ],
+      [
+        "Follow-up arrangements",
+        "A local dressing check was booked before departure. The surgeon will review the wound at the outreach clinic. The unit clerk provided the appointment slip and a copy of the reconciled medication list."
+      ]
+    ],
+    "age": 65
+  },
+  {
+    "id": "hos17",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Hôpital des Jardins-du-Nord",
+    "department": "Anesthésiologie",
+    "title": "Avis préopératoire  /  Chirurgie ambulatoire",
+    "category": "consult",
+    "sections": [
+      [
+        "Question clinique",
+        "L’équipe de chirurgie demande une évaluation avant une intervention ambulatoire en raison d’un syndrome d’apnée obstructive du sommeil traité à domicile."
+      ],
+      [
+        "Évaluation",
+        "La tolérance à l’effort est stable. Il n’y a pas de dyspnée au repos. Les notes de la dernière anesthésie ne rapportent aucune difficulté de ventilation. L’utilisation régulière de l’appareil de pression positive a été confirmée."
+      ],
+      [
+        "Avis",
+        "Une surveillance respiratoire prolongée en salle de réveil a été discutée avec l’équipe. Le lieu de prise en charge sera réévalué selon l’évolution après l’intervention."
+      ],
+      [
+        "Organisation",
+        "La clinique préopératoire a consigné les médicaments habituels et organisera un appel avant la chirurgie. Le formulaire de consentement sera revu sur place."
+      ]
+    ],
+    "age": 57
+  },
+  {
+    "id": "hos18",
+    "province": "MB",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Lark Marsh District Hospital",
+    "department": "Health information services",
+    "title": "Change in service  /  Alternate level of care",
+    "category": "others",
+    "sections": [
+      [
+        "Status change",
+        "The acute medical portion of this stay has ended. The attending service has designated the person as alternate level of care while arrangements for a safe return to the community are finalized."
+      ],
+      [
+        "Current setting",
+        "Location | Bed status | Destination\nTransitional unit | Occupied | Awaiting supported housing"
+      ],
+      [
+        "Coordination update",
+        "An occupational therapy assessment and the equipment inventory were shared with the home care coordinator. The family meeting addressed access to meals and evening supervision. A date for the assessment of the proposed accommodation is pending."
+      ],
+      [
+        "Next notice",
+        "The person remains admitted. Final discharge instructions and medication reconciliation will be completed once the destination and available support are confirmed."
+      ]
+    ],
+    "age": 83,
+    "date": false
+  },
+  {
+    "id": "hos19",
+    "province": "NS",
+    "language": "en",
+    "layout": "history",
+    "facility": "Salt Meadow Rehabilitation Centre",
+    "department": "Inpatient rehabilitation",
+    "title": "Interdisciplinary discharge summary",
+    "category": "others",
+    "sections": [
+      [
+        "Rehabilitation diagnosis",
+        "Reduced mobility following a prolonged admission for severe pneumonia. Transferred for endurance training and help with activities of daily living."
+      ],
+      [
+        "Progress during admission",
+        "Activity | On arrival | At discharge\nTransfers | Minimal assistance | Independent\nWalking | 15 m with frame | 140 m with cane\nStairs | Unable to attempt | Four with rail"
+      ],
+      [
+        "Equipment and teaching",
+        "The home assessment identified a narrow bathroom doorway. A shower chair and a second rail at the entrance were installed. The person and a support person practised car transfers with the therapist."
+      ],
+      [
+        "Community plan",
+        "Accepted for community physiotherapy. The team reviewed energy conservation and provided the home exercise sheet. An appointment with the primary care practice was confirmed before departure."
+      ]
+    ],
+    "age": 73,
+    "cover": true
+  },
+  {
+    "id": "hos20",
+    "province": "YT",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Stone Pass Regional Hospital",
+    "department": "Visiting orthopaedic service",
+    "title": "Remote fracture clinic review",
+    "category": "consult",
+    "sections": [
+      [
+        "Reason for review",
+        "The community emergency team requested advice about pain at the left wrist following a fall from a bicycle. I reviewed the initial films and spoke with the examining clinician by video."
+      ],
+      [
+        "Findings",
+        "There is a small buckle injury of the distal radial metaphysis. Alignment is maintained. The growth plate appears intact. The local clinician confirmed comfortable finger movement and preserved sensation after the removable splint was applied."
+      ],
+      [
+        "Opinion",
+        "This is a stable injury. The family has received activity and splint care information from the local team. Reassessment has been arranged in the community. Further travel for fracture clinic review is unnecessary if recovery proceeds as expected."
+      ]
+    ],
+    "age": 10
+  },
+  {
+    "id": "hos21",
+    "province": "NB",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Centre hospitalier de Pointe-Clairet",
+    "department": "Pharmacie clinique",
+    "title": "Bilan comparatif des médicaments au congé",
+    "category": "others",
+    "sections": [
+      [
+        "Sources consultées",
+        "Entrevue au chevet, profil de la pharmacie communautaire et feuille d’administration de l’unité. Les produits en vente libre ont également été vérifiés."
+      ],
+      [
+        "Écarts résolus",
+        "Produit | À l’admission | Au départ\nFer oral | Deux inscriptions | Une seule inscription\nCrème protectrice | Absente du profil | Usage local confirmé\nSupplément de calcium | Ancien format | Format actuel confirmé"
+      ],
+      [
+        "Communication",
+        "La pharmacie communautaire a confirmé la réception de la liste corrigée. Le renouvellement en double a été annulé avant la préparation du prochain pilulier."
+      ],
+      [
+        "Suivi",
+        "Une copie du bilan a été remise au départ. Le service de pharmacie effectuera un appel de suivi après la livraison du nouveau pilulier. Ce document accompagne la feuille sommaire du séjour."
+      ]
+    ],
+    "age": 79
+  },
+  {
+    "id": "hos22",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Granite Steps Memorial Hospital",
+    "department": "Cardiology inpatient service",
+    "title": "Cardiology  /  Opinion requested by medicine",
+    "category": "consult",
+    "sections": [
+      [
+        "Reason for assessment",
+        "I reviewed an episode of presyncope while standing following a period of poor oral intake. There was no associated chest discomfort. Symptoms settled once supine."
+      ],
+      [
+        "Findings",
+        "Posture | Blood pressure | Heart rate\nSupine | 128/76 mmHg | 72/min\nStanding | 103/64 mmHg | 91/min"
+      ],
+      [
+        "Review of investigations",
+        "The resting ECG shows sinus rhythm with normal conduction intervals. No sustained arrhythmia was captured during monitoring. Cardiac examination revealed no significant murmur."
+      ],
+      [
+        "Clinical opinion",
+        "The symptoms and postural measurements favour orthostatic hypotension. I discussed hydration and a review of the current medications with the inpatient team. Further ambulatory monitoring can be coordinated through our office if episodes recur."
+      ]
+    ],
+    "age": 64,
+    "cover": true
+  },
+  {
+    "id": "hos23",
+    "province": "QC",
+    "language": "fr",
+    "layout": "history",
+    "facility": "Centre hospitalier des Écluses",
+    "department": "Médecine interne",
+    "title": "Sommaire d’hospitalisation",
+    "category": "others",
+    "sections": [
+      [
+        "Diagnostic principal",
+        "Pneumonie acquise en communauté avec besoin transitoire en oxygène. L’admission a suivi une visite à l’urgence pour toux et essoufflement."
+      ],
+      [
+        "Évolution sur l’unité",
+        "L’état respiratoire s’est amélioré progressivement. Le sevrage de l’oxygène a été bien toléré. La marche dans le corridor ne provoquait plus de désaturation au moment du congé."
+      ],
+      [
+        "État au départ",
+        "Température | Fréquence respiratoire | SpO2\n36,7 °C | 16/min | 96 % à l’air ambiant"
+      ],
+      [
+        "Continuité des soins",
+        "Retour à domicile avec le soutien de la famille. Le bilan des médicaments a été transmis à la pharmacie. Une visite de suivi au groupe de médecine de famille est prévue. La vérification des cultures finales demeure sous la responsabilité du service."
+      ]
+    ],
+    "age": 67,
+    "cover": true
+  },
+  {
+    "id": "hos24",
+    "province": "NT",
+    "language": "en",
+    "layout": "form",
+    "facility": "River Ice Regional Hospital",
+    "department": "Patient movement desk",
+    "title": "Transfer request  /  Cancelled before departure",
+    "category": "others",
+    "sections": [
+      [
+        "Initial plan",
+        "A bed request had been opened for transfer to a tertiary surgical unit because of an acute abdominal presentation. The sending service arranged an interval clinical review while transport was pending."
+      ],
+      [
+        "Revised status",
+        "Item | Previous | Current\nTransfer request | Accepted | Cancelled\nTransport | Pending | Released\nLocal bed | Held | In use"
+      ],
+      [
+        "Reason for change",
+        "Repeat assessment was reassuring. After a further telephone discussion the surgical service agreed that observation could continue locally. The receiving bed and transport resources were released."
+      ],
+      [
+        "Handover",
+        "The person remains under the local medical team. The access office has closed this transfer request. No departure occurred and the original transport instructions were withdrawn."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "hos25",
+    "province": "BC",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Cedar Shoal Hospital",
+    "department": "Short stay unit",
+    "title": "Leaving hospital after dehydration",
+    "category": "others",
+    "sections": [
+      [
+        "Why you stayed",
+        "You came to hospital because you were dizzy and could not keep fluids down. You received fluid through a tube in your arm. By the time you went home you were drinking and walking comfortably."
+      ],
+      [
+        "Medicines at home",
+        "We checked your usual medicines with you and your pharmacist. Your updated list is in the discharge envelope. The nurse marked the changes on your copy before you left."
+      ],
+      [
+        "What happens next",
+        "Your health centre has booked a follow-up visit. The discharge nurse will call to see how you are managing at home. We talked about when to get help if dizziness returns or you cannot drink. Your support person has a copy of the same information."
+      ]
+    ]
+  },
+  {
+    "id": "hos26",
+    "province": "SK",
+    "language": "en",
+    "layout": "results",
+    "facility": "Prairie Lantern Hospital",
+    "department": "Sleep medicine service",
+    "title": "Overnight polysomnography  /  Physician interpretation",
+    "category": "consult",
+    "sections": [
+      [
+        "Referral question",
+        "Daytime sleepiness and witnessed pauses in breathing. A full overnight study was performed in the attended sleep unit without supplemental oxygen."
+      ],
+      [
+        "Scored measurements",
+        "Measure | Result\nTotal sleep time | 368 minutes\nSleep efficiency | 82 %\nApnoea-hypopnoea index | 18.4 events/hour\nLowest oxygen saturation | 86 %"
+      ],
+      [
+        "Interpretation",
+        "Obstructive events were more frequent during supine sleep. There were few central events and no sustained nocturnal hypoxaemia. The recording was adequate for interpretation despite brief loss of the nasal pressure signal."
+      ],
+      [
+        "Opinion and arrangements",
+        "The findings support moderate obstructive sleep apnoea. Our respiratory therapist has arranged a visit to discuss treatment options. I will review the response at the sleep clinic after the initial trial."
+      ]
+    ],
+    "age": 54
+  },
+  {
+    "id": "hos27",
+    "province": "NU",
+    "language": "en",
+    "layout": "report",
+    "facility": "Tundra Landing Health Centre",
+    "department": "Community emergency service",
+    "title": "Return from regional care  /  Nursing handover",
+    "category": "others",
+    "sections": [
+      [
+        "Reason for return",
+        "Hospital observation for a respiratory illness is complete. The regional team cleared travel back to the home community with an escort. Arrival and the local handover have been confirmed."
+      ],
+      [
+        "Assessment on arrival",
+        "Finding | Observation\nTemperature | 36.9 °C\nRespiratory rate | 24/min\nOxygen saturation | 98 % on room air"
+      ],
+      [
+        "Family discussion",
+        "The parent reviewed the discharge plan with an interpreter. A copy of the medication record and the spacer travelled with the family. The nurse observed the parent demonstrate the technique before leaving the health centre."
+      ],
+      [
+        "Continuity",
+        "The community clinic has booked a reassessment. The regional paediatric service will send the final discharge dictation separately when it has been signed."
+      ]
+    ],
+    "age": 6,
+    "cover": true
+  },
+  {
+    "id": "hos28",
+    "province": "PE",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Harbour Field Hospital",
+    "department": "Document distribution queue",
+    "title": "Incomplete transmission  /  Replacement pending",
+    "category": null,
+    "sections": [
+      [
+        "Transmission issue",
+        "The release queue produced an incomplete copy after a paper jam. The identifiers at the top of this notice belong to the scheduled encounter. No signed clinical content was included with the transmission."
+      ],
+      [
+        "Reconciliation record",
+        "Requested item | Delivery status\nFinal dictation | Unavailable\nSupporting attachment | Missing\nReplacement copy | Pending verification"
+      ],
+      [
+        "Disposition",
+        "Health records has requested a fresh export of the complete signed material from the originating unit. The title and service on the unfinished draft have not been confirmed. The original distribution entry remains open until a replacement is sent and receipt has been acknowledged."
+      ],
+      [
+        "Action required",
+        "Please set aside the incomplete transmission for manual reconciliation. A verified replacement will follow as a separate document."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  }
+]

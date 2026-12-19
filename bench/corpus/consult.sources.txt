@@ -1,0 +1,31 @@
+Specialist correspondence and intake
+
+The cases are fictional. Public workflow descriptions and blank forms informed the vocabulary, referral status distinctions and kinds of information an office may receive. Clinical narratives, measurements and facilities are invented. The case labels describe the local benchmark policy.
+
+Ontario eConsult, managing cases
+https://econsultontario.ca/wp-content/uploads/2024/07/Managing-an-eConsult-to-the-OTNhub-1-pager.pdf
+Completed exchange copies and requests for more information are distinct events in con04 and con23.
+
+Specialist Link, Alberta, tele-advice information
+https://www.specialistlink.ca/tele-advice-information
+Clinician-to-clinician discussions informed the telephone advice record in con03.
+
+CHEO, making a referral
+https://www.cheo.on.ca/en/clinics-programs/make-a-referral/
+Paediatric outpatient referral methods and program-specific information informed con19.
+
+Nova Scotia Health, Falls Clinic referral form
+https://www.nshealth.ca/sites/default/files/2023-07/cd0434mr_02_2018_fillable.pdf
+History of falls, functional status, home support and mobility informed con15 and con20.
+
+Nova Scotia Health, COPD outreach and education referral form
+https://www.nshealth.ca/sites/default/files/documents/INSPIRED%20CCE%20Referral%2011.12.24.pdf
+The role of diagnostic spirometry in respiratory programme intake informed con21.
+
+CHUM, Envoyer une demande de consultation
+https://www.chumontreal.qc.ca/patients/formulaires/envoyer-demande-consultation
+French terminology for the submission of a specialty request, prior tests and contact preferences informed con22.
+
+CHUM, Formulaires
+https://www.chumontreal.qc.ca/patients/formulaires
+Distinctions between submitting a request, confirming availability, checking a wait list and changing an appointment informed the administrative cases.

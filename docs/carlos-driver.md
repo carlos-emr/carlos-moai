@@ -45,6 +45,7 @@ These are adapter implementation choices for `main` **2026.08.0-beta11 or later*
 | Logical path | Use the API when available | Browser implementation for an absent path |
 | --- | --- | --- |
 | Patient, provider and stored original reads | Stock demographic search and detail, directory and `GET /document/{id}/content` | No browser path needed on the baseline |
+| `listTypes` | Use the supported catalog for active patient document types | For a missing API, a qualified read of an already authorized stored document view may return the nonempty `docType` options. Require the complete active demographic list. Never open an unrelated chart to collect types. |
 | `listWork.pending` | Worklist items for the authorized queue | Read Pending Docs using the CAR-05 navigation. Extract only verified DOC references and queue membership. Report filtering, pagination gaps and incomplete coverage. |
 | `listWork.incoming` | Worklist snapshot for the selected source | Read the authorized folder and queue listing only where navigation is proven read-only. An unstable or incomplete listing supports selected cases only. |
 | `readWork.pending` | Worklist item snapshot | Combine the authorized stored reference and visible memberships with native metadata. Flag any unproven ownership, route or revision information. |

@@ -1,0 +1,88 @@
+"""Stream one portable archive to stdout. Progress and errors go to stderr."""
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+import zipfile
+from concurrent.futures import ProcessPoolExecutor
+
+from .cases import ROOT, VERSION, generate, result
+from .pipeline import prepare_worker, run
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--suite", choices=("quick", "standard", "full", "native"), default="standard"
+    )
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--copies", type=int, choices=range(1, 11), default=1)
+    parser.add_argument("--jobs", type=int, choices=range(1, 5), default=3)
+    parser.add_argument(
+        "--compare", action="store_true", help="Read a prior results.json from stdin."
+    )
+    args = parser.parse_args()
+    previous = {}
+    if args.compare:
+        data = sys.stdin.buffer.read(32 * 1024 * 1024 + 1)
+        if len(data) > 32 * 1024 * 1024:
+            parser.error("Prior result too large")
+        last = json.loads(data)
+        if last["version"] != VERSION:
+            parser.error("Different benchmark versions")
+        previous = {row["id"]: row for row in last["rows"]}
+    start = time.monotonic()
+    items = list(generate(args.suite, args.seed, args.copies))
+    results = []
+    # Compute the revision on the actual Python code, including uncommitted edits.
+    fingerprint = hashlib.sha256()
+    for source in [
+        "moai/skills.py",
+        "moai/mail.py",
+        "moai/extract.py",
+        "moai/workflow.py",
+        "bench/mock_carlos.py",
+        "bench/pipeline.py",
+        "bench/cases.py",
+        "bench/render.py",
+        "defaults/carlos/document-types.json",
+    ]:
+        fingerprint.update((ROOT.parent / source).read_bytes())
+    revision = fingerprint.hexdigest()
+    print(f"{len(items)} synthetic faxes, {args.jobs} workers, no EMR access", file=sys.stderr)
+    # Initialize Django before forking to avoid a first-use key race in the empty tmpfs.
+    prepare_worker()
+    with zipfile.ZipFile(sys.stdout.buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=3) as bundle:
+        with ProcessPoolExecutor(max_workers=args.jobs, initializer=prepare_worker) as pool:
+            for i, (item, output) in enumerate(zip(items, pool.map(run, items), strict=True), 1):
+                row = result(item, output, previous)
+                results.append(row)
+                bundle.writestr(f"cases/{row['id']}.pdf", output[1])
+                bundle.writestr(f"text/{row['id']}.json", json.dumps(output[2], ensure_ascii=False))
+                if i % 20 == 0 or i == len(items):
+                    print(f"{i}/{len(items)}  {int(time.monotonic() - start)}s", file=sys.stderr)
+        if previous and not any(row["change"] for row in results):
+            parser.error("No identical PDFs with matching expected outcomes in the prior run")
+        document = dict(
+            version=VERSION,
+            revision=revision,
+            suite=args.suite,
+            seed=args.seed,
+            copies=args.copies,
+            elapsed=round(time.monotonic() - start, 1),
+            rows=results,
+        )
+        bundle.writestr("results.json", json.dumps(document, indent=2, ensure_ascii=False))
+        bundle.writestr(
+            "references.txt",
+            "\n\n".join(f.read_text() for f in sorted((ROOT / "corpus").glob("*.sources.txt"))),
+        )
+        from .report import write
+
+        write(bundle, document)
+
+
+if __name__ == "__main__":
+    main()

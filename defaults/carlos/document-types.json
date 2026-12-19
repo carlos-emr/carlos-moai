@@ -1,0 +1,47 @@
+{
+  "lab": {
+    "type": "lab",
+    "label": "Laboratory report",
+    "guidance": "Completed laboratory tests with measured results. Exclude orders and tissue or cytology interpretations."
+  },
+  "consult": {
+    "type": "consult",
+    "label": "Consultation report",
+    "guidance": "A clinician's assessment or advice returned to the office. Exclude requests for consultation."
+  },
+  "insurance": {
+    "type": "insurance",
+    "label": "Insurance document",
+    "guidance": "Patient-specific insurer correspondence, coverage decisions or benefits forms."
+  },
+  "legal": {
+    "type": "legal",
+    "label": "Legal correspondence",
+    "guidance": "Patient-specific legal correspondence, court papers or a legal demand for records."
+  },
+  "oldchart": {
+    "type": "oldchart",
+    "label": "Historical chart",
+    "guidance": "Transfer of an earlier chart or historical record collection. A date alone is insufficient."
+  },
+  "radiology": {
+    "type": "radiology",
+    "label": "Radiology report",
+    "guidance": "Completed diagnostic imaging interpretation. Exclude imaging requisitions."
+  },
+  "pathology": {
+    "type": "pathology",
+    "label": "Pathology report",
+    "guidance": "Tissue, biopsy or cytology interpretation, including a report issued by a laboratory."
+  },
+  "others": {
+    "type": "others",
+    "label": "Other chart document",
+    "guidance": "Identifiable patient-related material outside the other configured types. Leave uncertain documents unclassified."
+  },
+  "photo": {
+    "type": "photo",
+    "label": "Clinical photograph",
+    "guidance": "A clinical photograph supplied for the chart. Scans of text and imaging reports retain their own purpose."
+  }
+}

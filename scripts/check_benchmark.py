@@ -1,0 +1,72 @@
+"""Check the files, scores and interactive dashboard of one extracted benchmark."""
+
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+root = Path(sys.argv[1]).resolve()
+result = json.loads((root / "results.json").read_text())
+summary = json.loads((root / "summary.json").read_text())
+rows = result["rows"]
+assert len(rows) == summary["pdfs"] == len({r["id"] for r in rows})
+assert len({r["source"] for r in rows}) == summary["cases"]
+assert summary["decoder_errors"] == 0
+assert summary["incorrect_filings"] == sum(
+    bool(r["different"] and r["actual"]["action"] == "File") for r in rows
+)
+for row in rows:
+    document = (root / "cases" / (row["id"] + ".pdf")).read_bytes()
+    assert document.startswith(b"%PDF-")
+    assert hashlib.sha256(document).hexdigest() == row["sha256"]
+    pages = json.loads((root / "text" / (row["id"] + ".json")).read_text())
+    assert len(pages) == row["pages"] and pages
+    expected = "Text" if row["profile"] == "native" else "OCR"
+    assert all(p["method"] == expected for p in pages), row["id"]
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(
+        executable_path=os.environ.get("CHROMIUM"), args=["--disable-dev-shm-usage"]
+    )
+    page = browser.new_page(viewport={"width": 1380, "height": 920})
+    problems = []
+    page.on("pageerror", lambda exc: problems.append(str(exc)))
+    page.on(
+        "request",
+        lambda r: problems.append("Network access") if not r.url.startswith("file:") else None,
+    )
+    page.set_content((root / "index.html").read_text())
+    page.wait_for_selector("#cards article")
+    for field in ["category", "profile", "group", "province", "language", "mail"]:
+        page.select_option("#group", field)
+        assert page.locator("#groups tr").count()
+    for option, expected in [
+        ("unsafe", summary["incorrect_filings"]),
+        ("false", summary["junk_false_positives"]),
+        ("junk", summary["junk_expected"] - summary["junk_found"]),
+        ("miss", summary["missed_filings"]),
+        ("exact", summary["exact"]),
+        ("diff", summary["pdfs"] - summary["exact"]),
+    ]:
+        page.select_option("#issue", option)
+        assert page.locator("#found").inner_text() == f"{expected} of {len(rows)} PDFs"
+    page.click("#reset")
+    page.fill("#find", "safe10")
+    page.locator("details summary").first.click()
+    assert page.locator("details[open]").first.is_visible()
+    assert page.locator("details[open] a").first.get_attribute("href").startswith("text/safe10-")
+    page.click("#reset")
+    if len(rows) > 25:
+        page.click("#next")
+        assert page.locator("#page").inner_text().startswith("2 of")
+    for width in [360, 768, 1440]:
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    assert not problems, problems
+    browser.close()
+print(
+    "Verified all PDFs, SHA-256 digests, extraction methods, case totals, filters, evidence links and responsive dashboard."
+)

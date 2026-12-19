@@ -1,0 +1,15 @@
+#!/bin/sh
+# The container has no mounts or network. Its stdout is one self-contained ZIP.
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p benchmark-runs
+dest=$(mktemp -d "benchmark-runs/$(date -u +%Y%m%d-%H%M%S)-XXXXXX")
+docker compose -f compose.benchmark.yaml build benchmark >&2
+docker compose -f compose.benchmark.yaml run --rm -T --no-deps benchmark python -m bench "$@" > "$dest/report.zip"
+if command -v unzip >/dev/null 2>&1; then
+    unzip -q "$dest/report.zip" -d "$dest"
+    printf 'Open %s/index.html in a browser.\n' "$dest"
+else
+    printf 'Extract %s/report.zip and open index.html.\n' "$dest"
+fi

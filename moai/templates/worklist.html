@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Worklist{% endblock %}
+{% block body %}
+<div class="heading"><div><h1>Worklist</h1><p>Check the original and review each proposed filing.</p></div>
+<button data-open="intake"><svg><use href="#plus"/></svg>Add document</button></div>
+{% include 'queue.html' %}
+{% include 'intake.html' %}
+{% endblock %}

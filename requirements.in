@@ -1,0 +1,10 @@
+Django>=5.2.12,<5.3
+argon2-cffi
+gunicorn
+whitenoise
+Pillow
+pypdfium2
+requests-oauthlib
+jsonschema
+django-htmx
+tesserocr

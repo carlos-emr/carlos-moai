@@ -1,0 +1,17 @@
+#!/bin/sh
+# A separate Docker project keeps simulator data away from the read-only installation.
+set -eu
+cd "$(dirname "$0")/.."
+export COMPOSE_PROJECT_NAME=${MOAI_DEMO_PROJECT:-carlos-moai-training}
+export MOAI_DEMO=1
+export MOAI_CLINIC="Training clinic"
+case "${1:-start}" in
+  stop) docker compose stop web worker; exit ;;
+  start) ;;
+  *) echo "Usage: scripts/demo [start|stop]" >&2; exit 2 ;;
+esac
+docker compose build web
+docker compose run --rm --no-deps init
+docker compose run --rm --no-deps init python manage.py prepare_demo
+docker compose up -d --no-build --wait web worker
+printf 'Open http://127.0.0.1:%s/ and sign in with your local account.\n' "${MOAI_PORT:-8080}"

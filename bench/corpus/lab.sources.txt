@@ -1,0 +1,48 @@
+Public references for fictional Canadian laboratory documents
+
+These references informed test names, units, section labels and reporting conventions. The facilities, findings, values and narratives in lab.json are invented. The examples are for document processing only. Local reference intervals vary.
+
+BC Ministry of Health, Standard Outpatient Laboratory Requisition
+https://www2.gov.bc.ca/assets/gov/health/forms/1901fil.pdf
+Hematology, urinalysis, microbiology, serology and chemistry groupings for lab01 to lab05, lab07, lab08, lab11 and lab14.
+
+British Columbia Guidelines, Iron Deficiency
+https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/bc-guidelines/iron-deficiency
+Ferritin, complete blood count and microcytic findings in lab01.
+
+British Columbia Guidelines, Chronic Kidney Disease
+https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/bc-guidelines/chronic-kidney-disease
+Urine albumin to creatinine ratio and eGFR units in lab02.
+
+Canadian Blood Services, Pre-transfusion testing
+https://professionaleducation.blood.ca/en/transfusion/clinical-guide/pre-transfusion-testing
+ABO, RhD and antibody screening terminology in lab06.
+
+Alberta Precision Laboratories, Reference Interval Change for Parathyroid Hormone
+https://www.albertahealthservices.ca/assets/wf/lab/if-lab-hp-bulletin-2026-05-25-reference-interval-change-parathyroid-hormone-pth.pdf
+Site-specific PTH interval, units and comparability caveat for lab10.
+
+Public Health Ontario, Respiratory Viruses
+https://www.publichealthontario.ca/en/Laboratory-Services/Test-Information-Index/Virus-Respiratory
+Result terminology and distinction between each target and the panel for lab12.
+
+Institut national de santé publique du Québec, Répertoire des analyses and Demande d'analyses
+https://www.inspq.qc.ca/lspq/repertoire-des-analyses
+https://www.inspq.qc.ca/sites/default/files/2024-02/PHAGE-papier.pdf
+French serology terminology and submission fields for lab13.
+
+BC Cancer, Colon Screening for Health Professionals
+https://www.bccancer.bc.ca/screening/health-professionals/colon
+Screening terminology and distinction between FIT and colonoscopy for lab15 and lab21.
+
+Canadian Cancer Society, Biopsy
+https://cancer.ca/en/treatments/tests-and-procedures/biopsy
+Distinctions between tissue, core and aspiration reports in lab21 to lab30.
+
+BC Cancer, Cervical Cancer Screening Laboratory Requisition
+https://www.bccancer.bc.ca/screening/Documents/Cervical-Cancer-Screening-Lab-Requisition.pdf
+Clinical indications for follow-up cytology, sample site and high risk HPV history in lab22.
+
+BC Cancer, Diagnostic Cytology Requisition
+https://www.bccancer.bc.ca/lab-services-site/Documents/Cerner%20Cytology%20Request%20Form%20v3.pdf
+Anatomic site, laterality and fluid or aspiration context in lab28 and lab29.

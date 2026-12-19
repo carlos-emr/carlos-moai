@@ -1,0 +1,807 @@
+[
+  {
+    "id": "req01",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Orchard Point Family Health Team",
+    "department": "Community laboratory services",
+    "title": "Outpatient laboratory requisition",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Service requested",
+        "[X] OHIP insured|[ ] Uninsured\n[X] Routine|[ ] Urgent\n[X] Single visit|[ ] Standing order"
+      ],
+      [
+        "Tests selected",
+        "Haematology|[X] CBC|[X] Ferritin\nChemistry|[X] TSH|[ ] Free T4\nVitamins|[X] B12|[ ] Folate"
+      ],
+      [
+        "Clinical indication",
+        "Persistent fatigue and reduced exercise tolerance. Investigate possible recurrent iron deficiency. The previous requisition expired before the patient could attend the collection centre."
+      ],
+      [
+        "For the collection centre",
+        "Please accept this replacement as the current order. The clinic has withdrawn the expired copy from the booking file. The appointment slot and laboratory accession boxes remain open for the clerk."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "req02",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Groupe médical du Quai-Vert",
+    "department": "Néphrologie ambulatoire",
+    "title": "Demande de bilan rénal",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Motif de la demande",
+        "Suivi en première ligne pour hypertension et protéinurie à confirmer. Le rendez-vous de contrôle est prévu dans un mois. Le formulaire vise un seul épisode de soins."
+      ],
+      [
+        "Analyses demandées",
+        "Sang|[X] Créatinine|[X] Potassium\nUrine|[X] Ratio A/C|[ ] Culture\nSuivi|[X] DFGe|[ ] Calcium"
+      ],
+      [
+        "Renseignements administratifs",
+        "Le prélèvement est prévu au point de service de proximité. Le bon transmis par télécopieur remplace la copie papier égarée. Merci de vérifier que la demande ne figure pas déjà à l’horaire."
+      ],
+      [
+        "Section réservée au laboratoire",
+        "Numéro de dossier local|________________\nHeure du rendez-vous|________________"
+      ]
+    ]
+  },
+  {
+    "id": "req03",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "West Coulee Medical Centre",
+    "department": "Anticoagulation clinic",
+    "title": "Standing order renewal for INR",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Order period",
+        "[X] Renewal|[ ] New enrolment\nTerm|Three months\nFrequency|Every four weeks\nAdditional draws|By separate order"
+      ],
+      [
+        "Reason for monitoring",
+        "Warfarin therapy under the supervision of the anticoagulation clinic. The primary care office will retain responsibility for reviewing the INR between specialty appointments."
+      ],
+      [
+        "Changes to the prior order",
+        "The former weekly schedule is no longer active. Please close the old series when this renewal is registered. Do not create two concurrent standing orders for the same clinic."
+      ],
+      [
+        "Booking office",
+        "First visit booked|[ ] Yes   [ ] Pending\nSeries entered by|________________"
+      ]
+    ]
+  },
+  {
+    "id": "req04",
+    "province": "MB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Oak Strand Care Centre",
+    "department": "Prenatal care programme",
+    "title": "First prenatal blood bank request",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Encounter",
+        "Initial prenatal visit. The referring clinic does not have a prior blood group on file. The pregnancy record will be updated when the regional laboratory responds."
+      ],
+      [
+        "Tests requested",
+        "ABO and RhD group|[X] Initial\nAntibody screen|[X] Initial\nRepeat prenatal screen|[ ]\nPostpartum testing|[ ]"
+      ],
+      [
+        "Transfusion history",
+        "Previous transfusion|Unknown\nPrevious pregnancy|Yes\nAntibody card available|No"
+      ],
+      [
+        "Administrative direction",
+        "Please register under the current pregnancy episode. The community clinic has also submitted a separate routine chemistry order. Only the blood bank request is included in this transmission."
+      ]
+    ],
+    "age": 28
+  },
+  {
+    "id": "req05",
+    "province": "SK",
+    "language": "en",
+    "layout": "form",
+    "facility": "Bent Grass Surgical Centre",
+    "department": "Pre-admission assessment",
+    "title": "Blood bank reservation for surgery",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Planned procedure",
+        "Elective revision of a hip replacement. The operating room has offered a provisional booking. The admitting service will confirm the surgical list before the procedure."
+      ],
+      [
+        "Preoperative request",
+        "[X] Group and screen|Routine\n[X] Red cell crossmatch|2 units requested\n[ ] Plasma|None requested\n[ ] Platelets|None requested"
+      ],
+      [
+        "Information supplied",
+        "Prior transfusion reported during the original admission. An outside blood bank record has been requested. The patient does not have an antibody card available."
+      ],
+      [
+        "For transfusion services",
+        "Record the planned admission on the reservation list. Product allocation and issue details are to be completed separately by the blood bank."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "req06",
+    "province": "NS",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Beacon Creek Hospital",
+    "department": "Operating room bookings",
+    "title": "Amendment to blood product request",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Change in surgical booking",
+        "The planned admission has been moved to a later operating list. Please cancel the blood reservation associated with the original booking. A replacement booking number has not yet been assigned."
+      ],
+      [
+        "Affected request",
+        "Red cell reserve|Cancel existing request\nGroup and screen|Check current order\nComponent issue|None requested"
+      ],
+      [
+        "Confirmation needed",
+        "Please acknowledge the cancellation to the surgical booking desk. The revised pre-admission package will be sent after the list is confirmed. A copy of this notice is being sent to the clinic so that the old booking is removed from its reminder system."
+      ]
+    ]
+  },
+  {
+    "id": "req07",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Stone Inlet Regional Hospital",
+    "department": "Anatomic pathology referrals",
+    "title": "Request for tissue slide review",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Clinical question",
+        "An outside excision of a soft tissue mass requires a second opinion before the case conference. Please review the lesion classification and advise whether the submitted material is adequate for an opinion."
+      ],
+      [
+        "Material listed by referring site",
+        "Item|Listed|Release status\nGlass slides|6|Requested\nTissue block|1|On loan request\nPrior report|1|To follow"
+      ],
+      [
+        "Administrative details",
+        "The original pathology service retains custody of the case. Its release form is being reviewed by the records office. Please provide a consultation accession number once the review has been accepted."
+      ],
+      [
+        "Return arrangements",
+        "Return to originating service|[X]\nRetain for teaching|[ ]"
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "req08",
+    "province": "NB",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Centre médicochirurgical des Pins-Gris",
+    "department": "Banque de tissus",
+    "title": "Réservation de greffon cornéen",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Intervention prévue",
+        "Une greffe de cornée est inscrite au programme opératoire provisoire. Le service d’ophtalmologie demande une réservation pour la prochaine plage disponible. La confirmation du bloc reste à obtenir."
+      ],
+      [
+        "Choix du service",
+        "[X] Première demande|[ ] Modification\n[X] Oeil droit|[ ] Oeil gauche\n[X] Horaire régulier|[ ] Urgence"
+      ],
+      [
+        "Suivi de la réservation",
+        "Veuillez indiquer si la banque peut accueillir cette demande et transmettre le numéro de réservation au secrétariat du bloc. Le dossier de consentement demeure au service demandeur."
+      ],
+      [
+        "Zone de la banque",
+        "Disponibilité|________________\nRéférence interne|________________"
+      ]
+    ]
+  },
+  {
+    "id": "req09",
+    "province": "NL",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Cape Fold Medical Associates",
+    "department": "Primary care office",
+    "title": "Add-on test authorization",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Original order",
+        "A chemistry panel was requested through the community collection service. The booking also included a complete blood count. The office has learned that HbA1c was omitted when the electronic order was entered."
+      ],
+      [
+        "Additional service",
+        "Requested addition|HbA1c\nPriority|Routine\nExisting encounter|Use if eligible\nRepeat visit|Contact clinic first"
+      ],
+      [
+        "Reason for request",
+        "The diabetes review has been moved forward and the care team needs an updated baseline. Please confirm whether the change can be accepted against the existing encounter. The original tests should remain on the order. No new appointment has been authorized."
+      ]
+    ]
+  },
+  {
+    "id": "req10",
+    "province": "PE",
+    "language": "en",
+    "layout": "form",
+    "facility": "Island Orchard Community Practice",
+    "department": "Preventive care",
+    "title": "FIT screening kit request",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Eligibility declaration",
+        "The preventive care visit identified an outstanding invitation to the provincial colorectal screening programme. The office has reviewed the screening questions and requests a kit through the programme."
+      ],
+      [
+        "Screening checklist",
+        "Average risk pathway|[X] Yes\nCurrent symptoms reported|[ ] Yes   [X] No\nPrevious kit returned|[ ] Yes   [X] No\nReplacement kit required|[ ] Yes   [X] No"
+      ],
+      [
+        "Delivery preference",
+        "[X] Mail to address on file|[ ] Pick up at clinic"
+      ],
+      [
+        "Programme use",
+        "Please verify the mailing address against the enrolment record before dispatch. The clinic has not issued a kit from local stock. Leave the completion field open until the screening episode is closed."
+      ]
+    ],
+    "age": 56
+  },
+  {
+    "id": "req11",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Clinique de la Petite-Anse",
+    "department": "Santé publique régionale",
+    "title": "Demande de sérologie spécialisée",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Analyse demandée",
+        "La clinique souhaite une recherche d’anticorps contre Borrelia burgdorferi dans le cadre d’une évaluation pour maladie de Lyme. La demande initiale au point de service ne comportait pas le motif clinique."
+      ],
+      [
+        "Renseignements complémentaires",
+        "Manifestations rapportées|Douleurs articulaires\nExposition possible|Milieu boisé\nVoyage hors province|Non déclaré\nAnalyse antérieure|Inconnue"
+      ],
+      [
+        "Type de demande",
+        "[X] Évaluation initiale|[ ] Contrôle\n[X] Dossier ambulatoire|[ ] Hospitalisation"
+      ],
+      [
+        "Suivi administratif",
+        "Merci de rattacher ce complément à la demande en attente. Il ne faut pas ouvrir un deuxième épisode. Le numéro de référence sera communiqué dès son attribution."
+      ]
+    ]
+  },
+  {
+    "id": "req12",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Cliffside Family Practice",
+    "department": "Cervix screening service",
+    "title": "Cervix screening laboratory order",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Reason for test",
+        "Follow-up cytology requested through the provincial screening programme. A previous screening invitation is attached to the clinic record. The office is arranging the visit with a primary care provider."
+      ],
+      [
+        "Service selection",
+        "[ ] Primary HPV screening|[X] Follow-up Pap\n[ ] Co-test|[ ] Repeat HPV\n[ ] Self-screening|[X] Provider visit"
+      ],
+      [
+        "Clinical fields",
+        "Site|Cervix and endocervix\nPregnancy status|Unknown\nPrior colposcopy|Not recorded\nSample date|________________"
+      ],
+      [
+        "Office use",
+        "Please confirm the follow-up provider before completing the booking. The routine screening reminder should remain pending until the visit has taken place."
+      ]
+    ]
+  },
+  {
+    "id": "req13",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Moss Harbour Community Services",
+    "department": "Public health liaison",
+    "title": "Respiratory testing requisition",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Encounter details",
+        "The patient was assessed during a community visit. The referral indicates respiratory symptoms and requests individual diagnostic testing. No institutional outbreak identifier was supplied."
+      ],
+      [
+        "Request fields",
+        "Setting|[X] Community\nClinical indication|[X] Respiratory illness\nSymptoms|Cough and fever\nTravel history|No recent travel"
+      ],
+      [
+        "Tests requested",
+        "[X] Influenza A and B|[X] RSV\n[X] SARS-CoV-2|[ ] Other"
+      ],
+      [
+        "Submission record",
+        "Please register the request against the current visit. The community office will verify the contact information before the laboratory assignment is completed. No additional household members appear on this form. The public health file number is pending."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "req14",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Foothill Grove Maternity Centre",
+    "department": "Perinatal pathology",
+    "title": "Placental examination request",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Clinical history supplied",
+        "Delivery followed surveillance for reduced fetal growth. The maternity service is seeking an assessment of placental findings for the postpartum conference. The discharge record is still being prepared."
+      ],
+      [
+        "Examination requested",
+        "[X] Placental pathology|[ ] Second opinion\n[X] Singleton pregnancy|[ ] Multiple gestation\n[ ] Urgent review|[X] Routine"
+      ],
+      [
+        "Clinical details to accompany case",
+        "Gestation at birth|37 weeks\nMaternal hypertension|Reported\nInfant chart link|To be confirmed"
+      ],
+      [
+        "Health records use",
+        "Please link the maternity admission and infant record using the hospital identifiers on file. The clinic requires confirmation that the request has been received before closing the referral task."
+      ]
+    ],
+    "age": 32
+  },
+  {
+    "id": "req15",
+    "province": "SK",
+    "language": "en",
+    "layout": "form",
+    "facility": "Aspen Field Clinic",
+    "department": "Community medicine",
+    "title": "Urine studies for renal assessment",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Purpose",
+        "Persistent microscopic haematuria is under assessment in primary care. The practitioner has requested urine testing in advance of a nephrology visit. An earlier referral did not include the urine albumin to creatinine ratio."
+      ],
+      [
+        "Selected studies",
+        "[X] Dipstick|[X] Microscopy\n[X] Albumin/creatinine|[ ] Culture\n[ ] Timed protein|[ ] Cytology"
+      ],
+      [
+        "Encounter details",
+        "Service|Outpatient\nOrder type|One time\nRenal clinic booking|Pending"
+      ],
+      [
+        "Registration notes",
+        "This signed copy adds the missing urine study to the visit. Please check the outstanding order before scheduling another appointment. The blood chemistry order was transmitted separately and remains active."
+      ]
+    ]
+  },
+  {
+    "id": "req16",
+    "province": "MB",
+    "language": "en",
+    "layout": "memo",
+    "facility": "River Bend Family Services",
+    "department": "Newborn screening follow-up",
+    "title": "Repeat newborn screen requested",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Reason for contact",
+        "The screening programme has asked the birth facility to arrange a repeat screen because the first card was incomplete. The family is now receiving follow-up in the community. Please assign the visit to the local nursing team."
+      ],
+      [
+        "Repeat request",
+        "[ ] First screen|[X] Repeat screen\n[ ] Change of address|[X] Community visit\nProgramme reference|Pending verification"
+      ],
+      [
+        "Tracking fields",
+        "Nursing team assigned|________________\nFamily contacted|________________\nVisit completed|________________"
+      ],
+      [
+        "Follow-up responsibility",
+        "The birth facility will keep the original episode open until the programme confirms receipt. The clinic is asked to return the booking confirmation separately from the screening report."
+      ]
+    ],
+    "age": 0
+  },
+  {
+    "id": "req17",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Twin Cedars Occupational Health",
+    "department": "Workplace immunity review",
+    "title": "Hepatitis B immunity assessment",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Administrative purpose",
+        "The placement office requires documentation of immune status. The employee has provided a vaccine record but could not locate the previous laboratory report. A workplace exposure has not been reported."
+      ],
+      [
+        "Request category",
+        "[X] Immune status|[ ] Acute infection\n[X] Anti-HBs|[ ] Hepatitis B surface antigen\n[ ] Source testing|[ ] Exposure follow-up"
+      ],
+      [
+        "Payment information",
+        "The occupational health office has authorized direct billing. The employee is aware that this is an administrative screening request."
+      ],
+      [
+        "Release instructions",
+        "Please return the completed report to occupational health for review. A separate written authorization would be required to share clinical results with the employer."
+      ]
+    ]
+  },
+  {
+    "id": "req18",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Centre local du Bois-Argent",
+    "department": "Soutien à domicile",
+    "title": "Demande de prélèvement à domicile",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Admissibilité",
+        "La personne ne peut pas se présenter au point de service habituel pendant sa convalescence. Le service de soutien à domicile est invité à évaluer la demande pour une visite ponctuelle."
+      ],
+      [
+        "Examens prescrits",
+        "[X] Hémogramme|[X] Ferritine\n[ ] Glycémie|[ ] Bilan lipidique"
+      ],
+      [
+        "Préférences de visite",
+        "Période|Avant-midi\nAccès à la résidence|Interphone\nPrésence d’un proche|À confirmer\nInterprète|Non requis"
+      ],
+      [
+        "Coordination",
+        "Veuillez confirmer la plage retenue avec la personne avant d’inscrire le déplacement. La clinique a annulé la demande initiale au centre de prélèvements. Une copie de la prescription demeure au dossier local."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "req19",
+    "province": "NS",
+    "language": "en",
+    "layout": "form",
+    "facility": "Salt Meadow Continuing Care",
+    "department": "Visiting laboratory service",
+    "title": "Mobile collection booking form",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Request details",
+        "A resident is returning from a short hospital admission. The discharge plan includes a repeat electrolyte panel during the next scheduled mobile laboratory visit. The standing rounds list has already been printed."
+      ],
+      [
+        "Change to rounds list",
+        "[X] Add one visit|[ ] Remove resident\n[ ] Recurring visit|[X] One-time request\n[X] Routine priority|[ ] Stat"
+      ],
+      [
+        "Requested work",
+        "Sodium and potassium|[X]\nCreatinine and eGFR|[X]\nComplete blood count|[ ]"
+      ],
+      [
+        "For the mobile service",
+        "Please confirm whether the request can be added to the current route. The unit clerk will keep this booking open until a visit has been assigned."
+      ]
+    ],
+    "age": 78
+  },
+  {
+    "id": "req20",
+    "province": "NL",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Tidehill District Laboratory",
+    "department": "Requisition processing",
+    "title": "Incomplete order returned to clinic",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Reason for return",
+        "The community requisition for a lipid assessment is missing the ordering practitioner’s authorization. The booking office has placed the request on hold. No appointment has been confirmed."
+      ],
+      [
+        "Outstanding fields",
+        "Practitioner signature|Required\nPractitioner registration number|Present\nUrgent contact information|Present\nRequested tests|Present"
+      ],
+      [
+        "Action requested",
+        "Please return a legible signed copy linked to the original booking request. The patient has been advised that the appointment remains pending. A new test selection is needed only if the requested panel has changed."
+      ],
+      [
+        "Clinic response",
+        "[ ] Signed copy attached|[ ] Withdraw order"
+      ]
+    ]
+  },
+  {
+    "id": "req21",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Alpine Cove Cancer Centre",
+    "department": "Hereditary cancer service",
+    "title": "Hereditary cancer panel requisition",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Reason for genetic assessment",
+        "The genetics clinic has reviewed the pedigree and requests a hereditary cancer panel. Several relatives have a history of colorectal or endometrial cancer. No familial variant report was available at the visit."
+      ],
+      [
+        "Order selection",
+        "[X] Index case|[ ] Targeted family test\n[X] Germline panel|[ ] Tumour analysis\n[ ] Prior panel on file|[X] First request"
+      ],
+      [
+        "Documentation",
+        "Genetic counselling visit|Completed\nPedigree|Held in clinic record\nConsent document|Awaiting signature"
+      ],
+      [
+        "Registration hold",
+        "Please create a pending referral only. The genetics office will forward confirmation of consent before the test can proceed. This request does not extend to relatives."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "req22",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Blue Foxtail Outpatient Psychiatry",
+    "department": "Medication monitoring",
+    "title": "Timed drug level order",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Indication",
+        "Routine monitoring following a change in maintenance therapy. The outpatient service requires the timing information to be linked to the next lithium measurement. An earlier order did not include space for the last dose."
+      ],
+      [
+        "Requested tests",
+        "[X] Serum lithium|[X] Creatinine\n[X] Sodium|[ ] Calcium"
+      ],
+      [
+        "Fields for the encounter",
+        "Date of last dose|________________\nTime of last dose|________________\nTime of collection|________________\nCurrent dose verified|[ ]"
+      ],
+      [
+        "Booking note",
+        "Please use this form for one visit. The community mental health team has requested a copy of the completed laboratory report through the usual distribution process."
+      ]
+    ]
+  },
+  {
+    "id": "req23",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "North Fen Urology Group",
+    "department": "Ambulatory procedures",
+    "title": "Non-gynaecologic cytology request",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Clinical question",
+        "Intermittent visible haematuria is being investigated in the outpatient clinic. The urology service requests cytologic assessment for atypical urothelial cells before the next visit."
+      ],
+      [
+        "Specimen information",
+        "[X] Voided urine|[ ] Bladder washing\n[X] Single specimen|[ ] Serial specimens\n[ ] Prior cytology|[X] None on file"
+      ],
+      [
+        "Clinical information",
+        "Prior pelvic radiation|Not reported\nRecent instrumentation|None reported\nSite|Urinary tract"
+      ],
+      [
+        "Processing office",
+        "An earlier appointment was cancelled before any specimen was submitted. Please attach this request to the replacement visit. No separate surgical pathology material accompanies this referral."
+      ]
+    ]
+  },
+  {
+    "id": "req24",
+    "province": "YT",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Distant Birch Health Station",
+    "department": "Visiting primary care",
+    "title": "Duplicate laboratory order withdrawal",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Request for correction",
+        "The same outpatient thyroid panel was entered through the visiting clinic and the community health station. Both orders refer to the same planned visit. The patient has received two booking notices."
+      ],
+      [
+        "Orders to reconcile",
+        "Source|Requested action\nCommunity health station|Retain booking\nVisiting clinic|Cancel duplicate\nStanding order file|No change"
+      ],
+      [
+        "Confirmation requested",
+        "Please verify the patient identifiers before merging the scheduling notes. If either order has already been acted on, return this request for review. The clinic needs confirmation of the appointment that remains active so the travel arrangements can be corrected."
+      ]
+    ]
+  },
+  {
+    "id": "req25",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Hillside Reach Cancer Clinic",
+    "department": "Systemic therapy planning",
+    "title": "Pharmacogenomics test order",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Indication for order",
+        "The medical oncology service is reviewing systemic therapy options and has requested DPYD testing before the next planning appointment. The regional record does not show a prior pharmacogenomics report."
+      ],
+      [
+        "Order information",
+        "[X] DPYD testing|[ ] Other panel\n[X] New submission|[ ] Repeat request\n[ ] Research consent|[X] Clinical use only"
+      ],
+      [
+        "Authorization status",
+        "Ordering service|Medical oncology\nPatient discussion|Recorded\nSigned request|On file"
+      ],
+      [
+        "Programme coordination",
+        "Please advise the booking office if a prior result is located under a linked encounter. The planned visit remains provisional. The treating team will review the completed report separately."
+      ]
+    ]
+  },
+  {
+    "id": "req26",
+    "province": "NB",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Clinique du Ruisseau-Blanc",
+    "department": "Service de dépistage",
+    "title": "Demande de dépistage du diabète",
+    "category": null,
+    "date": false,
+    "hold": true,
+    "mail": "Patient",
+    "sections": [
+      [
+        "Objet",
+        "Une consultation de prévention a permis de relever des antécédents familiaux de diabète. Le dossier ne contient pas de bilan glycémique récent. La clinique souhaite obtenir un rendez-vous au centre communautaire."
+      ],
+      [
+        "Examens demandés",
+        "[X] Glycémie à jeun|[X] HbA1c\n[ ] Glycémie aléatoire|[ ] Hyperglycémie provoquée"
+      ],
+      [
+        "Modalités",
+        "Priorité|Régulière\nType de demande|Ponctuelle\nLangue de service|Français\nConfirmation|Par téléphone"
+      ],
+      [
+        "Note au secrétariat",
+        "Veuillez vérifier si une demande identique attend déjà une date de rendez-vous. La personne a aussi reçu une invitation du programme de prévention. Le cabinet assurera le suivi dès réception du bilan."
+      ]
+    ]
+  }
+]

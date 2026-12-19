@@ -1,0 +1,9 @@
+# Only the web service receives individually provisioned read grants.
+services:
+  web:
+    secrets:
+      - source: carlos_read
+        target: carlos.json
+secrets:
+  carlos_read:
+    file: ${MOAI_CARLOS_FILE:?Set the absolute path of the CARLOS read configuration}

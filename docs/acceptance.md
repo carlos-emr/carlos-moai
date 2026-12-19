@@ -47,6 +47,7 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 | D11 · UI-01–04 | Navigate by keyboard, inspect page evidence, correct a title, defer and reclaim an item while another reviewer has it open. | Correct focus, masked identity, recorded actor and reason, one current decision. A stale reviewer cannot submit. |
 | D12 · FILE-01–03 | Refile an incorrectly linked result after the office check. | Original receipt remains discoverable. Correction links to it, the final chart is verified and office review never acknowledges a clinical result. |
 | D13 · SRC-04 | Preview two local submissions with the same filename and no EMR connection. | Two distinct protected results, both originals intact, lookup unavailable, accurate run counts and no remote mutations. |
+| D14 · CAT-01 / CAR-03 | Compare a fresh configuration to both Beta 11 patient type seeds. Add a local referral type, disable radiology, then change the clinic catalog. | All nine defaults match exact keys and values. No provider entries. Unknown material stays unclassified. Existing choices survive. No new authority to file. |
 
 ## CARLOS integration tests
 

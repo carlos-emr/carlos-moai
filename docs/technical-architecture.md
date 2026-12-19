@@ -15,14 +15,15 @@
 
 ## 1. Runtime and module boundaries
 
-Use Java 25, Spring Boot and embedded SQLite as the reference stack. Ship one versioned application image with the SQLite driver. The `web` role serves the office UI and private JSON API. The `worker` role schedules scans, processes evidence, evaluates policies, dispatches authorized work and checks outcomes. Run both roles together on one clinic-controlled host by default. Staff can connect from multiple workstations. There is no inbound connection from the EMR and no requirement to install MOAI in its application server.
+Use Python 3.13, Django 5.2 LTS, server-rendered HTML with HTMX and embedded SQLite. Ship one versioned application image with the SQLite driver. The `web` role serves the office UI and private JSON API. The `worker` role schedules scans, processes evidence, evaluates policies, dispatches authorized work and checks outcomes. Run both roles together on one clinic-controlled host by default. Staff can connect from multiple workstations. There is no inbound connection from the EMR and no requirement to install MOAI in its application server.
+
+**Work ledger.** SQLite records each submission, approval, attempt, receipt and next due action. The worker claims due rows directly. If it stops during a send, the next worker looks up the original operation before considering any retry. One host needs no separate job broker.
 
 **Storage decision.** Use one SQLite file per site and EMR deployment on a persistent local volume. Concurrent processing uses short, serialized ledger writes. Choose the storage provider independently of the EMR adapter. The [storage contract](storage.md) defines the guarantees a future PostgreSQL provider must preserve if the clinic needs workers on several hosts. The default installation has no database server dependency. Only the EMR can enforce the final chart and queue checks.
 
 ```mermaid
 flowchart LR
     Browser[Clinic browser] -->|HTTPS| Web[Web role]
-    Web --> IdP[Clinic identity provider]
     Web --> Store[Ledger interface]
     Worker[Worker role] --> Store
     Store --> DB[(Local SQLite file)]
@@ -57,7 +58,7 @@ The web role performs authorized reads and records decisions. The worker is the 
 | EMR bindings | One adapter per contract major and target family, including a simulator | Implements the [normalized operations](emr-adapters.md). Resolves each native path, grant, translation and error. Only the CARLOS module knows its API and Playwright mappings. |
 | Persistence | Scoped transactions, durable reservations, protected object references, retention and audit export | Implements the ledger interface. Each provider owns its driver, schema, migrations, locking and backup mechanics. |
 
-Compile the workflow modules against common value types and interfaces only. Enforce this with build-time dependency tests. Forbid native DTOs, endpoint strings and checks for adapter names in workflow and UI modules. Use the existing registry for all [workflow modules](modules.md), connectors, processors and adapters. Document profiles and clinic policies are versioned site data. No extra processes or databases are needed. Adding an EMR requires a binding, capability map, settings validator and conformance tests. It does not require a second worklist UI, classifier or job engine. An adapter without safe unattended writes can still provide preview and assisted handoff.
+Import only shared value types and interfaces in workflow modules. Enforce this with build-time dependency tests. Forbid native DTOs, endpoint strings and checks for adapter names in workflow and UI modules. Use the existing registry for all [workflow modules](modules.md), connectors, processors and adapters. Document profiles and clinic policies are versioned site data. No extra processes or databases are needed. Adding an EMR requires a binding, capability map, settings validator and conformance tests. It does not require a second worklist UI, classifier or job engine. An adapter without safe unattended writes can still provide preview and assisted handoff.
 
 ## 2. Service contracts
 
@@ -107,7 +108,9 @@ For example, a reviewer edits the date. The server invalidates the prior decisio
 
 ## 3. Identity and delegated authority
 
-Authenticate staff through the clinic's OpenID Connect provider with MFA. Bind the immutable issuer and subject to a local staff record, site, roles and verified native login. A supervisor confirms the mapping. Verify the native account through the adapter on connection and again before sensitive actions. A display name or matching email is insufficient. Separate the application session, the EMR grant and the authorization to execute a particular decision.
+Staff sign in to MOAI with individual local accounts. Provision accounts explicitly. Store only salted Argon2id password hashes, rate-limit failures, expire sessions and deny disabled accounts. Use the framework's session handling and CSRF protection. The clinic needs no external sign-in service.
+
+Map each immutable local user ID to the site, roles and verified native account. A supervisor confirms the mapping. Verify the native account through the adapter on connection and again before sensitive actions. A display name or matching email is insufficient. The application session, EMR grant and approval for a particular decision are independent.
 
 | Action | Effective authority | Failure behavior |
 | --- | --- | --- |
@@ -117,7 +120,7 @@ Authenticate staff through the clinic's OpenID Connect provider with MFA. Bind t
 | Unattended write | Dedicated service principal, active clinic authorization, activated profile and matching server-side grant | Suspend on grant or capability loss. Never fall back to a staff token. |
 | Readback and repair | Authorized original principal or separately entitled reconciler for readback. A correction requires fresh human authority. | Keep uncertain work assigned and visible without disclosing protected content. |
 
-A local input uses its own source ACL. Loading an EMR candidate still requires the viewer's native chart access. Recompute permitted evidence at display time, including cached proposals. Supervisors and administrators have no implicit chart rights. Issue single-use approval references bound to the reviewer, source revision, plan digest, role and profile revision. Default validity is 15 minutes, capped by the session and grant lifetimes. Recheck before dispatch. Record both the dispatching service and the actual EMR principal. Never retain staff passwords. Keep per-actor grant references in a secret store with revocation and rotation. A worker may resolve a staff write grant only for the approved operation.
+A local input uses its own source ACL. Loading an EMR candidate still requires the viewer's native chart access. Recompute permitted evidence at display time, including cached proposals. Supervisors and administrators have no implicit chart rights. Issue single-use approval references bound to the reviewer, source revision, plan digest, role and profile revision. Default validity is 15 minutes, capped by the session and grant lifetimes. Recheck before dispatch. Record both the dispatching service and the actual EMR principal. Never retain EMR passwords. Keep per-actor grant references in a secret store with revocation and rotation. A worker may resolve a staff write grant only for the approved operation.
 
 The [CARLOS transaction contract](carlos-transaction.md) specifies the native enforcement point. Discover capabilities separately for the reader, reviewer and unattended service. Bind each catalog to the corresponding principal and connection. Verify the service can access the exact item, patient and destinations before dispatch. Never borrow another actor's catalog or grant. An installation that cannot restrict a service identity to the authorized operation must leave unattended filing disabled.
 
@@ -140,7 +143,7 @@ The provider owns transaction boundaries and maps native failures to [storage ou
 | Office check | Every verified automatic operation has an attributable follow-up, owner, deadline and independent outcome. It may outlive a closed filing. |
 | Audit | Append actor, correlation, local identifiers, action, safe outcome and optional protected details in the same transaction as the action. Export to a separate append-only destination with gap detection. |
 
-Store actor bindings by issuer, subject and scope. Keep versioned profiles and activation decisions immutable, with one active revision and a monotonic pause epoch per scope or profile. Store command results by scope and command UUID with actor, canonical input digest and response reference. Protect evidence, native mappings, cursors, decisions and receipts as encrypted objects under opaque references. Canonicalize plans using RFC 8785 JSON, sort set-valued references in stable order and include all scope, version and precondition fields before computing the digest. Keep this local digest separate from the original byte fingerprint.
+Store actor bindings by immutable local user ID and scope. Keep versioned profiles and activation decisions immutable, with one active revision and a monotonic pause epoch per scope or profile. Store command results by scope and command UUID with actor, canonical input digest and response reference. Protect evidence, native mappings, cursors, decisions and receipts as encrypted objects under opaque references. Canonicalize plans using RFC 8785 JSON, sort set-valued references in stable order and include all scope, version and precondition fields before computing the digest. Keep this local digest separate from the original byte fingerprint.
 
 ### Transaction protocol
 
@@ -164,7 +167,7 @@ Operation states describe individual remote effects. Work states in [clinic oper
 
 ## 5. Deployment and service objectives
 
-- **Clinic installation.** Place the UI behind a private HTTPS reverse proxy. Persist SQLite and its journal files together on encrypted local storage outside the container image. Keep object storage and processors private. Permit outbound traffic only to configured identity, target, secret, storage and approved processing endpoints. Give each binding separate secrets, storage prefixes, rate limits and queues. Keep browser sessions and application logs free of patient payloads.
+- **Clinic installation.** Place the UI behind a private HTTPS reverse proxy. Persist SQLite and its journal files together on encrypted local storage outside the container image. Keep object storage and processors private. Permit outbound traffic only to configured target, secret, storage and approved processing endpoints. Give each binding separate secrets, storage prefixes, rate limits and queues. Keep browser sessions and application logs free of patient payloads.
 - **Processing.** Use read-only containers with bounded scratch space, no document-initiated network access and per-job cleanup. Start with 25 MiB, 100 pages and 40 megapixels per rendered page as configurable input ceilings. Hold oversized inputs for native handling. Start with two CPU workers, one dispatch at a time per binding and a separate verification slot. Measure before scaling.
 - **Availability.** Fail readiness for writes when durable storage, grant checks, audit or active policy cannot be verified. Present degraded mode per dependency. A model outage must preserve review and reconciliation. Use the [read retry budget](operations.md). Start with a 5-second connection deadline, 30 seconds per metadata call and 120 seconds for bounded streams. Limit automatic decision lifetime to five minutes and recompute expired plans.
 - **Capacity test.** Replay a representative local workload and interrupt a worker mid-call. Check for lost work and duplicate effects. Report processing times, backlog and recovery separately from human waiting. Let the clinic choose service objectives for its sources.

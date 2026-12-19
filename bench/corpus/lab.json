@@ -1,0 +1,778 @@
+[
+  {
+    "id": "lab01",
+    "province": "ON",
+    "language": "en",
+    "layout": "results",
+    "facility": "Spruce Dunes Regional Laboratory",
+    "department": "Haematology and chemistry",
+    "title": "Complete blood count with ferritin",
+    "category": "lab",
+    "sections": [
+      [
+        "Blood count",
+        "Test|Result|Units|Interval\nHaemoglobin|109 L|g/L|120 - 160\nMCV|75 L|fL|80 - 100\nRDW|17.1 H|%|11.5 - 14.5\nLeukocytes|6.5|x 10^9/L|4.0 - 11.0\nPlatelets|387|x 10^9/L|150 - 400"
+      ],
+      [
+        "Iron stores",
+        "Serum ferritin measures 8 ug/L. The interval for this report is 15 to 200 ug/L. The low ferritin and small red cells support iron deficiency."
+      ],
+      [
+        "Film review",
+        "Red cells show mild variation in size and reduced central staining. White cell morphology is unremarkable. The platelet estimate agrees with the automated count. All results are final."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "lab02",
+    "province": "BC",
+    "language": "en",
+    "layout": "results",
+    "facility": "Pine Harbour Medical Labs",
+    "department": "Community chemistry",
+    "title": "Kidney function and urine ACR",
+    "category": "lab",
+    "sections": [
+      [
+        "Spot urine",
+        "Analyte|Result|Unit\nAlbumin|48|mg/L\nCreatinine|8.0|mmol/L\nAlbumin/creatinine|6.0 H|mg/mmol"
+      ],
+      [
+        "Renal panel",
+        "Sodium|139|mmol/L\nPotassium|4.3|mmol/L\nSerum creatinine|91|umol/L\neGFR|79|mL/min/1.73 m2"
+      ],
+      [
+        "Cumulative comment",
+        "The urine albumin to creatinine ratio is above the upper reference limit of 3.0 mg/mmol. The previous ratio was 2.1 mg/mmol. One elevated result does not establish persistent albuminuria. The urine result and the serum chemistry panel were released under separate accessions. This copy includes both."
+      ]
+    ]
+  },
+  {
+    "id": "lab03",
+    "province": "NS",
+    "language": "en",
+    "layout": "results",
+    "facility": "Bayline Community Diagnostics",
+    "department": "Chemistry bench",
+    "title": "Lipid profile, non-fasting sample",
+    "category": "lab",
+    "sections": [
+      [
+        "Reported fasting time",
+        "Four hours since last meal. Sample appears clear. No interference flag on the current specimen."
+      ],
+      [
+        "Cardiovascular risk markers",
+        "Component|Current|Prior|Units\nCholesterol|5.42|5.86|mmol/L\nHDL cholesterol|1.31|1.22|mmol/L\nNon-HDL|4.11|4.64|mmol/L\nTriglycerides|1.56|1.74|mmol/L\nLDL, calculated|3.40|3.85|mmol/L"
+      ],
+      [
+        "Report note",
+        "Non-HDL cholesterol is the difference between total and HDL cholesterol. The laboratory does not assign an individual treatment target. The previous specimen was a fasting sample. Both sets of results were produced at this site."
+      ]
+    ]
+  },
+  {
+    "id": "lab04",
+    "province": "MB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Elm Crossing Health Centre",
+    "department": "Diagnostic services",
+    "title": "Urinalysis and microscopy",
+    "category": "lab",
+    "sections": [
+      [
+        "Macroscopic examination",
+        "Colour and clarity|Yellow, clear\nSpecific gravity|1.018\npH|6.0\nProtein|Negative\nBlood|Trace\nNitrite|Negative\nLeukocyte esterase|Negative"
+      ],
+      [
+        "Microscopic examination",
+        "Element|Count|Reference\nRed cells|1 / HPF|0 - 2\nWhite cells|2 / HPF|0 - 5\nSquamous cells|Few|Few"
+      ],
+      [
+        "Laboratory comment",
+        "The dipstick reaction for blood was weak. The red cell count on microscopy is within the stated interval. No cellular casts were seen. There is no separate microbiology result attached to this copy. Report released as final."
+      ]
+    ]
+  },
+  {
+    "id": "lab05",
+    "province": "SK",
+    "language": "en",
+    "layout": "report",
+    "facility": "Pale Grass District Laboratory",
+    "department": "Medical microbiology",
+    "title": "Urine culture, final identification",
+    "category": "lab",
+    "sections": [
+      [
+        "Clinical details",
+        "Midstream urine. Lower urinary tract symptoms noted on the accompanying form. No current antimicrobial was listed. This final report replaces the preliminary identification."
+      ],
+      [
+        "Final culture",
+        "Escherichia coli, greater than 100 x 10^6 CFU/L. No second significant isolate was reported."
+      ],
+      [
+        "Susceptibility summary",
+        "Agent|Interpretation\nAmpicillin|Resistant\nCefazolin|Susceptible\nNitrofurantoin|Susceptible\nTrimethoprim-sulfa|Susceptible"
+      ],
+      [
+        "Reporting note",
+        "Interpretations in the table apply to the urine isolate only. A blank entry in the cumulative record means the laboratory did not release a result for that agent. No further identification is pending."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "lab06",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Red Willow Regional Health",
+    "department": "Transfusion medicine",
+    "title": "Group and antibody screen",
+    "category": "lab",
+    "sections": [
+      [
+        "Pre-admission service",
+        "Encounter type|Day surgery\nSpecimen|EDTA blood\nPrior ABO on file|Yes\nSpecial requirements|None on record"
+      ],
+      [
+        "Serology",
+        "Test|Current result|Historical result\nABO group|A|A\nRhD type|Positive|Positive\nAntibody screen|Negative|Negative"
+      ],
+      [
+        "Blood bank comment",
+        "The current blood group agrees with the previous determination. No clinically significant unexpected red cell antibody was detected in this specimen. No units were reserved for this encounter. This copy summarizes the group and screen only. A compatibility tag is issued separately if blood components are released."
+      ]
+    ]
+  },
+  {
+    "id": "lab07",
+    "province": "QC",
+    "language": "fr",
+    "layout": "results",
+    "facility": "Laboratoire du Cap-de-Brume",
+    "department": "Biochimie clinique",
+    "title": "Bilan thyroïdien de contrôle",
+    "category": "lab",
+    "sections": [
+      [
+        "Renseignements cliniques",
+        "Suivi en médecine familiale. Le dossier du laboratoire indique une analyse antérieure de la TSH. Aucun changement de médication ne figure sur le formulaire transmis."
+      ],
+      [
+        "Résultats du sérum",
+        "Analyse|Résultat|Unité|Référence\nTSH|5,73 H|mUI/L|0,40 à 4,50\nT4 libre|14,2|pmol/L|10,0 à 22,0"
+      ],
+      [
+        "Commentaire du laboratoire",
+        "La concentration de TSH dépasse légèrement la limite supérieure de référence. La valeur antérieure était de 4,91 mUI/L. La T4 libre demeure dans les limites de référence. Les deux analyses proviennent du même prélèvement. Le présent compte rendu est définitif."
+      ]
+    ]
+  },
+  {
+    "id": "lab08",
+    "province": "BC",
+    "language": "en",
+    "layout": "report",
+    "facility": "Cove Elm Outpatient Laboratory",
+    "department": "Glycated proteins",
+    "title": "HbA1c and fasting plasma glucose",
+    "category": "lab",
+    "sections": [
+      [
+        "Outpatient follow-up",
+        "The submitted history indicates established diabetes. The stated fasting interval for the plasma specimen was ten hours. The whole blood specimen was received under a linked accession."
+      ],
+      [
+        "Current and previous results",
+        "Test|Current|Previous|Units\nHbA1c|6.8|7.2|%\nFasting glucose|6.4|7.1|mmol/L"
+      ],
+      [
+        "Comparability",
+        "Both HbA1c results were reported by this laboratory. Altered red cell survival can affect the relationship between HbA1c and the average blood glucose. No analytical interference was flagged on the current sample. The glucose value reflects a single time point."
+      ]
+    ]
+  },
+  {
+    "id": "lab09",
+    "province": "NB",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Centre régional de la Baie-Claire",
+    "department": "Protéines sériques",
+    "title": "Électrophorèse des protéines",
+    "category": "lab",
+    "sections": [
+      [
+        "Motif déclaré",
+        "Contrôle des protéines totales à la suite d’une élévation isolée. Sérum reçu du point de service communautaire. Aucun tracé antérieur dans le dossier régional."
+      ],
+      [
+        "Fractions",
+        "Fraction|Concentration|Unité\nAlbumine|42|g/L\nAlpha 1|3|g/L\nAlpha 2|8|g/L\nBêta|10|g/L\nGamma|14|g/L\nProtéines totales|77|g/L"
+      ],
+      [
+        "Interprétation",
+        "Le profil électrophorétique ne montre pas de pic monoclonal décelable. La répartition des fractions est conservée. Aucune immunofixation complémentaire ne figure au rapport. La courbe originale demeure accessible au laboratoire. La télécopie contient les résultats chiffrés et le commentaire final."
+      ]
+    ]
+  },
+  {
+    "id": "lab10",
+    "province": "AB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Copper Prairie Diagnostic Centre",
+    "department": "Endocrine chemistry",
+    "title": "Calcium balance, intact PTH",
+    "category": "lab",
+    "sections": [
+      [
+        "Referral laboratory",
+        "Outpatient monitoring panel. The linked serum and plasma specimens were reported together. The interval printed beside each result is the interval used at the performing site."
+      ],
+      [
+        "Mineral profile",
+        "Test|Result|Units|Interval\nCalcium|2.38|mmol/L|2.15 - 2.55\nAlbumin|41|g/L|35 - 50\nPhosphate|1.06|mmol/L|0.80 - 1.45\nIntact PTH|49|ng/L|15 - 70"
+      ],
+      [
+        "Comparison note",
+        "The previous parathyroid hormone value was measured at another site with a different assay. The system has suppressed the trend arrow for that result. This panel does not include an intraoperative measurement."
+      ]
+    ]
+  },
+  {
+    "id": "lab11",
+    "province": "PE",
+    "language": "en",
+    "layout": "form",
+    "facility": "East Inlet Community Hospital",
+    "department": "Immunology",
+    "title": "Hepatitis B immune status",
+    "category": "lab",
+    "sections": [
+      [
+        "Reason for testing",
+        "Occupational health record review. The submitted history records a completed course of immunization. The date of the last dose was not provided."
+      ],
+      [
+        "Serology",
+        "Marker|Result|Units\nAnti-HBs|86|IU/L\nHBsAg|Not ordered|\nTotal anti-HBc|Not ordered|"
+      ],
+      [
+        "Interpretive comment",
+        "The surface antibody concentration exceeds the reporting threshold of 10 IU/L. In the setting of a documented vaccine series this result is consistent with an immune response. Only the surface antibody was measured. This report does not establish whether there has been prior natural infection."
+      ]
+    ]
+  },
+  {
+    "id": "lab12",
+    "province": "ON",
+    "language": "en",
+    "layout": "results",
+    "facility": "East Pines Reference Service",
+    "department": "Public health virology",
+    "title": "Respiratory virus panel by PCR",
+    "category": "lab",
+    "sections": [
+      [
+        "Specimen summary",
+        "Nasopharyngeal specimen. The submitting location identifies this encounter as a community assessment. No outbreak number accompanies this specimen."
+      ],
+      [
+        "Molecular results",
+        "Target|Final result\nInfluenza A|Not detected\nInfluenza B|Not detected\nRespiratory syncytial virus|Not detected\nSARS-CoV-2|Not detected"
+      ],
+      [
+        "Interpretation",
+        "None of the four viral targets listed above was detected in the submitted material. The panel does not report other respiratory viruses. A negative result does not exclude infection. These findings apply only to the sample identified on this report. No additional component is pending."
+      ]
+    ]
+  },
+  {
+    "id": "lab13",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Centre de référence du Lac-des-Prés",
+    "department": "Sérologie spécialisée",
+    "title": "Sérologie de la maladie de Lyme",
+    "category": "lab",
+    "sections": [
+      [
+        "Objet de la transmission",
+        "Le laboratoire régional a transmis un sérum pour une recherche d’anticorps dirigés contre Borrelia burgdorferi. La date du début des symptômes ne figurait pas au dossier joint."
+      ],
+      [
+        "Résultat définitif",
+        "Le dépistage sérologique est non réactif. Le dossier ne comporte aucun résultat antérieur pour cet épisode. Le laboratoire ne signale aucune analyse complémentaire en attente."
+      ],
+      [
+        "Note au dossier",
+        "Un résultat négatif au début de la maladie ne permet pas à lui seul d’exclure une infection récente. L’interprétation dépend de la présentation clinique et du délai entre le début des symptômes et le prélèvement."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "lab14",
+    "province": "NL",
+    "language": "en",
+    "layout": "results",
+    "facility": "Breakwater Hill Health Centre",
+    "department": "Coagulation",
+    "title": "INR monitoring record",
+    "category": "lab",
+    "sections": [
+      [
+        "Standing laboratory order",
+        "The anticoagulant on file is warfarin. The clinic supplied a target INR of 2.0 to 3.0. The record does not include dose changes since the prior measurement."
+      ],
+      [
+        "Coagulation results",
+        "Test|Current|Previous\nINR|2.4|2.2\nProthrombin time|26.8 s|24.7 s"
+      ],
+      [
+        "Result review",
+        "The INR is shown without units. The current value falls within the target supplied for this encounter. The prothrombin time is reported in seconds. The previous measurement was performed at the same location. This fax contains laboratory values only. The anticoagulation clinic keeps a separate dosing record."
+      ]
+    ]
+  },
+  {
+    "id": "lab15",
+    "province": "BC",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Garry Inlet Screening Laboratory",
+    "department": "Colon screening programme",
+    "title": "Faecal immunochemical test (FIT)",
+    "category": "lab",
+    "sections": [
+      [
+        "Screening episode",
+        "A single sample was received through the community screening programme. It was accepted for analysis and matched to the open screening episode."
+      ],
+      [
+        "Test outcome",
+        "Faecal immunochemical test|Negative\nSpecimen status|Satisfactory\nReport status|Final"
+      ],
+      [
+        "Interpretation",
+        "The concentration of human haemoglobin was below the programme threshold for a positive screen. A negative screening test does not exclude a colorectal lesion. The screening pathway applies to people without symptoms. The programme records follow-up correspondence separately. No endoscopy findings are included with this report."
+      ]
+    ]
+  },
+  {
+    "id": "lab16",
+    "province": "NB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Marsh Head Regional Labs",
+    "department": "Clinical microbiology",
+    "title": "Enteric pathogen screen",
+    "category": "lab",
+    "sections": [
+      [
+        "Submission",
+        "Community stool specimen. The history supplied by the clinic notes diarrhoea of short duration. The laboratory received no travel history with this submission."
+      ],
+      [
+        "Molecular findings",
+        "Target group|Result\nCampylobacter species|Not detected\nSalmonella species|Not detected\nShigella / EIEC|Not detected\nShiga toxin genes|Not detected"
+      ],
+      [
+        "Panel scope",
+        "The bacterial targets shown in the table were not detected. The result does not address parasites, viruses or other organisms outside this panel. No separate parasite examination is recorded for this accession. The laboratory has released all components in the current panel."
+      ]
+    ]
+  },
+  {
+    "id": "lab17",
+    "province": "YT",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Blue Ridge Trail Health Centre",
+    "department": "Referral testing desk",
+    "title": "Specimen exception notice",
+    "category": "lab",
+    "sections": [
+      [
+        "Status",
+        "The community collection site forwarded a specimen for a complete blood count. The accession was closed without a reportable result. The requisition was legible but the tube label could not be reconciled with the submission."
+      ],
+      [
+        "Affected tests",
+        "Haematology profile|Cancelled\nPlatelet count|Cancelled\nDifferential|Cancelled"
+      ],
+      [
+        "Follow-up record",
+        "The collection site has received a separate exception message. No numerical results were released and the standing order remains open. Please review this notice with the ordering service. A later specimen will be assigned its own accession. This notice is the only document attached."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "lab18",
+    "province": "NS",
+    "language": "en",
+    "layout": "report",
+    "facility": "Atlantic Cove Medical Centre",
+    "department": "Immunochemistry",
+    "title": "Coeliac serology panel",
+    "category": "lab",
+    "sections": [
+      [
+        "Clinical information",
+        "Initial coeliac screen. Dietary status at the time of testing was not supplied. No prior antibody result was available in the regional record."
+      ],
+      [
+        "Immunoglobulin results",
+        "Analysis|Result|Unit|Reference\nTotal IgA|1.74|g/L|0.70 - 4.00\ntTG IgA|1.2|U/mL|Less than 7"
+      ],
+      [
+        "Laboratory interpretation",
+        "Tissue transglutaminase IgA is negative. The serum IgA concentration is within the reference interval. A gluten restricted diet can reduce the sensitivity of this screen. The laboratory did not issue a separate IgG result. This final report includes the total IgA measurement."
+      ]
+    ]
+  },
+  {
+    "id": "lab19",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Tamarack Bend District Hospital",
+    "department": "Biochemistry services",
+    "title": "Corrected chemistry result",
+    "category": "lab",
+    "sections": [
+      [
+        "Amended laboratory report",
+        "An interface mapping error affected the bicarbonate field on the first transmission. The value displayed in the chloride field was also incorrect. This amended copy supersedes the earlier chemistry panel."
+      ],
+      [
+        "Verified values",
+        "Test|Value|Units|Status\nSodium|141|mmol/L|Unchanged\nPotassium|4.1|mmol/L|Unchanged\nChloride|104|mmol/L|Corrected\nBicarbonate|26|mmol/L|Corrected"
+      ],
+      [
+        "Notification record",
+        "The laboratory contacted the ordering office by telephone. A read back of the corrected values was documented. The accession number has not changed. Both versions remain visible in the laboratory audit trail. Please review the corrected fields before updating the office record."
+      ]
+    ],
+    "hold": true,
+    "cover": true
+  },
+  {
+    "id": "lab20",
+    "province": "SK",
+    "language": "en",
+    "layout": "results",
+    "facility": "West Grange Community Laboratory",
+    "department": "Therapeutic drug monitoring",
+    "title": "Serum lithium, routine monitoring",
+    "category": "lab",
+    "sections": [
+      [
+        "Specimen information",
+        "The clinic recorded an interval of twelve hours between the last dose and collection. No recent dose adjustment was reported. The current sample was accepted without an interference flag."
+      ],
+      [
+        "Current and prior values",
+        "Test|Current|Prior|Units\nLithium|0.71|0.68|mmol/L\nCreatinine|83|86|umol/L\nSodium|138|139|mmol/L"
+      ],
+      [
+        "Laboratory comment",
+        "The prior result was reported by the same laboratory. Timing of the earlier draw was not available for comparison. The individual therapeutic target depends on the indication and the phase of treatment. No dose recommendation is included in this report."
+      ]
+    ]
+  },
+  {
+    "id": "lab21",
+    "province": "ON",
+    "language": "en",
+    "layout": "report",
+    "facility": "Black Spruce Hospital Laboratory",
+    "department": "Gastrointestinal pathology",
+    "title": "Colon polypectomy, final diagnosis",
+    "category": "pathology",
+    "sections": [
+      [
+        "Clinical history",
+        "Screening colonoscopy. Two small polyps were submitted in separate containers. The endoscopy note records complete removal of both lesions."
+      ],
+      [
+        "Specimens",
+        "A|Ascending colon|4 mm polyp\nB|Sigmoid colon|3 mm polyp"
+      ],
+      [
+        "Microscopic diagnosis",
+        "A. Tubular adenoma with low grade dysplasia. No high grade dysplasia or invasive carcinoma identified.\nB. Hyperplastic polyp. No dysplasia identified."
+      ],
+      [
+        "Comment",
+        "The ascending colon specimen is fragmented. The resection margin cannot be assessed. The sections from the sigmoid specimen show serration confined to the superficial portion of the crypts. Both parts are included in this final report."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "lab22",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Harbour Fir Screening Centre",
+    "department": "Gynaecologic cytology",
+    "title": "Cervical screening, follow-up Pap",
+    "category": "pathology",
+    "sections": [
+      [
+        "Reason for examination",
+        "Follow-up of a previous screen positive for a high risk HPV type other than 16 or 18. The current sample is a clinician collected liquid based cervical specimen."
+      ],
+      [
+        "Specimen assessment",
+        "Site|Cervix and endocervix\nAdequacy|Satisfactory for evaluation\nTransformation zone|Component present"
+      ],
+      [
+        "Interpretation",
+        "Negative for intraepithelial lesion or malignancy. Mild reactive cellular changes are present in a background of inflammation."
+      ],
+      [
+        "Report scope",
+        "The original HPV result was recorded on a separate accession. No repeat HPV result is included with this cytology interpretation. Programme correspondence will follow independently."
+      ]
+    ]
+  },
+  {
+    "id": "lab23",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Centre hospitalier du Pont-Frais",
+    "department": "Anatomopathologie",
+    "title": "Polype endométrial, exérèse",
+    "category": "pathology",
+    "sections": [
+      [
+        "Données cliniques",
+        "Polype de la cavité utérine visualisé lors d’une hystéroscopie. La demande indique un prélèvement ciblé de la lésion et un échantillon séparé de l’endomètre adjacent."
+      ],
+      [
+        "Description macroscopique",
+        "A. Plusieurs fragments polypoïdes brun pâle mesurant ensemble 1,4 cm.\nB. Fragments irréguliers de tissu rosé mesurant ensemble 0,6 cm."
+      ],
+      [
+        "Diagnostic final",
+        "A. Polype endométrial bénin. Les glandes sont de calibre variable dans un stroma fibreux contenant des vaisseaux à paroi épaisse.\nB. Endomètre sans hyperplasie ni atypie. Aucun signe de malignité dans le matériel examiné. Les deux prélèvements concordent avec les renseignements fournis."
+      ]
+    ]
+  },
+  {
+    "id": "lab24",
+    "province": "AB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Riverstone Fields Regional Hospital",
+    "department": "Dermatopathology",
+    "title": "Skin excision, left upper back",
+    "category": "pathology",
+    "sections": [
+      [
+        "Clinical findings",
+        "A slowly enlarging pigmented macule with an irregular border was removed in its entirety. The specimen is an unoriented ellipse of skin measuring 22 x 11 x 5 mm. A brown lesion measures 6 mm across."
+      ],
+      [
+        "Diagnosis",
+        "Lentiginous compound melanocytic naevus with mild architectural disorder. The peripheral and deep margins are clear in the sections examined."
+      ],
+      [
+        "Microscopy",
+        "Small nests of melanocytes extend along the junction and mature with depth. There is mild superficial fibrosis and a sparse lymphocytic infiltrate. No dermal mitoses or confluent upward spread are identified. There is no evidence of melanoma."
+      ]
+    ]
+  },
+  {
+    "id": "lab25",
+    "province": "SK",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Prairie Finch Regional Pathology",
+    "department": "General surgical service",
+    "title": "Cholecystectomy specimen",
+    "category": "pathology",
+    "sections": [
+      [
+        "History provided",
+        "Recurrent right upper quadrant pain and gallstones. Elective laparoscopic cholecystectomy. The operative note records no additional specimen."
+      ],
+      [
+        "Gross examination",
+        "An intact gallbladder measures 8.1 cm in length. The mucosa is finely granular. There are several yellow calculi measuring up to 1.2 cm. No mass lesion is apparent."
+      ],
+      [
+        "Histologic findings",
+        "The wall shows chronic inflammation, fibrosis and scattered mucosal outpouchings. The cystic duct margin is unremarkable. Neither dysplasia nor carcinoma is identified."
+      ],
+      [
+        "Final diagnosis",
+        "Gallbladder with chronic cholecystitis and cholelithiasis. The microscopic findings support the clinical impression."
+      ]
+    ]
+  },
+  {
+    "id": "lab26",
+    "province": "MB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Ash Crossing Diagnostic Services",
+    "department": "Digestive disease pathology",
+    "title": "Upper endoscopy, tissue examination",
+    "category": "pathology",
+    "sections": [
+      [
+        "Clinical information",
+        "Persistent dyspepsia. Endoscopy showed patchy erythema in the antrum. The oesophagus appeared normal. The accompanying endoscopy note identifies two specimen sites."
+      ],
+      [
+        "Material received",
+        "Part A|Gastric antrum|Three fragments\nPart B|Gastric body|Two fragments"
+      ],
+      [
+        "Microscopic findings",
+        "A. Antral mucosa with mild chronic inactive gastritis. No intestinal metaplasia or dysplasia.\nB. Oxyntic mucosa with no significant histologic abnormality."
+      ],
+      [
+        "Special stain",
+        "Helicobacter organisms are not identified in the examined material. No features of malignancy are seen in either part. This final diagnosis covers both specimens submitted at the procedure."
+      ]
+    ]
+  },
+  {
+    "id": "lab27",
+    "province": "NL",
+    "language": "en",
+    "layout": "report",
+    "facility": "Outer Cove Hospital Centre",
+    "department": "Breast pathology service",
+    "title": "Breast core biopsy, biomarker addendum",
+    "category": "pathology",
+    "sections": [
+      [
+        "Reason for addendum",
+        "Ancillary studies on the left breast core are now complete. The previously issued diagnosis of invasive carcinoma of no special type remains unchanged. The lesion was sampled at the nine o’clock position."
+      ],
+      [
+        "Predictive markers",
+        "Marker|Interpretation|Finding\nER|Positive|95%, strong\nPR|Positive|65%, moderate\nHER2 IHC|Negative|Score 1+"
+      ],
+      [
+        "Reporting comment",
+        "The staining controls are satisfactory. The percentages refer to nuclei in the invasive component. The results apply to the submitted core material. This addendum accompanies the original diagnostic report and has been flagged for review by the treating team."
+      ]
+    ],
+    "hold": true,
+    "cover": true,
+    "continuation": [
+      [
+        "Linked diagnostic report",
+        "Left breast, core samples. Invasive carcinoma of no special type. The longest uninterrupted focus of invasive tumour measures 7 mm in this material. The provisional histologic grade is 2."
+      ],
+      [
+        "Histologic score",
+        "Component|Score\nTubule formation|3\nNuclear pleomorphism|2\nMitotic count|1\nTotal|6 of 9"
+      ],
+      [
+        "Additional findings",
+        "No definite lymphovascular invasion is identified. No in situ component is seen in the sections examined. The extent of the lesion and the surgical margins cannot be determined on this core sample. The biomarker results appear on the accompanying addendum."
+      ]
+    ]
+  },
+  {
+    "id": "lab28",
+    "province": "NS",
+    "language": "en",
+    "layout": "report",
+    "facility": "Dune Head Medical Laboratory",
+    "department": "Diagnostic cytology",
+    "title": "Left pleural fluid",
+    "category": "pathology",
+    "sections": [
+      [
+        "Clinical history",
+        "Pleural effusion of uncertain cause. The submitted clinical summary indicates a recent admission with shortness of breath. No concurrent tissue specimen accompanies this sample."
+      ],
+      [
+        "Specimen assessment",
+        "Source|Left pleural space\nMaterial|Pale yellow fluid\nCellularity|Adequate\nCell block|Available"
+      ],
+      [
+        "Microscopic interpretation",
+        "Negative for malignant cells. Reactive mesothelial cells, macrophages and mixed inflammatory cells are present. A few small cohesive groups show smooth nuclear contours and evenly distributed chromatin. The cell block shows similar findings."
+      ],
+      [
+        "Comment",
+        "This interpretation applies to the submitted fluid. The cause of the effusion cannot be determined from the cells present."
+      ]
+    ]
+  },
+  {
+    "id": "lab29",
+    "province": "BC",
+    "language": "en",
+    "layout": "report",
+    "facility": "Woodfern District Hospital",
+    "department": "Fine needle aspiration service",
+    "title": "Thyroid nodule, right lower pole",
+    "category": "pathology",
+    "sections": [
+      [
+        "Clinical indication",
+        "A dominant right lower pole thyroid nodule measures 21 mm on the accompanying imaging summary. The clinical service requests assessment of the solid component."
+      ],
+      [
+        "Cytologic adequacy",
+        "The material is satisfactory for evaluation. There are groups of bland follicular cells arranged in flat sheets with a background of abundant colloid and scattered macrophages."
+      ],
+      [
+        "Final interpretation",
+        "Benign follicular nodule with cystic change. Bethesda category II. No papillary type nuclear features are seen in this sample."
+      ],
+      [
+        "Correlation",
+        "The impression applies to the sampled right lower pole nodule. No material from the smaller left sided nodule was submitted."
+      ]
+    ]
+  },
+  {
+    "id": "lab30",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Centre médical de la Rivière-Pâle",
+    "department": "Pathologie digestive",
+    "title": "Appendice, examen anatomopathologique",
+    "category": "pathology",
+    "sections": [
+      [
+        "Indication opératoire",
+        "Douleur de la fosse iliaque droite avec épaississement de la paroi appendiculaire à l’imagerie. Appendicectomie par laparoscopie."
+      ],
+      [
+        "Examen macroscopique",
+        "Longueur|7,2 cm\nDiamètre maximal|1,1 cm\nSurface séreuse|Terne avec dépôt fibrineux\nPerforation visible|Non"
+      ],
+      [
+        "Examen microscopique",
+        "La paroi de l’appendice présente un infiltrat inflammatoire aigu qui traverse la musculeuse et atteint la séreuse. La marge proximale est viable. Les coupes examinées ne montrent aucune lésion tumorale."
+      ],
+      [
+        "Conclusion",
+        "Appendicite aiguë suppurée avec périappendicite. Aucune perforation identifiable à l’examen de la pièce. Le compte rendu regroupe l’examen macroscopique et le diagnostic définitif."
+      ]
+    ]
+  }
+]

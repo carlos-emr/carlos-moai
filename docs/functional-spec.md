@@ -52,33 +52,46 @@ For filing, show the original page viewer beside the proposed chart, category, s
 
 **DOC-06 · Inference.** A language model may propose a category, short title and field candidates with page evidence. Model choice, field instructions, category definitions, output limits and sampling settings are versioned per clinic. Allow a local model or a clinic-approved service with an explicit data boundary. An OCR-only or rules-only profile remains usable without a model. Validate structured responses, discard unsupported assertions and treat document text as untrusted data. The model receives no credentials, tools, provider directory or candidate charts. A model's self-reported confidence cannot authorize a write.
 
+**DOC-07 · Non-chart mail.** Check each page for unsolicited promotions, routine office mail and contrary patient evidence. Flag likely junk separately from the configured chart categories. A patient record with competing promotional or administrative signals stays with staff as uncertain. Retain the entire packet and explain the evidence by page. Do not delete, suppress, acknowledge, route or file an item based on this classification. Keep the suggestion sealed during shadow review. Compare the observed mail class independently of a file or hold decision. Track missed junk and false junk flags in the [Canadian fax benchmark](benchmark.md).
+
 ## 4. Describe the submission
 
-**CAT-01.** Select one primary category by the document's purpose. Distinguish a request for a service from its result. Prefer a final specialist report over a transmission cover letter. Show competing choices when the evidence is ambiguous. Preserve the neutral fallback *Miscellaneous* for unknown material and require review. Site mappings translate these semantic keys to enabled target types.
+**CAT-01.** Select one primary category by the document's purpose using the source's configured vocabulary. Distinguish a request for a service from its result. Prefer a final specialist report over a transmission cover letter. Show competing choices when the evidence is ambiguous. Display **Unclassified** and require review when the purpose is unclear. This state has no target type.
 
 Use the source and category to select a single [document profile](modules.md). Show the selected workflow, clinic policy and reason. A missing match, mixed packet or disputed category stays with staff. Correcting the category refreshes the actions before any approval. A verified filing stays intact if its classification is later corrected.
 
-| Category key | Identifying purpose | Example office title |
+### CARLOS defaults
+
+New CARLOS sites start with the [nine patient document types](../defaults/carlos/document-types.json). Each key initially maps to the identically spelled CARLOS value. Use the same vocabulary for extraction, structured tags, staff choices, shadow comparisons and live plans. The [adapter](carlos.md) checks the clinic's actual types. Other adapters supply their own defaults.
+
+| Category key and CARLOS type | Identifying purpose | Example office title |
 | --- | --- | --- |
 | `lab` | Laboratory analytes and results | Haematology panel |
-| `pathology` | Tissue or cytology interpretation | Skin biopsy report |
-| `radiology` | Imaging report | Left wrist radiograph |
-| `diagnostics` | Other completed diagnostic study | Ambulatory ECG report |
 | `consult` | Specialist assessment returned to the office | Neurology consultation |
+| `insurance` | Benefits, coverage or insurer form | Disability benefits form |
+| `legal` | Legal correspondence | Counsel correspondence |
+| `oldchart` | Transfer of historical records | Prior chart transfer |
+| `radiology` | Completed imaging report | Left wrist radiograph |
+| `pathology` | Tissue or cytology interpretation | Skin biopsy report |
+| `others` | Recognizable patient document outside the configured specific types | Appointment confirmation |
+| `photo` | Clinical image received for a chart | Submitted photograph |
+
+### Optional clinic categories
+
+Clinics can add distinctions such as the following through configuration. Enable each explicitly with a verified mapping for any filing action. An unmapped tag or a missing destination requires review. Never change the category to `others` to bypass a missing mapping.
+
+| Example key | Identifying purpose | Example office title |
+| --- | --- | --- |
+| `diagnostics` | Other completed diagnostic study | Ambulatory ECG report |
 | `referral` | Request to another clinician or program | Referral to dermatology |
 | `requisition` | Order for an investigation | Ultrasound requisition |
 | `pharmacy` | Pharmacy communication or renewal request | Pharmacy clarification |
 | `request` | Administrative action or information sought | Request for records |
 | `consent` | Permission, release or withdrawal | Release of records consent |
-| `insurance` | Benefits, coverage or insurer form | Disability benefits form |
-| `legal` | Legal correspondence | Counsel correspondence |
-| `oldchart` | Transfer of historical records | Prior chart transfer |
 | `notification` | Notice of an event or status | Appointment notice |
-| `photo` | Clinical image received for a chart | Submitted photograph |
 | `advertisement` | Promotional or general vendor material | Product bulletin |
-| `miscellaneous` | Purpose unclear or outside mapped types | Document for review |
 
-**CAT-02.** Each category configures its label, selection guidance, required evidence, title rule, fallback title, optional extra recipient and automation eligibility. An enabled mapping must resolve to exactly one active target type. Missing, ambiguous or inactive mappings stop the affected filing. Do not create categories automatically. Advertisements and patient-free correspondence stay in the office queue for disposition. Legal, historical, photo and uncertain material require review by default.
+**CAT-02.** Each category configures its label, selection guidance, required evidence, title rule, fallback title, optional extra recipient and automation eligibility. Use the label as the fallback title unless configured otherwise. An enabled mapping must resolve to exactly one active target type. Missing, ambiguous or inactive mappings stop the affected filing. Do not create categories automatically. Advertisements and patient-free correspondence stay in the office queue for disposition. Legal, historical, photo and `others` documents require review by default. Classification alone never enables filing.
 
 **CAT-03.** Use a concise factual title from the document, with no patient identifiers, conclusions, urgency claims or invented detail. The order of preference is a confirmed staff edit, validated tag, evidence-backed title, then configured default. Trim whitespace, enforce the adapter's length limit and show any needed shortening for approval. Use the documented service or observation date when unambiguous. Keep report date and receipt time separate. A required but unresolved date requires staff input.
 

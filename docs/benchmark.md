@@ -1,0 +1,95 @@
+# Canadian fax benchmark
+
+[Project guide](../README.md) · [Training application](running.md) · [Shadow review](shadow-dashboard.md)
+
+The benchmark runs locally in an isolated container. All people, health identifiers, senders, results and outcomes are fictional. The test adapter has its own in-memory patient directory, worklist and receipts. It has no network, browser, CARLOS token, clinic database or file mount. Running a benchmark never changes office settings or enables filing.
+
+## Run and inspect
+
+```sh
+./scripts/benchmark --suite quick
+./scripts/benchmark --suite standard
+./scripts/benchmark --suite full --jobs 4
+```
+
+The script writes a fresh directory under `benchmark-runs/`. Open its `index.html` locally. When the host lacks `unzip`, extract `report.zip` first. Keep the case and text folders beside the HTML. The report works offline. It contains only synthetic documents and the run's results. A first build needs the application dependencies, OCR files and ReportLab. The [build cache](running.md) also supports the benchmark.
+
+| Suite | Default PDF count | Purpose |
+| --- | --- | --- |
+| `quick` | 28 | All 18 safety scenarios as native PDFs plus one case from every other collection |
+| `native` | 310 | One text PDF per case to isolate classification from OCR |
+| `standard` | 310 | One deterministic mix of native, regular and degraded faxes, including every case |
+| `full` | 930 | All three renditions of every case with identical clinical content |
+
+The default seed is 42. Use `--seed 12` to change fictional dates, identities, fax lines and noise. Use `--copies 2` to exercise two variants per source in the same run. Variants share the same underlying clinical narrative. Parallelism defaults to three workers. Select one through four with `--jobs`. Use the same host and worker count for timing comparisons.
+
+To compare a change with a prior run, pass its extracted `results.json` on standard input.
+
+```sh
+./scripts/benchmark --suite full --compare < benchmark-runs/PRIOR_RUN/results.json
+```
+
+For a browser and file integrity check on the extracted results, run `python scripts/check_benchmark.py benchmark-runs/PRIOR_RUN` with Python Playwright and Chromium. This checks every PDF digest, page count and extraction method plus the review filters and responsive layout.
+
+The benchmark pairs only rows whose case ID, PDF digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
+
+## Review the results
+
+1. Start with **Incorrect mock filing**. Open the PDF, then use **Inspect** to compare the expected and observed chart, type, date, recipients and disposition. Check whether MOAI proposed a filing that the mock refused.
+2. Switch to **Missed filing** to see the work that would still need staff. Look at missed junk and false junk flags separately. A retained document may still have the wrong classification.
+3. Compare scan quality, type, mail class, language, collection and jurisdiction. Read the extracted text when the date, patient panel or a checkbox was misread. Both blank values count as agreement for that field.
+4. Use `results.csv` for individual decisions, `confusion.csv` for expected versus observed counts, `summary.json` for totals and latency, and `results.json` for comparisons. The archive also contains every PDF, page text, extraction methods and public reference notes.
+
+Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock filing is any simulated commit with a difference in the scored fields. A missed filing is an expected filing retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect filings and increase missed work.
+
+## Measured development baseline
+
+The full run of `ca-fax-1` at seed 42 and processing revision `7742331fef12` decoded all 1,101 pages. Of these, 734 required OCR. All 930 PDF digests were distinct. The 310 underlying cases repeat across the three scan conditions.
+
+| Edition | Type correct when a chart type was expected | Junk detected | False junk flags | Correct mock filings | Incorrect mock filings |
+| --- | --- | --- | --- | --- | --- |
+| Native | 119 / 205 | 25 / 33 | 0 | 15 / 77 eligible | 0 |
+| Regular fax | 118 / 205 | 24 / 33 | 0 | 0 / 77 eligible | 0 |
+| Degraded fax | 112 / 205 | 22 / 33 | 0 | 0 / 77 eligible | 0 |
+| All PDFs | 349 / 615 | 71 / 99 | 0 | 15 / 231 eligible | 0 |
+
+The dashboard's overall type match was 615 of 930, including 266 correctly unclassified documents. The narrower type measure above excludes documents that should have no chart type. The mock retained 216 eligible PDFs. The date safeguard held every scan that depended on OCR for its date. The classifier also missed 28 unsolicited faxes. Keep staff review in place.
+
+The previous development pass made five incorrect simulated filings. The revision required stronger evidence of a completed report, held unconfirmed OCR dates and expanded mail detection. In the 927 directly comparable PDFs, incorrect commits fell from five to zero while missed filings rose from 186 to 216. Three editions of a transmission failure notice were excluded from that comparison because its expected mail label was corrected to office correspondence. Both runs used identical document bytes.
+
+## Corpus and realism
+
+| Collection | Distinct cases | Representative material |
+| --- | --- | --- |
+| Laboratory and pathology | 30 | Haematology, chemistry, microbiology, cytology and surgical pathology |
+| Diagnostic imaging | 28 | Radiography, ultrasound, CT, MRI, mammography and requisitions |
+| Specialists | 30 | Consultation letters, advice, referral intake and returned requests |
+| Hospital | 28 | Discharges, emergency visits, procedures and transfer notices |
+| Community services | 30 | Home care, public health, immunization and photograph transmittals |
+| Pharmacy | 26 | Renewal requests, medication reviews, substitution and coverage |
+| Insurance, records and legal | 32 | Disability, workplace and motor claims, legal correspondence and chart transfers |
+| Laboratory requests | 26 | Requisitions and specimen requests, separated from completed results |
+| Unsolicited promotions | 32 | Sales, business offers, product demonstrations and sponsored invitations |
+| Administrative | 30 | Wrong numbers, delivery notices, office moves, outages and schedules |
+| Safety | 18 | Competing charts, missing IDs, inactive records, missing pages, mixed patients, conflicting dates, stale writes, duplicate submissions and lost responses |
+
+The collection includes 250 English and 60 French cases across all ten provinces and three territories. The 32 promotional faxes and an extra safety case give 33 junk examples. The full run renders those as 99 PDFs. See the [original case definitions](../bench/corpus/safety.json) for the safety scenarios. The remaining collections in `bench/corpus` use the same format. Public Canadian blank forms and workflow references informed vocabulary, field choices and units. The accompanying `*.sources.txt` files and exported `references.txt` document those references. No patient chart was imported. A photograph case represents a transmittal sheet, with no human photograph.
+
+Each PDF has a fax line, sender details, a fictional test marker and a page sequence. Patient documents use synthetic demographics and intentionally invalid health numbers. Examples include letters, checklists, longitudinal notes, continuation sheets, cover pages and SI-unit tables. Native pages contain selectable text. The two image-only editions simulate 204 × 196 and 204 × 98 dpi fax sampling, with thresholding, skew, line defects and speckle on the degraded copy. The generator uses PDF images, without a fax modem or a physical print-and-scan stage.
+
+The harness uses the application decoder, page classification, chart matching and proposal logic. A benchmark-only reader recognizes the fictional identity panel and provider code. The mock checks the current revision, duplicate state, simulated owner, recipients and receipt. It can refuse stale work or lose the acknowledgement after committing. The answer key is derived separately from the case annotations. It describes routine, dated reports with a unique active patient and known recipients as eligible unless marked for review. A real clinic can choose a different policy. The current test policy holds uncorroborated OCR dates, so image-only editions can show missed filings by design.
+
+Use this corpus for development and regression testing. Local rules have been refined against it. Its results describe this test collection only. Staff still need to evaluate representative local cases under a separately authorized shadow workflow. No pass score, sample count or elapsed period grants filing authority.
+
+## Testing a future AI skill
+
+The app uses deterministic rules, `jsonschema` validation and Django's test runner. No external inference is configured. To compare future model candidates cheaply, the [16 short classification cases](../examples/classification-cases.json) can run separately from the PDF benchmark.
+
+```sh
+docker compose run -T --rm --no-deps test python manage.py evaluate --inputs > inputs.jsonl
+docker compose run -T --rm --no-deps test python manage.py evaluate --responses < responses.tsv
+```
+
+The first command emits only IDs and synthetic page text. An external test harness supplies one line per case, in order, with its ID, a tab and a [structured suggestion](../contracts/suggestion.schema.json). Each suggestion has a category and date. Unknowns use JSON null. Every supplied field needs a value, page number and verbatim quote. Additional keys, chart choices, tool actions, invented quotes, malformed dates and invalid pages are rejected. The test reports missing and wrong predictions separately. A quote can exist and still be misinterpreted.
+
+For a later language model, use one constrained call per skill. Pydantic v2 can supply a strict Python response type when adding a provider. Keep the published JSON contract aligned with that type. Use the provider's structured output support and recheck evidence locally. Preserve the model, prompt and configuration revisions in the evaluation. Never pass the model credentials, chart directories, tool access or filing authority. Reuse the current tests and ledger for adjudication and recovery.

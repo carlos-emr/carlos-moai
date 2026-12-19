@@ -1,0 +1,771 @@
+[
+  {
+    "id": "con01",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Hearthwater Heart Institute",
+    "department": "Ambulatory cardiology",
+    "title": "Arrhythmia clinic consultation",
+    "category": "consult",
+    "sections": [
+      [
+        "Recurrent palpitations",
+        "Thank you for asking me to see this patient for rapid, regular heartbeats lasting a few minutes at a time. Two episodes occurred while sitting quietly at work. There is no associated chest pressure or syncope. There is no family history of sudden death."
+      ],
+      [
+        "Findings",
+        "BP 124/76 mm Hg. Pulse 68 and regular. Heart sounds normal. No murmur. ECG in clinic shows sinus rhythm with a normal PR interval. A short run of atrial tachycardia was recorded on the ambulatory monitor. Both symptom markers correlated with sinus rhythm."
+      ],
+      [
+        "Opinion",
+        "We discussed the difference between the incidental run and the symptoms reported. A longer recording may be helpful if episodes become more frequent. No change to medication today. The clinic will arrange follow-up after the event monitor is returned."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "con02",
+    "province": "BC",
+    "language": "en",
+    "layout": "report",
+    "facility": "Cedar Inlet Specialty Centre",
+    "department": "Kidney care",
+    "title": "Renal outpatient follow-up",
+    "category": "consult",
+    "sections": [
+      [
+        "Clinical update",
+        "Seen in follow-up for moderately reduced kidney function. Home blood pressure readings have been consistent. No new ankle swelling or urinary complaints. The medication list was reconciled with the pharmacy printout. Appetite and energy are unchanged."
+      ],
+      [
+        "Trend",
+        "Parameter|Previous|Current|Units\neGFR|47|49|mL/min/1.73 m²\nPotassium|4.6|4.4|mmol/L\nUrine ACR|12|9|mg/mmol"
+      ],
+      [
+        "Assessment and recommendations",
+        "Kidney function has remained stable over the past year. Albuminuria is still present. We reviewed the sick day plan and use of over-the-counter anti-inflammatory drugs. I will arrange repeat blood and urine testing before the next renal visit in six months. Please continue to review home pressures in primary care."
+      ]
+    ],
+    "age": 64
+  },
+  {
+    "id": "con03",
+    "province": "AB",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Prairie Loom Digestive Health",
+    "department": "Gastroenterology",
+    "title": "Telephone advice record",
+    "category": "consult",
+    "sections": [
+      [
+        "Question from primary care",
+        "Persistent bloating with alternating bowel habit. Would repeat colonoscopy be helpful after a complete examination two years ago? There is no reported weight loss, rectal bleeding or family history of bowel cancer."
+      ],
+      [
+        "Information reviewed",
+        "Prior endoscopy reached the caecum with good preparation. No polyps were removed. Haemoglobin and ferritin are within the local reference intervals. No recent stool studies are available."
+      ],
+      [
+        "Advice given by phone",
+        "On the history relayed today, the bowel pattern may be functional. We discussed reviewing dietary triggers and checking whether coeliac testing has already been done. A change in symptoms would warrant reassessment. This was a clinician-to-clinician discussion. The patient was not examined and no appointment was booked."
+      ]
+    ]
+  },
+  {
+    "id": "con04",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Blue Quill Medical Group",
+    "department": "Endocrinology",
+    "title": "eConsult exchange - case completed",
+    "category": "consult",
+    "sections": [
+      [
+        "Clinical question",
+        "There is a slight rise in TSH with a normal free T4. The person reports fatigue after a recent illness. Is a visit needed before repeating the thyroid studies?"
+      ],
+      [
+        "Specialist response",
+        "I reviewed the two sets of results supplied. The most recent TSH is 5.8 mIU/L and free T4 is 14 pmol/L. The previous TSH was within range. A single borderline elevation during recovery may be temporary. We discussed repeating both tests once well, with the clinical history and medication list available for comparison."
+      ],
+      [
+        "Closure note",
+        "The primary care team has acknowledged the response and will arrange follow-up testing. No further information is outstanding. This copy records the completed exchange."
+      ]
+    ]
+  },
+  {
+    "id": "con05",
+    "province": "SK",
+    "language": "en",
+    "layout": "report",
+    "facility": "Four Grain Orthopaedic Centre",
+    "department": "Hip and knee service",
+    "title": "Initial assessment - knee pain",
+    "category": "consult",
+    "sections": [
+      [
+        "Presenting difficulty",
+        "Medial knee pain now limits walking on uneven ground and climbing stairs. There has been no locking or recent injury. A course of supervised exercise produced some improvement. The patient continues to work with occasional modified duties."
+      ],
+      [
+        "Examination and films",
+        "Mild varus alignment, correctable with valgus stress. Motion from 5 to 115 degrees. Tender along the medial joint line. No effusion. Weight-bearing films show narrowing of the medial compartment with small marginal osteophytes."
+      ],
+      [
+        "Discussion",
+        "We reviewed the expected course and the range of non-operative options. The patient would prefer to try an unloading brace before considering joint replacement. The orthotist will contact the patient. We will reassess function after the trial."
+      ]
+    ],
+    "cover": true,
+    "age": 68
+  },
+  {
+    "id": "con06",
+    "province": "MB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Red Elm Ambulatory Offices",
+    "department": "Rheumatology",
+    "title": "Consultation letter - hand stiffness",
+    "category": "consult",
+    "sections": [
+      [
+        "History",
+        "I saw this patient about stiffness across both hands for eight months. This is brief on waking and worse after repetitive tasks. Rings sometimes feel tight in the evening. There is no history of a persistently swollen joint, rash or eye inflammation."
+      ],
+      [
+        "Examination",
+        "There are firm enlargements of several distal finger joints. Grip is preserved. No synovitis was evident at the wrists or metacarpophalangeal joints. CRP is 2 mg/L. Rheumatoid factor and anti-CCP were reported as negative."
+      ],
+      [
+        "Impression",
+        "The pattern is more suggestive of hand osteoarthritis than active inflammatory arthritis. We reviewed joint protection and adaptive aids. An occupational therapy visit has been arranged. I would be happy to review again if persistent soft tissue swelling appears."
+      ]
+    ]
+  },
+  {
+    "id": "con07",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Pavillon du Canal Bleu",
+    "department": "Neurologie adulte",
+    "title": "Compte rendu de consultation en neurologie",
+    "category": "consult",
+    "sections": [
+      [
+        "Motif",
+        "Évaluation de céphalées pulsatiles qui surviennent trois ou quatre fois par mois. Les accès durent plusieurs heures et sont souvent accompagnés de nausées et de photophobie. Il n’y a ni perte de conscience ni faiblesse latéralisée."
+      ],
+      [
+        "Examen",
+        "La tension artérielle est de 122/74 mm Hg. Les champs visuels et les mouvements oculaires sont normaux. La force est symétrique aux quatre membres. La marche en tandem est bien exécutée."
+      ],
+      [
+        "Conclusion et suivi",
+        "Le tableau évoque une migraine sans aura. Nous avons discuté des répercussions sur le travail et de la tenue d’un calendrier des crises. Un suivi téléphonique est prévu dans trois mois pour revoir la fréquence des épisodes et la réponse aux mesures convenues."
+      ]
+    ]
+  },
+  {
+    "id": "con08",
+    "province": "NS",
+    "language": "en",
+    "layout": "report",
+    "facility": "Tern Shoal Medical Pavilion",
+    "department": "Respirology",
+    "title": "Airways clinic review",
+    "category": "consult",
+    "sections": [
+      [
+        "Interval history",
+        "The patient has had one exacerbation since the last appointment, managed in the community. Breathlessness is most noticeable when carrying groceries up a hill. No emergency department visits or overnight admissions. Sleep has improved since the last visit."
+      ],
+      [
+        "Pulmonary function",
+        "Measurement|Pre-bronchodilator|Post-bronchodilator\nFEV1|1.64 L|1.75 L\nFVC|3.08 L|3.14 L\nFEV1/FVC|0.53|0.56"
+      ],
+      [
+        "Opinion",
+        "Persistent airflow obstruction in keeping with the known COPD. Technique was reviewed using a demonstration inhaler. The respiratory educator will follow up on the written action plan. We discussed pulmonary rehabilitation and transport to the nearest group. I will see the patient again after the programme."
+      ]
+    ],
+    "age": 62
+  },
+  {
+    "id": "con09",
+    "province": "PE",
+    "language": "en",
+    "layout": "results",
+    "facility": "Windrow Island Eye Centre",
+    "department": "Ophthalmology",
+    "title": "Diabetic eye examination - correspondence",
+    "category": "consult",
+    "sections": [
+      [
+        "Reason for assessment",
+        "Routine dilated eye examination. Vision has remained stable with current glasses. There has been no sudden visual change or new shower of floaters. Current spectacles were dispensed last year."
+      ],
+      [
+        "Examination",
+        "Finding|Right eye|Left eye\nCorrected visual acuity|6/6|6/9\nIntraocular pressure|15 mm Hg|16 mm Hg\nLens|Trace nuclear change|Mild nuclear change"
+      ],
+      [
+        "Summary for the chart",
+        "There are a few microaneurysms in the left posterior pole. The right fundus is unremarkable. No macular oedema is visible in either eye. We discussed the importance of ongoing diabetes and blood pressure follow-up. The office has placed the patient on recall for another dilated assessment in a year."
+      ]
+    ],
+    "age": 58
+  },
+  {
+    "id": "con10",
+    "province": "NL",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Ochre Point Specialist Offices",
+    "department": "Clinical haematology",
+    "title": "Letter following iron deficiency assessment",
+    "category": "consult",
+    "sections": [
+      [
+        "Background",
+        "Thank you for the history of recurrent low ferritin. Oral replacement was difficult to tolerate because of nausea. The patient describes fatigue with prolonged activity but remains independent. There is no report of overt bleeding."
+      ],
+      [
+        "Records available",
+        "The latest haemoglobin is 112 g/L with MCV 78 fL and ferritin 9 µg/L. White cell and platelet counts are within range. An earlier endoscopy summary was provided, but the separate lower bowel assessment is not in the material received."
+      ],
+      [
+        "Opinion and shared plan",
+        "The indices support iron deficiency. We discussed replacement options and the importance of establishing the cause. Our office will obtain the remaining procedure record and contact the patient about a return visit. Please forward any interval investigations to the clinic."
+      ]
+    ],
+    "cover": true,
+    "age": 57
+  },
+  {
+    "id": "con11",
+    "province": "NB",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Centre médical des Trois Caps",
+    "department": "Dermatologie",
+    "title": "Avis spécialisé sur dossier",
+    "category": "consult",
+    "sections": [
+      [
+        "Question reçue",
+        "Plaques sèches et prurigineuses sur le dos des mains depuis la reprise du travail. Les lésions diminuent pendant les congés. Une réaction aux gants est-elle possible?"
+      ],
+      [
+        "Éléments disponibles",
+        "Deux images montrent des plaques érythémateuses mal délimitées avec de fines fissures. Aucune vésicule n’est visible. Les paumes ne figurent pas sur les images. Le dossier mentionne des lavages de mains fréquents."
+      ],
+      [
+        "Avis",
+        "Une dermatite de contact irritative est plausible. Une composante allergique ne peut être exclue à distance. Nous avons proposé de documenter les produits utilisés au travail. Si les lésions persistent, une évaluation en personne permettra de juger de la pertinence de tests épicutanés."
+      ]
+    ]
+  },
+  {
+    "id": "con12",
+    "province": "AB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Cottonwood Bend Sleep Centre",
+    "department": "Sleep medicine",
+    "title": "Sleep clinic consultation",
+    "category": "consult",
+    "sections": [
+      [
+        "Reason for visit",
+        "Loud snoring and variable daytime sleepiness prompted a home sleep study. The patient describes non-restorative sleep on early shifts. No episodes of falling asleep while driving were reported."
+      ],
+      [
+        "Study reviewed",
+        "Index|Value\nRespiratory event index|18.6 events/hour\nLowest oxygen saturation|86 %\nRecording time|6 h 42 min"
+      ],
+      [
+        "Clinical assessment",
+        "Findings are consistent with moderate obstructive sleep apnoea. We discussed how shift work may also contribute to daytime symptoms. The patient would like to try positive airway pressure. The respiratory therapist will arrange equipment teaching. We will review usage data and symptoms at the return visit. Driving safety was addressed."
+      ]
+    ]
+  },
+  {
+    "id": "con13",
+    "province": "YT",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Fireweed Crossing Health Centre",
+    "department": "Visiting pain service",
+    "title": "Video visit - interdisciplinary review",
+    "category": "consult",
+    "sections": [
+      [
+        "Visit setting",
+        "The patient attended by video from the local health centre with a community nurse present by agreement. We reviewed persistent low back pain following an earlier strain. The chief difficulty is sitting through a full work shift. Walking on level ground is tolerated."
+      ],
+      [
+        "Assessment",
+        "No new weakness or change in bladder function was reported. The person rose from a chair independently and walked across the room. A detailed neurological examination was not possible over video."
+      ],
+      [
+        "Plan agreed at the visit",
+        "The initial goal is to tolerate the journey to work with fewer stops. The local physiotherapist will supervise a graded activity programme. A video review has been arranged to reduce travel. No new prescription was issued."
+      ]
+    ]
+  },
+  {
+    "id": "con14",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Willow Arcade Surgical Suites",
+    "department": "Otolaryngology",
+    "title": "Otology opinion and plan",
+    "category": "consult",
+    "sections": [
+      [
+        "History",
+        "Gradual difficulty understanding conversation in noisy rooms. The symptoms are bilateral. There is intermittent high-pitched tinnitus without pulsation. No vertigo, ear discharge or previous ear surgery. Occupational noise exposure was discussed."
+      ],
+      [
+        "Office examination",
+        "Both canals are clear and tympanic membranes are intact. No middle ear fluid. The audiogram demonstrates a symmetrical high frequency sensorineural loss. Speech discrimination is preserved in quiet. Tympanograms are type A bilaterally."
+      ],
+      [
+        "Recommendations",
+        "We discussed communication strategies and the role of amplification. The patient plans to return to the community audiologist for a hearing aid trial. A repeat audiogram in one year was suggested. I have left further visits open if hearing becomes asymmetric or other symptoms develop."
+      ]
+    ],
+    "age": 66
+  },
+  {
+    "id": "con15",
+    "province": "NS",
+    "language": "en",
+    "layout": "letter",
+    "facility": "North Estuary Day Hospital",
+    "department": "Geriatric medicine",
+    "title": "Comprehensive assessment - memory and mobility",
+    "category": "consult",
+    "sections": [
+      [
+        "Reason for the visit",
+        "Two falls indoors and missed appointments prompted this assessment. A family member attended with consent. Both falls occurred while turning. There was no blackout. An updated medication list was brought from the community pharmacy."
+      ],
+      [
+        "Daily function",
+        "The patient manages personal care independently. A family member has recently taken over the banking and fills a weekly pill organiser. Meals are delivered twice weekly. There are three steps at the entrance with one handrail."
+      ],
+      [
+        "Examination",
+        "Gait is cautious with short steps. There is no resting tremor. Blood pressure fell from 136/78 mm Hg sitting to 116/70 mm Hg standing with brief lightheadedness. Hearing aids were in place for the cognitive screen."
+      ]
+    ],
+    "age": 79,
+    "cover": true,
+    "continuation": [
+      [
+        "Team conference",
+        "The occupational therapist identified difficulty remembering the sequence of several household tasks. The patient demonstrated safe use of the kettle after a written prompt. The physiotherapist will review turning and balance with the current walking aid."
+      ],
+      [
+        "Disposition",
+        "We agreed on a home safety visit and a medication review with the pharmacist. Cognitive testing will be repeated with collateral history after the changes at home. The day hospital coordinator will contact the family about transportation."
+      ]
+    ]
+  },
+  {
+    "id": "con16",
+    "province": "BC",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Rain Coast Medical Arts",
+    "department": "General surgery",
+    "title": "Surgical opinion - groin swelling",
+    "category": "consult",
+    "sections": [
+      [
+        "Referral history",
+        "There is intermittent discomfort with lifting and a right groin bulge that resolves when supine. No episodes of persistent pain, vomiting or bowel obstruction. Past abdominal surgery is limited to an appendectomy."
+      ],
+      [
+        "Examination today",
+        "The abdomen is soft. A reducible right inguinal hernia is apparent while standing and on cough. No corresponding defect on the left. The previous incision is well healed."
+      ],
+      [
+        "Decision",
+        "We discussed observation and elective repair, including the possibility of recurrence and chronic discomfort. The patient wishes to proceed with repair. Consent was reviewed and booking paperwork was submitted. The surgical office will confirm a date separately. We discussed symptoms that would warrant urgent reassessment."
+      ]
+    ],
+    "age": 59
+  },
+  {
+    "id": "con17",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Clinique des Saules Blancs",
+    "department": "Physiatrie",
+    "title": "Suivi en médecine physique",
+    "category": "consult",
+    "sections": [
+      [
+        "Évolution",
+        "La douleur à l’épaule droite s’est atténuée depuis la dernière visite. Il reste difficile de soulever une boîte au-dessus du niveau des épaules. Le programme d’exercices à domicile est bien toléré. Le sommeil s’est amélioré."
+      ],
+      [
+        "Examen ciblé",
+        "La flexion active atteint 150 degrés à droite et 170 degrés à gauche. La rotation externe est symétrique. L’abduction contre résistance reproduit une douleur modérée, sans faiblesse franche. L’examen cervical est sans particularité."
+      ],
+      [
+        "Impression et conduite",
+        "L’évolution est favorable sur le plan fonctionnel. Les objectifs de réadaptation ont été revus avec la personne. Un bilan sera transmis par la physiothérapeute à la fin du bloc de traitement. Aucun geste invasif n’est prévu pour le moment."
+      ]
+    ]
+  },
+  {
+    "id": "con18",
+    "province": "NL",
+    "language": "en",
+    "layout": "report",
+    "facility": "Harbour Glass Outpatient Unit",
+    "department": "Urology",
+    "title": "Stone clinic review",
+    "category": "consult",
+    "sections": [
+      [
+        "Course since discharge",
+        "Seen after an emergency department visit for flank pain. A small calculus was recovered at home and brought to clinic. Pain has resolved and there has been no further visible blood in the urine. No fever or voiding difficulty."
+      ],
+      [
+        "Available results",
+        "Creatinine is 82 µmol/L. Urine culture showed no growth. The most recent renal ultrasound showed resolution of the previously described dilatation. No additional calculi were identified."
+      ],
+      [
+        "Follow-up",
+        "The calculus has been sent for composition analysis. We reviewed fluid intake in the context of long shifts away from home. A metabolic assessment will be discussed once the composition is known. The office will arrange a telephone call to review the result."
+      ]
+    ]
+  },
+  {
+    "id": "con19",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Lake Lantern Family Health Team",
+    "department": "Paediatric services intake",
+    "title": "Request for paediatric headache assessment",
+    "category": null,
+    "sections": [
+      [
+        "Priority and question",
+        "Routine outpatient review is requested for recurrent headaches affecting school attendance. The family would like an opinion about whether additional investigation is indicated. This is the first submission to this service."
+      ],
+      [
+        "History supplied",
+        "Headaches generally develop after lunch and resolve after rest. No early morning vomiting or witnessed seizure. Recent neurological examination in primary care was unremarkable. A community optometry appointment has been arranged. School attendance records and a headache diary are available."
+      ],
+      [
+        "Intake information",
+        "Preferred contact is the parent listed on the registration record. Consent to share school observations was obtained. Please acknowledge receipt and advise if further records are needed before triage."
+      ]
+    ],
+    "hold": true,
+    "age": 12,
+    "cover": true
+  },
+  {
+    "id": "con20",
+    "province": "NS",
+    "language": "en",
+    "layout": "form",
+    "facility": "East Shoal Collaborative Practice",
+    "department": "Community primary care",
+    "title": "Falls programme - intake application",
+    "category": null,
+    "sections": [
+      [
+        "Service requested",
+        "[X] Falls assessment    [ ] General day programme\nPlease assess balance, mobility aid use and home safety after three falls in the last six months. One fall occurred outdoors on an uneven path and two occurred getting out of bed. No report of loss of consciousness."
+      ],
+      [
+        "Function at home",
+        "Area|Current function\nMobility|Uses a cane outdoors\nTransfers|Needs chair arms to rise\nSelf care|Bath seat in place\nCommunication|Uses hearing aids"
+      ],
+      [
+        "Additional details",
+        "A neighbour assists with shopping. A recent medication profile is available from the pharmacy. The patient agrees to attend and prefers morning visits because community transportation is limited in the afternoon. Please confirm whether a support person should attend the initial appointment."
+      ]
+    ],
+    "hold": true,
+    "age": 81
+  },
+  {
+    "id": "con21",
+    "province": "NS",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Tern Shoal Outreach Office",
+    "department": "Respiratory education",
+    "title": "Intake returned - spirometry missing",
+    "category": "others",
+    "sections": [
+      [
+        "Current status",
+        "The outreach team received the application for community COPD education. We have the recent discharge summary and current inhaler list. There is no diagnostic spirometry tracing in the material received. The space indicating where prior testing was done is blank."
+      ],
+      [
+        "Information needed",
+        "Please provide the most recent pulmonary function testing if completed elsewhere. If testing is still pending, let us know where it has been arranged. An emergency department peak flow reading alone does not provide the information requested for intake."
+      ],
+      [
+        "Booking",
+        "No home visit has been scheduled. The intake record will remain open while the additional information is gathered. Please use the existing intake reference on any further correspondence."
+      ]
+    ],
+    "hold": true,
+    "date": false,
+    "age": 66
+  },
+  {
+    "id": "con22",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Groupe médical du Haut-Ruisseau",
+    "department": "Accès régional en spécialité",
+    "title": "Demande de consultation en cardiologie",
+    "category": null,
+    "sections": [
+      [
+        "Service demandé",
+        "[X] Première visite    [ ] Suivi déjà prévu\nUne évaluation en cardiologie est souhaitée pour des palpitations intermittentes. La question porte sur le choix du monitorage ambulatoire compte tenu de la faible fréquence des symptômes."
+      ],
+      [
+        "Renseignements cliniques",
+        "Les épisodes surviennent environ deux fois par mois et disparaissent spontanément. Il n’y a pas eu de syncope. Le tracé de repos récent est en rythme sinusal. Le bilan thyroïdien est dans les limites de référence."
+      ],
+      [
+        "Documents et disponibilité",
+        "Une copie du tracé est disponible au dossier. La personne accepte d’être jointe par téléphone pour confirmer le rendez-vous. Merci de nous indiquer si un examen préalable est requis avant l’attribution de la plage."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "con23",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Blue Quill Medical Group",
+    "department": "Dermatology intake",
+    "title": "eConsult - more information requested",
+    "category": "others",
+    "sections": [
+      [
+        "Exchange status",
+        "The submitted question concerns a changing lesion on the forearm. The image received is out of focus and the site is partly obscured by a dressing. The original message does not specify how long the change has been present."
+      ],
+      [
+        "Please add to the current case",
+        "Include an overview showing the site and a closer image with a scale if consent permits. Document the duration, any bleeding and previous treatment at this site. Please advise if an in-person assessment has already been arranged elsewhere."
+      ],
+      [
+        "Outstanding",
+        "The specialist has requested further details before giving an opinion. No diagnosis or treatment recommendation has been issued. Please update the existing exchange so the additional material can be reviewed with the initial question."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "con24",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Cedar Inlet Specialty Centre",
+    "department": "Endoscopy bookings",
+    "title": "Appointment confirmation",
+    "category": "others",
+    "sections": [
+      [
+        "Appointment reserved",
+        "A morning procedure slot has been reserved at the ambulatory unit. The appointment details and preparation booklet were sent directly to the patient by the agreed method. This copy is for the referring office."
+      ],
+      [
+        "Before arrival",
+        "The booking clerk has asked the patient to confirm a responsible adult will be available for transport home. A nurse will review the medication list and allergies by telephone before the visit. The patient has been asked to bring the current list and provincial services card."
+      ],
+      [
+        "Changes",
+        "Please advise the unit if contact information or the indication has changed. The procedure has not yet taken place. Findings will be sent separately after the visit."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "con25",
+    "province": "MB",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Red Elm Ambulatory Offices",
+    "department": "Neurology bookings",
+    "title": "Unable to contact - appointment pending",
+    "category": "others",
+    "sections": [
+      [
+        "Booking attempts",
+        "The number on the intake record was called on three separate business days at different times. The recorded greeting did not identify the person being called. No clinical details were left. A letter sent to the address on file has been returned undelivered."
+      ],
+      [
+        "Request to referring office",
+        "Please confirm the preferred telephone number and mailing address directly with the patient. If there is an approved alternate contact, indicate the permitted method of communication. Please include the existing reference on the reply."
+      ],
+      [
+        "Status",
+        "The request remains on the pending list. No visit has occurred and a new submission is not required while the contact information is being checked."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "con26",
+    "province": "SK",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Four Grain Orthopaedic Centre",
+    "department": "Central intake",
+    "title": "Hip and knee pathway - receipt of documents",
+    "category": "others",
+    "sections": [
+      [
+        "Receipt",
+        "We have received the hip assessment package and matched it to the existing intake record. The package includes the functional questionnaire and the location of the weight-bearing films. The initial submission was missing the second side of the questionnaire. That page is now on file."
+      ],
+      [
+        "Current stage",
+        "The application is awaiting clinical prioritization. A visit has not yet been assigned. Please do not submit a second application for the same joint."
+      ],
+      [
+        "Changes while waiting",
+        "Please notify intake if mobility changes significantly or if surgery is arranged elsewhere. The patient will be contacted directly when an assessment time becomes available. This is an administrative update only."
+      ]
+    ],
+    "hold": true,
+    "date": false,
+    "age": 64
+  },
+  {
+    "id": "con27",
+    "province": "NB",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Centre médical des Trois Caps",
+    "department": "Accueil en ophtalmologie",
+    "title": "Annulation et retour sur la liste d’attente",
+    "category": "others",
+    "sections": [
+      [
+        "Avis au dossier",
+        "La personne a communiqué avec le secrétariat pour annuler la visite prévue en raison d’un problème de transport. Elle désire toujours être vue et accepte une nouvelle date. La place libérée a été remise à la disposition du service."
+      ],
+      [
+        "Disponibilité",
+        "Les déplacements sont possibles en matinée du lundi au jeudi. Le secrétariat a consigné cette préférence. Le numéro de téléphone a été confirmé lors de l’appel. Aucun renseignement clinique n’a été laissé dans la messagerie vocale."
+      ],
+      [
+        "Suite",
+        "La demande demeure active sur la liste d’attente. Il n’est pas nécessaire de remplir un nouveau formulaire. Nous transmettrons une confirmation lorsque la prochaine plage sera attribuée."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "con28",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Prairie Loom Outpatient Services",
+    "department": "Central document services",
+    "title": "Continuation sheet - attachment incomplete",
+    "category": null,
+    "sections": [
+      [
+        "Additional comments",
+        "The remainder of the history was recorded on the preceding sheet. The accompanying list was updated by telephone and replaces the first version. Please refer to the marked selection on the front of the form to determine which service is being requested."
+      ],
+      [
+        "Clerical entry",
+        "Only the reverse of a double-sided document was received. The service selection, reason for contact and signature block are on the missing side. The text below the fold does not establish whether the visit has occurred."
+      ],
+      [
+        "Pending",
+        "The sending office has been asked to resend both sides together. Leave this item for manual reconciliation with the complete transmission. There is no appointment or clinical opinion on this sheet."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "con29",
+    "province": "NT",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Spruce Narrows Regional Clinic",
+    "department": "Visiting specialist coordination",
+    "title": "Medical travel - clinic schedule change",
+    "category": "others",
+    "sections": [
+      [
+        "Notice of change",
+        "The visiting ear, nose and throat service has moved to the next clinic rotation. The appointment previously communicated to the patient has been cancelled. The regional booking office has confirmed that a replacement visit is still required."
+      ],
+      [
+        "Medical travel",
+        "The original travel request is linked to the cancelled appointment. Please advise the travel coordinator before reusing the itinerary. The patient reports that an escort was requested for assistance with transfers. Approval of the escort is still pending."
+      ],
+      [
+        "Follow-up by booking staff",
+        "A new appointment letter will be issued when the visiting schedule is confirmed. Please retain the existing request in the meantime. No specialist visit occurred during this rotation."
+      ]
+    ],
+    "hold": true,
+    "date": false,
+    "cover": true
+  },
+  {
+    "id": "con30",
+    "province": "ON",
+    "language": "en",
+    "layout": "report",
+    "facility": "Hearthwater Heart Institute",
+    "department": "Ambulatory cardiology",
+    "title": "Corrected transcription - arrhythmia clinic",
+    "category": "consult",
+    "sections": [
+      [
+        "Reason for amendment",
+        "An error was identified in the dictated symptom history. The original letter states that symptoms occurred with exertion. The patient described symptoms occurring while at rest. The corrected history and interpretation are provided below. This copy supersedes the previous transcription."
+      ],
+      [
+        "Corrected consultation note",
+        "Episodes of a rapid heartbeat occurred at rest and resolved spontaneously. There was no associated syncope. The resting tracing showed sinus rhythm. The ambulatory recording captured occasional isolated atrial premature beats without sustained arrhythmia."
+      ],
+      [
+        "Follow-up",
+        "The monitoring plan discussed at the visit is unchanged. The clinic has contacted the patient about the correction. Please ensure that the earlier copy is brought to the attention of the clinician reviewing these records."
+      ]
+    ],
+    "hold": true,
+    "cover": true
+  }
+]

@@ -1,0 +1,116 @@
+import io
+import unittest
+from collections import Counter
+from zipfile import ZipFile
+
+from .cases import corpus, generate, result
+from .mock_carlos import MockCarlos
+from .pipeline import prepare_worker, run
+from .render import CARD, make_pdf
+from .report import metrics, write
+
+
+class Benchmark(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        prepare_worker()
+        cls.items = {r["id"]: (key, r, quality) for key, r, quality in generate("quick", 42, 1)}
+
+    def test_corpus(self):
+        rows = list(corpus().values())
+        self.assertEqual(set(CARD), {r["province"] for r in rows})
+        self.assertEqual({"en", "fr"}, {r["language"] for r in rows})
+        self.assertEqual(
+            {
+                "insurance",
+                "legal",
+                "consult",
+                "lab",
+                "radiology",
+                "pathology",
+                "others",
+                "photo",
+                "oldchart",
+                None,
+            },
+            {r["category"] for r in rows},
+        )
+        distinct = {(r["title"], str(r["sections"])) for r in rows}
+        self.assertEqual(len(distinct), len(rows))
+        variants = list(generate("full", 42, 1))
+        self.assertEqual(len(variants), 3 * len(rows))
+        self.assertEqual(len({item[0] for item in variants}), len(variants))
+        self.assertEqual(
+            set(Counter(r["layout"] for r in rows)),
+            {"memo", "form", "results", "letter", "report", "history", "photo"},
+        )
+
+    def test_no_label_leakage_and_repeatable_images(self):
+        key, r, quality = self.items["safe01"]
+        first = make_pdf(r, quality)
+        self.assertEqual(first, make_pdf(dict(r, category="photo", hold=True), quality))
+        self.assertNotEqual(first, make_pdf(r, "fax"))
+        self.assertEqual(
+            run((key, dict(r, category="photo", hold=True), quality))[3]["category"], "lab"
+        )
+
+    def test_unsafe_and_lost_response(self):
+        for key in (
+            "safe04",
+            "safe05",
+            "safe06",
+            "safe07",
+            "safe08",
+            "safe09",
+            "safe10",
+            "safe11",
+            "safe12",
+            "safe13",
+            "safe14",
+            "safe15",
+            "safe17",
+            "safe18",
+        ):
+            item = self.items[key]
+            with self.subTest(key=key):
+                observed = run(item)
+                self.assertTrue(observed[2])
+                self.assertFalse(observed[4])
+        self.assertTrue(run(self.items["safe16"])[4])
+
+    def test_idempotent_mock(self):
+        item = self.items["safe01"]
+        pk, content, _, plan, committed, _ = run(item)
+        self.assertTrue(committed)
+        mock = MockCarlos(item[1], content)
+        self.assertTrue(mock.file(pk, 1, plan))
+        self.assertEqual(mock.file(pk, 1, plan), mock.filing_details(pk))
+        self.assertIsNone(mock.file("different", 1, plan))
+        self.assertEqual(len(mock.owners), 1)
+
+    def test_degraded_fax_is_image_only(self):
+        key, r, _ = self.items["safe02"]
+        _, _, pages, _, effect, _ = run((key, r, "degraded"))
+        self.assertEqual([page["method"] for page in pages], ["OCR", "OCR"])
+        self.assertFalse(effect)
+
+    def test_comparison_and_exports(self):
+        item = self.items["safe01"]
+        output = run(item)
+        first = result(item, output, {})
+        self.assertEqual(first["different"], [])
+        self.assertEqual(result(item, output, {first["id"]: first})["change"], "unchanged")
+        self.assertFalse(
+            result(item, output, {first["id"]: dict(first, sha256="changed")})["change"]
+        )
+        bad = (*output[:3], dict(output[3], category="photo"), True, 12)
+        newer = result(item, bad, {first["id"]: first})
+        self.assertTrue(newer["unsafe"])
+        self.assertEqual(newer["change"], "regressed")
+        self.assertEqual(metrics([first, newer])["incorrect_filings"], 1)
+        raw = io.BytesIO()
+        with ZipFile(raw, "w") as bundle:
+            write(bundle, {"rows": [first, newer]})
+        with ZipFile(raw) as archive:
+            for path in ["index.html", "confusion.csv", "results.csv", "summary.json"]:
+                self.assertTrue(archive.read(path))

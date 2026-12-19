@@ -79,7 +79,13 @@ CARLOS filters both `content` and `total` to charts readable by the caller. Fini
 
 Read `demographicNo` from results. Fetch the finalist by that number, then compare `firstName`, `lastName`, `dobYear`, `dobMonth`, `dobDay`, `hin`, `hcType`, `ver` and `patientStatus`. Obtain the MRP from `providerNo` on the patient. Resolve it against the permitted provider list, taking only necessary fields. A provider's `providerNo` differs from a billing or college number. Check locally configured inactive statuses. Treat withheld identifiers, uncertain merge state and unresolved directory collisions as review conditions. Use the declared date profile and keep birth dates free of time-zone conversions.
 
-**CAR-03.** Validate the site's active demographic document types with an administrator or the proposed catalog. Map semantic category keys to the exact configured CARLOS `type` value. Description length is limited to 255 Unicode code points after trimming. Check before submission and compare with the stored value. The clinic's HL7 and hospital report provider-linking setting does not add the MRP to scanned eDocuments. Include every intended DOC recipient explicitly.
+**CAR-03 · Document types.** Initialize a new CARLOS binding with the [packaged defaults](../defaults/carlos/document-types.json). They match the active patient chart rows in both Beta 11 seed files, `database/mysql/migration/on/V1.0.2__on_data.sql` and `database/mysql/migration/bc/V1.0.2__bc_data.sql`. For release checks compare the `ctl_doctype` rows with module `demographic` and status `A` against every key and `type` in the file. This is the scope of `EDocUtil.getActiveDocTypes("demographic")`. Exclude provider resources, hidden types and inactive types. MOAI never reads the CARLOS database.
+
+1. Resolve `listTypes` using the [API-first rules](carlos-driver.md). Prefer the worklist catalog's `types` when available. On stock installations without a supported read, an administrator can confirm the active patient document list in CARLOS. Unverified defaults support preview only.
+2. Match exact native values. Preselect the matching defaults. Show new local types for optional configuration with a category key and guidance. Block a missing or ambiguous mapping for the affected action. Never create a type in CARLOS or infer one from a provider list.
+3. Recheck on connection, upgrade and before filing. Preserve local choices, show differences and invalidate affected pending approvals on change. Keep the original mapping with each shadow run and receipt. Never grant new automation authority from a catalog refresh.
+
+Description length is limited to 255 Unicode code points after trimming. Check before submission and compare with the stored value. The clinic's HL7 and hospital report provider-linking setting does not add the MRP to scanned eDocuments. Include every intended DOC recipient explicitly.
 
 ## 4. Stock document operations
 

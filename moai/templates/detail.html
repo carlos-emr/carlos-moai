@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Document review{% endblock %}
+{% block body %}
+<a class="back" href="{% if shadow %}/shadow/{% else %}/{% endif %}">← {% if shadow %}Shadow review{% else %}Worklist{% endif %}</a>
+<div class="heading"><div><h1>{% if shadow %}Case {{ doc.reference }}{% else %}{{ fields.title|default:"Document review" }}{% endif %}</h1>
+<p>{{ doc.source|capfirst }} · {{ doc.mode|capfirst }} · {{ doc.created|date:"M j, Y H:i" }}</p></div>
+<span class="pill {% if shadow and observed %}{{ result|lower }}{% else %}{{ doc.work.state }}{% endif %}">{% if shadow and observed %}{{ result }}{% else %}{{ doc.work.state|capfirst }}{% endif %}</span></div>
+{% if doc.reason %}<p class="notice error">{{ doc.reason }}</p>{% endif %}
+{% if doc.work.state == 'queued' or doc.work.state == 'analyzing' or doc.work.state == 'applying' or doc.work.state == 'verify' %}
+<section class="panel empty" hx-get="{{ request.path }}" hx-trigger="every 2s" hx-select="main" hx-target="main" hx-swap="outerHTML"><span class="spin"></span><h2>Processing document</h2><p>The worker will update this record. You can leave this page.</p><a href="{{ request.path }}">Refresh status</a></section>
+{% elif media %}
+<div class="split">
+<section class="panel viewer"><div class="toolbar"><strong>Original</strong><div>{% if current > 1 %}<a href="?page={{ current|add:"-1" }}">‹ Back</a>{% endif %}
+{{ current }} / {{ media.pages }}{% if current < media.pages %} <a href="?page={{ current|add:"1" }}">Next ›</a>{% endif %}</div>
+<button class="secondary" data-zoom>Zoom in</button></div>
+<div class="canvas"><img alt="Original document, page {{ current }}" src="{% url 'page_image' doc.pk current %}"></div></section>
+<div class="stack">
+{% if shadow %}
+{% if doc.source == 'carlos' and doc.snapshot.worklist %}
+<section class="panel pad"><h2>Check CARLOS</h2><p>Read the current filing for this exact document. A later snapshot cannot establish when staff acted.</p>
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="readback"><input type="hidden" name="version" value="{{ doc.work.version }}"><button class="secondary">Read current filing</button></form></section>
+{% endif %}
+{% if observed %}
+<section class="panel pad"><h2>Filing comparison</h2><p class="muted">Proposed {{ media.created|date:"H:i:s" }} · Recorded {{ observed.created|date:"H:i:s" }}</p>
+<div class="compare"><div class="label">Field</div><div class="label">MOAI</div><div class="label">{% if observed.origin == "Simulator" %}Simulation{% elif observed.origin == "Staff" %}Staff entry{% else %}CARLOS{% endif %}</div>
+{% for label,a,b,state in lines %}<div class="{{ state }}">{{ label }}{% if state != 'Match' %}<small>{{ state }}</small>{% endif %}</div><div class="{{ state }}">{{ a|default:"Unknown" }}</div><div class="{{ state }}">{{ b|default:"Unknown" }}</div>{% endfor %}</div>
+<p class="note">{{ observed.origin }} · {{ observed.reference }} · {{ observed.actor.username }}</p>
+{% if doc.observations.count > 1 %}<details><summary>Previous observations</summary>
+{% for prior in doc.observations.all %}{% if prior.pk != observed.pk %}<p>{{ prior.created|date:"M j H:i" }} · {{ prior.origin }} · {{ prior.reference }} · {{ prior.fields.action }}</p>
+{% for review in prior.reviews.all %}<small>{{ review.finding }} · {{ review.actor.username }} · {{ review.note }}</small>{% endfor %}{% endif %}{% endfor %}</details>{% endif %}</section>
+<section class="panel pad"><h2>Review finding</h2>
+{% for review in observed.reviews.all %}<p class="notice">{{ review.finding|capfirst }} · {{ review.actor.username }}<small>{{ review.note }}</small></p>{% endfor %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="review"><input type="hidden" name="version" value="{{ doc.work.version }}">
+<label>Assessment<select name="finding" required><option value="">Choose a finding</option><option value="agree">Agree with MOAI</option><option value="correct">MOAI needs correction</option><option value="escalate">Escalate to supervisor</option><option value="unclear">Insufficient evidence</option></select></label>
+<label>Note<textarea name="note" rows="2" maxlength="400"></textarea></label><button>Save finding</button></form></section>
+{% endif %}
+<section class="panel pad">
+{% if observed %}<details><summary>Record a later outcome</summary><p>A new observation reopens the comparison and preserves the earlier record.</p>{% else %}
+<h2>Record the actual outcome</h2><p>Finish the independent review first. Recording the outcome reveals MOAI’s sealed proposal.</p>{% endif %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="outcome"><input type="hidden" name="version" value="{{ doc.work.version }}">
+{{ actual_form.as_div }}<button>Record and compare</button></form>{% if observed %}</details>{% endif %}</section>
+{% else %}
+<section class="panel pad"><div class="between"><h2>Filing proposal</h2><span class="pill {% if fields.holds %}partial{% else %}match{% endif %}">{{ fields.action }}</span></div>
+<dl>{% if fields.mail %}<dt>Mail classification</dt><dd>{% if fields.mail == 'Junk' %}Possible junk · review required{% else %}{{ fields.mail }}{% endif %}</dd>{% endif %}<dt>Document type</dt><dd>{{ fields.type|default:"Unclassified" }}</dd>
+<dt>Chart</dt><dd>{{ fields.chart|default:"Unconfirmed" }}</dd><dt>Recipients</dt><dd>{{ fields.recipients|join:", "|default:"Unconfirmed" }}</dd>
+<dt>Observation date</dt><dd>{{ fields.date|default:"Unknown" }}</dd></dl>
+{% if can_file %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="approve"><input type="hidden" name="version" value="{{ doc.work.version }}">
+{{ correct_form.as_div }}<button>Approve simulated filing</button><small>Only the synthetic chart is affected.</small></form>
+{% elif last.receipt.state == "committed" %}
+<h3>Verified simulator receipt</h3><p>{{ last.plan.title }} · {{ last.plan.date }}</p><small>Created unread · {{ last.receipt.createdUnreadProviderNos|join:", " }}</small>
+{% elif doc.mode == 'preview' and doc.work.state == 'previewed' %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="finish"><input type="hidden" name="version" value="{{ doc.work.version }}"><button class="secondary">Archive preview</button></form>
+{% elif doc.work.state == "review" %}<p>Simulation unavailable for this approval. Review the current settings and use a new sample.</p>{% endif %}
+</section>
+{% if check %}<section class="panel pad"><h2>Office check</h2><p>Compare the original with the verified result. This does not acknowledge a clinical report.</p>
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="check"><input type="hidden" name="filing" value="{{ last.pk }}"><input type="hidden" name="version" value="{{ doc.work.version }}">
+<div class="buttons"><button name="result" value="confirmed">Confirm</button><button class="secondary danger" name="result" value="correction">Flag and pause</button></div></form></section>{% endif %}
+{% endif %}
+{% if show %}
+<section class="panel pad"><h2>Evidence</h2>
+{% for hold in fields.holds %}<p class="hold">{{ hold }}</p>{% endfor %}
+{% for evidence in media.evidence %}
+<a class="evidence" href="?page={{ evidence.page }}"><span>{{ evidence.field }} · {{ evidence.text }}</span><small>{{ evidence.method }} · Page {{ evidence.page }}</small></a>
+{% empty %}<p>No supporting text identified.</p>{% endfor %}
+</section>
+{% endif %}
+</div></div>
+{% endif %}
+{% endblock %}

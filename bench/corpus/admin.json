@@ -1,0 +1,754 @@
+[
+  {
+    "id": "adm01",
+    "province": "AB",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Windglass Medical Plaza",
+    "department": "Receiving desk",
+    "title": "Wrong fax number",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Please correct your directory",
+        "The trades dispatch sheet for the loading dock has come through to our clinic fax again. Building services moved to the industrial park last spring. This line cannot accept work permits or after-hours callouts."
+      ],
+      [
+        "Disposition",
+        "We have shredded the copy. Please check the number on the overnight dispatch list before sending another sheet."
+      ]
+    ]
+  },
+  {
+    "id": "adm02",
+    "province": "NS",
+    "language": "en",
+    "layout": "form",
+    "facility": "Black Tern Health Pavilion",
+    "department": "Telecommunications",
+    "title": "Switchboard routing confirmation",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Change ticket SW-718",
+        "Testing of the evening call tree is complete. The old extension for the outpatient reception area now rings at the central desk."
+      ],
+      [
+        "Call route",
+        "Period|Answer point|If unanswered\nWeekdays before 08:00|Night desk|Operator\nWeekdays 08:00 to 16:00|Main desk|Operator\nAfter 16:00|Night desk|Operator"
+      ],
+      [
+        "Acknowledgement",
+        "[ ] Day greeting checked     [ ] Night greeting checked\nReturn this sheet to the switchboard after the next shift change."
+      ]
+    ]
+  },
+  {
+    "id": "adm03",
+    "province": "BC",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Cedar Sound Primary Care Co-op",
+    "department": "Information services",
+    "title": "Planned network interruption",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Maintenance window",
+        "The fibre circuit serving both floors will be moved to a new termination panel on Sunday from 05:30 to 07:00 Pacific time. Wireless access and shared drives will be unavailable. The front door intercom is on a separate circuit."
+      ],
+      [
+        "Before closing",
+        "Please shut down shared workstations on Saturday. Leave the telephone handsets plugged in. A printed downtime list is in the operations binder."
+      ],
+      [
+        "Restoration",
+        "The service desk will notify reception when printing and electronic fax routing have been checked."
+      ]
+    ]
+  },
+  {
+    "id": "adm04",
+    "province": "MB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Meadow Signal Communications",
+    "department": "Store and forward fax",
+    "title": "Transmission failure report",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Outbound queue",
+        "Job reference|Attempts|Result\nFX-08219|3|No carrier\nFX-08220|3|Busy"
+      ],
+      [
+        "Last attempt",
+        "21:44 Central time. Neither transmission completed a handshake with the receiving equipment. No image data was transferred."
+      ],
+      [
+        "Queue state",
+        "Retry limit reached. Jobs removed from the outgoing queue. Check the saved dial string or submit again from the originating device."
+      ]
+    ]
+  },
+  {
+    "id": "adm05",
+    "province": "ON",
+    "language": "en",
+    "layout": "report",
+    "facility": "Granite Kite Office Systems",
+    "department": "Field service",
+    "title": "Multifunction device - completed service call",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Fault reported",
+        "Dark vertical line down the left margin of outgoing faxes. Copies made from the platen were clear. The line appeared only when the automatic feeder was used."
+      ],
+      [
+        "Work recorded",
+        "Cleaned the narrow scan glass and removed adhesive from the white guide. Replaced the pickup roller. Duplex feed tested with a stack of 20 sheets."
+      ],
+      [
+        "Service record",
+        "Asset|Counter|Outcome\nRCPT-03|184 215|Test image clear\nRear tray|2-sided feed|No jams"
+      ],
+      [
+        "Open items",
+        "The cracked bypass tray guide is still on back order. No charge for this visit under the existing service agreement."
+      ]
+    ]
+  },
+  {
+    "id": "adm06",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Maison de santé du Ruisseau-Vert",
+    "department": "Accueil et secrétariat",
+    "title": "Horaire du comptoir pour la période des fêtes",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Changement temporaire",
+        "Le comptoir fermera à midi les deux veilles de congé. La porte donnant sur le stationnement sera verrouillée dès la fermeture. Les livraisons prévues en après-midi seront reçues au quai du pavillon voisin."
+      ],
+      [
+        "Consignes pour les équipes",
+        "Merci de remplacer la feuille affichée à l’entrée et de modifier le message de la boîte vocale. Le retour à l’horaire habituel aura lieu le premier lundi ouvrable de janvier."
+      ]
+    ]
+  },
+  {
+    "id": "adm07",
+    "province": "NL",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Ochre Head Community Offices",
+    "department": "Site management",
+    "title": "Weather closure - afternoon operations",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Site status",
+        "The access road is closed at the causeway due to blowing snow. Both entrances to the building will be secured at noon. The afternoon shuttle and linen run have been cancelled."
+      ],
+      [
+        "Staff update",
+        "The telephone team is working remotely. A further message will be sent before the morning shift. Please leave the exterior lights on for the plough operator."
+      ]
+    ]
+  },
+  {
+    "id": "adm08",
+    "province": "SK",
+    "language": "en",
+    "layout": "form",
+    "facility": "Prairie Slough Laboratory Services",
+    "department": "Materials distribution",
+    "title": "Packing slip - collection supplies",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Shipment",
+        "Carton ID SK-X42. Contents for the specimen collection room. Ambient storage. No refrigerated items in this shipment."
+      ],
+      [
+        "Count on dispatch",
+        "Item|Unit|Sent|Outstanding\nUrine cups|Sleeve of 20|3|0\nTransport bags|Pack of 50|2|1\nAbsorbent pads|Box|1|0\nLabel rolls|Roll|4|0"
+      ],
+      [
+        "Receipt",
+        "[ ] Carton intact     [ ] Short shipment     [ ] Damaged goods\nPlease note any shortage against the carton ID. The remaining pack will follow on the regular van."
+      ]
+    ]
+  },
+  {
+    "id": "adm09",
+    "province": "NT",
+    "language": "en",
+    "layout": "results",
+    "facility": "River Lantern Health Station",
+    "department": "Dispensary operations",
+    "title": "Cycle count variance sheet",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Monthly stock check",
+        "The dispensary and the outreach cupboard were counted separately. One sealed carton of dispensing vials was moved between locations after the previous count."
+      ],
+      [
+        "Reconciliation",
+        "Supply|Book|Count|Variance\nAmber vials|240|220|-20\nChild-resistant caps|310|310|0\nPaper bags|500|500|0"
+      ],
+      [
+        "Correction required",
+        "Transfer the carton to the outreach cupboard in the inventory register. No adjustment to drug stock is required. Retain this sheet with the month-end count."
+      ]
+    ]
+  },
+  {
+    "id": "adm10",
+    "province": "NB",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Réseau médical des Dunes Bleues",
+    "department": "Coordination des cabinets",
+    "title": "Compte rendu du comité des médecins de famille",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Points adoptés",
+        "Le comité a approuvé une rotation des réunions entre les trois points de service. La séance du jeudi sera maintenue en mode hybride pour les cabinets ruraux. Les comptes rendus seront déposés dans le répertoire partagé."
+      ],
+      [
+        "Travaux en cours",
+        "Chaque cabinet vérifiera sa liste de postes téléphoniques et la disponibilité d’un local pour les rencontres. La version bilingue de la procédure de remplacement reste à valider."
+      ],
+      [
+        "Prochaine rencontre",
+        "Le deuxième jeudi du mois, de 12 h 15 à 13 h. Le lien habituel demeure valide."
+      ]
+    ]
+  },
+  {
+    "id": "adm11",
+    "province": "PE",
+    "language": "en",
+    "layout": "form",
+    "facility": "Green Keel Document Services",
+    "department": "Secure collections",
+    "title": "Locked console pickup receipt",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Collection reference PE-7706",
+        "Routine collection completed through the staff entrance. The driver exchanged the removable containers and checked each lock in the presence of a site employee."
+      ],
+      [
+        "Equipment",
+        "Console|Seal removed|New seal\nHall A|X4038|X5100\nOffice B|X4039|X5101"
+      ],
+      [
+        "Record of transfer",
+        "Two containers collected. No loose bags accepted. This receipt confirms collection only. The certificate of destruction will follow with the monthly service file."
+      ]
+    ]
+  },
+  {
+    "id": "adm12",
+    "province": "YT",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Snowbridge Depot",
+    "department": "Freight desk",
+    "title": "Shipment on hold at depot",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Waybill YT-0084",
+        "The regular truck arrived after the receiving gate was closed. Two flat cartons of stationery and a boxed desk lamp are being held in the dry goods cage. No temperature-controlled goods are listed on the waybill."
+      ],
+      [
+        "Next delivery",
+        "The driver has placed the shipment on the next weekday route. Please advise dispatch through the usual channel if the side door will also be locked in the morning. The original waybill will travel with the freight."
+      ]
+    ]
+  },
+  {
+    "id": "adm13",
+    "province": "NU",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Tundra Lantern Regional Office",
+    "department": "Visiting services",
+    "title": "Equipment rotation delayed",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Air freight notice",
+        "The cargo flight was cancelled after the runway closed. The portable examination chair and folding privacy screens remain in the regional warehouse. Spare batteries were removed before storage."
+      ],
+      [
+        "Local arrangements",
+        "Please keep the existing chair in the visiting room until the replacement arrives. Leave the packing crate assembled. Freight staff will confirm the revised outbound and return flights once space is available."
+      ]
+    ]
+  },
+  {
+    "id": "adm14",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "West Orchard Access Centre",
+    "department": "Central referral intake",
+    "title": "Blank form revision notice",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Document control",
+        "The shared intake form has moved from revision C to revision D. The updated master includes a separate field for the submitting office fax and a space to indicate which supporting pages are enclosed."
+      ],
+      [
+        "Office checklist",
+        "[ ] Replace saved master in the EMR\n[ ] Remove old paper copies from reception\n[ ] Check the two-sided print setting\n[ ] Update the form index in the shared drive"
+      ],
+      [
+        "Transition",
+        "Older forms already in transit will be accepted during the changeover. Please do not resend an existing request solely to change the form version. No completed form is attached."
+      ]
+    ]
+  },
+  {
+    "id": "adm15",
+    "province": "BC",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Inlet Birch Physician Network",
+    "department": "After-hours coverage",
+    "title": "Duty rota correction - weekend block",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Schedule amendment",
+        "The Saturday evening block was shown against the wrong site in the first circulation. The corrected coverage grid below replaces the weekend portion only. Weekday assignments remain unchanged."
+      ],
+      [
+        "Coverage grid",
+        "Shift|First call|Backup\nSaturday 08:00 to 18:00|North team|Valley team\nSaturday 18:00 to 08:00|Valley team|North team\nSunday 08:00 to 18:00|Island team|Valley team"
+      ],
+      [
+        "Distribution",
+        "Please replace the copy in the on-call binder and advise the answering service at handover. No change to the pager pool."
+      ]
+    ]
+  },
+  {
+    "id": "adm16",
+    "province": "AB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Wheatstone Commons",
+    "department": "Property operations",
+    "title": "Fire panel inspection - access required",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Building notice",
+        "The annual test of smoke detectors and sprinkler supervisory switches will take place on Tuesday morning. Short alarm sounds are expected during the announced testing period. The contractor will check each suite with the building operator."
+      ],
+      [
+        "Access",
+        "Please clear the storage area under the electrical panel and arrange for a staff member to unlock the rear corridor. The examiner will need access to the ceiling hatch beside the photocopier."
+      ],
+      [
+        "Completion",
+        "The operator will advise each reception desk when the inspection is complete. The normal evacuation procedure remains in effect for any unannounced alarm."
+      ]
+    ]
+  },
+  {
+    "id": "adm17",
+    "province": "MB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Prairie Button Billing Bureau",
+    "department": "Batch processing",
+    "title": "Submission control totals - rejected file",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "File reference MB-B042",
+        "The evening transmission was received but the trailer count does not agree with the control record. The entire batch was held before adjudication. No individual claim details are included in this notice."
+      ],
+      [
+        "Validation summary",
+        "Control|Expected|Received\nBatch count|1|1\nDetail rows|86|85\nTrailer records|1|1"
+      ],
+      [
+        "Action for billing staff",
+        "Reconcile the export against the day sheet. Confirm that the last line was included before creating a replacement file. Record the new transmission reference in the balancing log."
+      ]
+    ]
+  },
+  {
+    "id": "adm18",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Atelier du Pin-Cendré",
+    "department": "Soutien aux appareils",
+    "title": "Essai de télécopie après réparation",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Contrôle de réception",
+        "Ceci est une feuille d’essai. Le technicien vient de remplacer le module de télécopie du poste de l’accueil. Merci de vérifier le contraste et de signaler toute bande noire sur le bord de la feuille."
+      ],
+      [
+        "Lecture des caractères",
+        "Ligne A     1 2 3 4 5 6 7 8 9 0\nLigne B     À É È Ê Ç Î Ô Ù\nLigne C     A B C D E F G H I J"
+      ],
+      [
+        "Résultat",
+        "[ ] Lisible en entier     [ ] Marge coupée     [ ] Image décalée"
+      ]
+    ]
+  },
+  {
+    "id": "adm19",
+    "province": "PE",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Dune Harbour Health Offices",
+    "department": "Pharmacy liaison",
+    "title": "Change to the renewal fax queue",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Routing update",
+        "The dedicated renewal queue will be monitored from the dispensary workroom during renovations. The old machine at the public counter will be removed on Friday. The shared line for general correspondence is unaffected."
+      ],
+      [
+        "Staff reminders",
+        "Check the saved destination label before sending. Remove obsolete speed dial entries from all three reception handsets. A test sheet with the office code alone is sufficient to confirm delivery. This notice contains no renewal request."
+      ]
+    ]
+  },
+  {
+    "id": "adm20",
+    "province": "NB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "River Turn Courier Collective",
+    "department": "Regional dispatch",
+    "title": "Bridge detour - revised pickup times",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Route change",
+        "A weight restriction is in effect on the south bridge. The afternoon courier will use the upriver crossing for the next two weeks. There is no change to the morning collection."
+      ],
+      [
+        "Weekday timetable",
+        "Stop|Previous departure|Temporary departure\nClinic loading bay|14:30|13:55\nDistribution annex|15:10|14:40\nSorting terminal|16:00|16:00"
+      ],
+      [
+        "Bag exchange",
+        "Have the sealed transfer bags at the loading bay ten minutes before departure. The driver cannot add an extra stop along the detour."
+      ]
+    ]
+  },
+  {
+    "id": "adm21",
+    "province": "SK",
+    "language": "en",
+    "layout": "form",
+    "facility": "Meadow Cross Teaching Practice",
+    "department": "Practice education",
+    "title": "Room and equipment confirmation",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Staff orientation",
+        "The new employee orientation will use the upstairs meeting room on Wednesday morning. Twelve seats are reserved. The trainer will bring a laptop and demonstration files. No live records will be used."
+      ],
+      [
+        "Setup requested",
+        "[X] Projector and HDMI cable\n[X] Guest network access\n[ ] Video conference unit\n[X] Large print handouts"
+      ],
+      [
+        "Facilities note",
+        "The projector remote is in the top drawer of the lectern. Please return the room key to the duty desk at the end of the session."
+      ]
+    ]
+  },
+  {
+    "id": "adm22",
+    "province": "NL",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Gullwick Professional Building",
+    "department": "Parking administration",
+    "title": "Temporary relocation of staff parking",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Resurfacing work",
+        "The lower staff lot will close after the evening shift on Thursday. The contractor will remove the old line markings before paving starts. Vehicles cannot be left overnight."
+      ],
+      [
+        "Alternate entrance",
+        "Staff permits will be accepted at the upper lot until the work is complete. The accessible spaces by the front entrance and the delivery lane will remain open. The temporary pedestrian route is marked with cones."
+      ]
+    ]
+  },
+  {
+    "id": "adm23",
+    "province": "YT",
+    "language": "en",
+    "layout": "form",
+    "facility": "North Birch Language Cooperative",
+    "department": "Interpreter scheduling",
+    "title": "Weekly availability - remote interpretation",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Booking desk",
+        "The availability grid for the satellite offices has been revised. The afternoon audio bridge has two lines while the video room is being rewired. The central booking calendar now reflects the change."
+      ],
+      [
+        "Open blocks",
+        "Weekday|Telephone|Video\nMonday|09:00 to 12:00|Unavailable\nWednesday|13:00 to 16:00|Unavailable\nFriday|09:00 to 11:00|By arrangement"
+      ],
+      [
+        "General notice",
+        "This is a staffing update for office use. It does not confirm a particular booking. Use the usual scheduling process for individual requests."
+      ]
+    ]
+  },
+  {
+    "id": "adm24",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Hollow Oak Medical Arts",
+    "department": "Leasing office",
+    "title": "Returned mail - suite no longer occupied",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Directory correction",
+        "A bundle of envelopes addressed to the former physiotherapy suite was left at the shared reception counter. The tenancy ended earlier this year. No forwarding instructions were provided to the building office."
+      ],
+      [
+        "Mail handling",
+        "The unopened envelopes have been marked for return to sender. Please remove Suite B14 from your interoffice distribution list. The current occupant is a building maintenance contractor and has no connection to the former practice."
+      ]
+    ]
+  },
+  {
+    "id": "adm25",
+    "province": "NS",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Marsh Corner Family Practice",
+    "department": "Practice management",
+    "title": "Office move and change in delivery entrance",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Relocation",
+        "Our administrative team has moved from the temporary trailer into the renovated wing of the same building. The practice continues to operate under its existing group number. Regular office hours and telephone routing are unchanged."
+      ],
+      [
+        "Deliveries",
+        "Please direct stationery, laundry and collection supplies to the north service entrance. The former trailer entrance is now within the construction fence. The courier locker has moved to the hall beside the staff lift."
+      ],
+      [
+        "Records",
+        "The practice remains responsible for its own files. This general change of address notice does not authorize a transfer of records."
+      ]
+    ]
+  },
+  {
+    "id": "adm26",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Pavillon de la Grève Blanche",
+    "department": "Gestion des locaux",
+    "title": "Mise hors service temporaire de l’ascenseur",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Avis technique",
+        "Le mécanisme de fermeture de la porte du deuxième étage doit être remplacé. L’ascenseur principal sera immobilisé mercredi entre 7 h et 11 h. Le monte-charge demeure réservé au matériel."
+      ],
+      [
+        "Accès aux services",
+        "Les activités prévues dans les salles du deuxième étage seront transférées au rez-de-chaussée pendant les travaux. Une affiche sera installée à chaque entrée. Le poste d’accueil conservera une copie du plan des salles."
+      ],
+      [
+        "Fin des travaux",
+        "Le responsable de l’immeuble confirmera la remise en service à la suite de l’essai réglementaire."
+      ]
+    ]
+  },
+  {
+    "id": "adm27",
+    "province": "NT",
+    "language": "en",
+    "layout": "form",
+    "facility": "Stone River Regional Stores",
+    "department": "Supply chain",
+    "title": "Inter-site transfer - protective equipment",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Transfer ticket ST-113",
+        "The scheduled order has been split between the main store and the satellite supply room. The quantities below are for the second delivery only. The original packing slip remains with the main store."
+      ],
+      [
+        "Contents",
+        "Stock code|Description|Cases\nGL-M|Nitrile gloves medium|3\nGL-L|Nitrile gloves large|2\nFS-A|Face shields|1"
+      ],
+      [
+        "Receiving check",
+        "[ ] Seal verified     [ ] Count agrees     [ ] Exception noted\nEnter the transfer in the stock register before placing the cases on the shelf."
+      ]
+    ]
+  },
+  {
+    "id": "adm28",
+    "province": "AB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Foothill Clock Equipment Services",
+    "department": "Calibration unit",
+    "title": "Refrigerator logger verification",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Work performed",
+        "The spare data logger from the vaccine refrigerator was checked against the shop reference in a controlled bath. The unit was received without its mounting bracket. The battery was replaced before the comparison. No stock was transported with the logger."
+      ],
+      [
+        "Bench readings",
+        "Reference|Display|Difference\n2.0 °C|2.1 °C|+0.1 °C\n5.0 °C|5.0 °C|0.0 °C\n8.0 °C|8.1 °C|+0.1 °C"
+      ],
+      [
+        "Return to site",
+        "The device and equipment certificate are packed together for return on the next van. Attach the certificate to the equipment maintenance log. This work record does not assess any stored product."
+      ]
+    ]
+  },
+  {
+    "id": "adm29",
+    "province": "BC",
+    "language": "en",
+    "layout": "results",
+    "facility": "Fir Basin Primary Care Network",
+    "department": "Access planning",
+    "title": "Monthly intake volumes - aggregate only",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Reporting period",
+        "Four completed reporting weeks. Counts are grouped by receiving service and include new referrals from all participating practices. Repeat transmissions are excluded from the new request column."
+      ],
+      [
+        "Activity",
+        "Service|New requests|Returned incomplete|Bookings made\nCardiology|73|6|62\nDermatology|58|9|44\nInternal medicine|46|2|49"
+      ],
+      [
+        "Notes for the next network meeting",
+        "Bookings may relate to requests carried over from an earlier period. Several clinics now use the revised attachment checklist. The working group will review the remaining reasons for incomplete submissions at the next meeting. No individual case list is enclosed."
+      ]
+    ]
+  },
+  {
+    "id": "adm30",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Clear Maple Administrative Centre",
+    "department": "General office",
+    "title": "Fax cover sheet",
+    "mail": "Office",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Routing",
+        "Attention      ____________________________\nDepartment  ____________________________\nReference    ____________________________"
+      ],
+      [
+        "Priority",
+        "[ ] Urgent     [ ] For information     [ ] Please reply"
+      ],
+      [
+        "Comments",
+        "Please disregard the earlier test from this machine. The feeder picked up a blank sheet. There are no attachments to follow."
+      ]
+    ]
+  }
+]

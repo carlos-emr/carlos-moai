@@ -1,6 +1,30 @@
 # CARLOS MOAI
 
-**Functional and technical specifications · v1 draft**
+Standalone medical office document review for CARLOS EMR `main` **2026.08.0-beta11 or later**. This repository includes a runnable training application, an offline Canadian fax benchmark and the target design.
+
+## Try the application
+
+With Docker Compose v2 installed, run the following in this checkout.
+
+```sh
+./scripts/demo
+```
+
+Create a supervisor account when prompted. Open `http://127.0.0.1:8080/` to try the worklist, document review, shadow comparisons and office checks. Run `./scripts/demo stop` to stop it. The training volume persists between runs.
+
+**Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. Rules suggest document types, dates and possible junk. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. Only the built-in simulator can exercise assisted and unattended filing. No CARLOS write path is enabled.
+
+## Test with Canadian faxes
+
+```sh
+./scripts/benchmark --suite full
+```
+
+Review **310 original cases** in three forms each, for **930 PDFs**. The [benchmark guide](docs/benchmark.md) describes the mock CARLOS adapter, report filters, scan variants and comparisons. No login, network connection to CARLOS or model key is needed. The [running guide](docs/running.md) covers configuration and automated tests.
+
+## Target design
+
+The following sections describe the platform design. See the running guide for implemented features and limits.
 
 CARLOS MOAI is a standalone, modular platform for medical offices. Clinics can start with the [Report filing or Referral filing profiles](docs/operations.md). Advanced users can configure [skills and tasks](docs/modules.md). Skills gather evidence from documents and authorized records. Tasks propose actions such as filing a report, importing an original, registering a patient or creating a follow-up. Staff can inspect each action and approve it separately.
 
@@ -8,7 +32,11 @@ A supervisor may authorize **unattended filing** for a selected source and docum
 
 **First target** · CARLOS EMR `main`, **2026.08.0-beta11 or later**. Each clinic connects through an EMR adapter. The document workflow, matching rules, review decisions and intake policies work with any adapter that meets the same contract. The [CARLOS adapter](docs/carlos-driver.md) uses the API wherever supported and can implement individual missing paths with Playwright. Setup shows which actions are available, which need staff handoff and which require a CARLOS extension.
 
+**Document classification** · The [CARLOS defaults](defaults/carlos/document-types.json) match its nine patient chart document types. Setup checks them against the clinic's active list. Clinics can add local choices without changing the classifier or granting permission to file.
+
 **Default storage** · Embedded SQLite on one clinic-controlled host. Each site and EMR deployment pair has its own local ledger. No separate database server is required. The [storage interface](docs/storage.md) leaves room for a future PostgreSQL provider if workers need to share work across hosts.
+
+**Staff access** · Staff sign in with individual local MOAI accounts. Access to a chart still requires the corresponding EMR permission.
 
 ## A fax at the front desk
 
@@ -16,7 +44,7 @@ A three-page fax has a cover sheet, a scanned radiology report and a page of fin
 
 If page 3 names a different patient, the assistant sees **Multiple patients** instead. The entire fax stays in its queue for staff to split and check. No chart gets a partial report.
 
-The [example clinic](examples/document-profiles.json) assigns referrals and radiology reports to the [same workflow](examples/document-workflow.json). The clinic opted to propose a follow-up after a verified referral. Reassignment keeps the same task. If the follow-up fails, the filing stays complete.
+The [example clinic](examples/document-profiles.json) has added a local referral type and assigns referrals and radiology reports to the [same workflow](examples/document-workflow.json). The clinic opted to propose a follow-up after a verified referral. Reassignment keeps the same task. If the follow-up fails, the filing stays complete.
 
 ## Reading guide
 
@@ -46,7 +74,7 @@ The [example clinic](examples/document-profiles.json) assigns referrals and radi
 - [SQLite work ledger](contracts/ledger.sql) with reference constraints for the standalone service
 - [Adapter test cases](examples/adapter-cases.json) with synthetic inputs and expected effects
 
-## What each installation can do
+## Target capabilities by installation
 
 | Feature | Available behavior |
 | --- | --- |
@@ -56,6 +84,6 @@ The [example clinic](examples/document-profiles.json) assigns referrals and radi
 | Queue filing | A compatible CARLOS worklist service can file in place and verify chart, recipient and queue effects. |
 | Unattended filing | The supervisor explicitly activates a scope with current grants, server-side protection and per-document checks. No mandatory score, case count or shadow period applies. |
 
-The [integration guide](docs/carlos.md) distinguishes stock functionality from proposed CARLOS extensions. This repository contains specifications, contracts, synthetic examples and an offline dashboard. It contains no running MOAI service.
+The [integration guide](docs/carlos.md) distinguishes stock functionality from proposed CARLOS extensions. Use the capability descriptions for implementation planning. The bundled mock does not prove live interoperability.
 
 [License](LICENSE)

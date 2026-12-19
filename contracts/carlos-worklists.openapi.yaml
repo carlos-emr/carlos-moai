@@ -360,6 +360,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Source' }
         types:
+          description: Active patient chart types for this clinic (demographic module, status A). Exclude provider resources.
           type: array
           uniqueItems: true
           items: { type: string, pattern: '\S' }

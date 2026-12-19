@@ -1,0 +1,686 @@
+[
+  {
+    "id": "rx01",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Stone Finch Drugs",
+    "department": "Dispensing desk",
+    "title": "Repeat request closed after transfer",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Message history",
+        "A computer-generated request for a renewal of the nasal spray went out with the morning batch. The patient called later to say that another pharmacy had taken over the entire prescription file."
+      ],
+      [
+        "Verification",
+        "We reached the receiving pharmacist and confirmed that the original prescription still had a refill available when it was transferred. Our local refill reminder remained active in error."
+      ],
+      [
+        "Disposition",
+        "The reminder has been cancelled. Please disregard the earlier request from this location for the nasal spray. The patient is aware of the transfer and has arranged pickup at the new location."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "rx02",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Cypress Bluff Pharmacy",
+    "department": "Pharmaceutical services",
+    "title": "Interchangeable product dispensed",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Product supplied",
+        "Field|Usual product|Current fill\nManufacturer|Supplier A|Supplier B\nIngredient|Pantoprazole|Pantoprazole\nDosage form|Enteric coated tablet|Enteric coated tablet"
+      ],
+      [
+        "Reason for change",
+        "The usual manufacturer could not supply a full package before the patient's departure. The pharmacist confirmed that the alternate product was interchangeable. The active ingredient, strength and prescribed quantity are unchanged."
+      ],
+      [
+        "Patient discussion",
+        "The patient was shown the different colour and imprint before leaving. The patient accepted the substitution after speaking with the pharmacist. The dispensing record identifies the manufacturer supplied. There is no change to the timing of the next refill."
+      ]
+    ]
+  },
+  {
+    "id": "rx03",
+    "province": "NB",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Pharmacie des Pins du Large",
+    "department": "Service aux familles",
+    "title": "Préparation magistrale en attente de précision",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Ordonnance reçue",
+        "La préparation orale est demandée sous forme liquide. Le nom du médicament et le volume à remettre sont lisibles. La concentration après reconstitution disparaît dans le pli de la feuille numérisée."
+      ],
+      [
+        "Vérification effectuée",
+        "Le parent a apporté une vieille bouteille. L'étiquette est tachée et ne permet pas de confirmer la concentration. Le dossier de la pharmacie ne contient pas la première préparation."
+      ],
+      [
+        "Réponse demandée",
+        "Merci de faire parvenir une copie complète et signée de l'ordonnance. La préparation n'a pas été commencée. Le parent attend un appel avant de se déplacer."
+      ]
+    ],
+    "hold": true,
+    "age": 5,
+    "date": false
+  },
+  {
+    "id": "rx04",
+    "province": "AB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Frost Lake Dispensary",
+    "department": "Ambulatory pharmacy",
+    "title": "Partial fill completed",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Original supply",
+        "Only part of the prescribed quantity of preservative-free eye drops was available when the patient attended. The balance was placed on the wholesaler order and recorded as owing in the dispensary system."
+      ],
+      [
+        "Supply record",
+        "Entry|Boxes|Balance owing\nInitial release|1|2\nSubsequent release|2|0\nTotal against prescription|3|0"
+      ],
+      [
+        "Confirmation",
+        "The balance was collected at the counter on the next business day. The two transactions belong to the same prescription. The patient has a receipt for each collection and has been advised that the second transaction did not use a repeat."
+      ]
+    ]
+  },
+  {
+    "id": "rx05",
+    "province": "SK",
+    "language": "en",
+    "layout": "memo",
+    "facility": "West Bunting Pharmacy",
+    "department": "Patient liaison",
+    "title": "Filled prescription not collected",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Pickup history",
+        "The prescription for a new blood pressure monitor has remained at the dispensary through two pickup cycles. The patient did not attend the fitting booked when the monitor was ordered. Two telephone attempts were unsuccessful."
+      ],
+      [
+        "Current status",
+        "The device was returned to shelf stock. No sale was completed. The home pressure record expected for the next visit may therefore be unavailable."
+      ],
+      [
+        "Follow-up",
+        "Please confirm at the next contact whether the patient obtained a monitor elsewhere or still wishes to book a fitting. The prescription remains on file."
+      ]
+    ],
+    "hold": true,
+    "age": 67
+  },
+  {
+    "id": "rx06",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Pharmacie du Parc des Aulnes",
+    "department": "Services à domicile",
+    "title": "Livraison de médicaments non effectuée",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Passage à domicile",
+        "Le livreur s'est présenté pendant la plage horaire convenue. La sonnette de l'immeuble ne fonctionnait pas et personne n'a répondu au téléphone. Aucun colis n'a été laissé dans le vestibule."
+      ],
+      [
+        "Retour à la pharmacie",
+        "Le sac scellé a été rapporté au comptoir. L'équipe a annulé la mention de livraison dans le registre. La personne avait demandé une livraison exceptionnelle après son retour à domicile."
+      ],
+      [
+        "Coordination",
+        "Merci de vérifier, lors du prochain contact, si une autre porte permet l'accès au logement. La pharmacie tente encore de joindre la personne pour fixer une nouvelle plage de livraison."
+      ]
+    ],
+    "hold": true,
+    "age": 72
+  },
+  {
+    "id": "rx07",
+    "province": "NS",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Grey Cove Pharmacy",
+    "department": "Diabetes support",
+    "title": "Glucose testing supplies reviewed",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Reason for review",
+        "The patient came in with two open boxes of test strips and a replacement meter from the diabetes education centre. A recent prescription listed only the previous meter system."
+      ],
+      [
+        "Findings at the counter",
+        "Neither box of strips matches the new device. One box has expired. The patient was able to identify the new model and demonstrated how to read the meter display."
+      ],
+      [
+        "Outstanding request",
+        "Please confirm which meter system is to remain in use and update the supply prescription if appropriate. No new strips were issued during the review."
+      ]
+    ],
+    "hold": true,
+    "age": 62
+  },
+  {
+    "id": "rx08",
+    "province": "MB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Prairie Otter Drugs",
+    "department": "Clinical pharmacist",
+    "title": "Allergy field discrepancy",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Records compared",
+        "Source|Recorded entry\nCommunity pharmacy|No known drug allergy\nHospital medication sheet|Penicillin listed\nPatient interview|Childhood reaction, details unclear"
+      ],
+      [
+        "Information obtained",
+        "The patient recalls being told about the reaction by a family member. They could not identify the original medicine or describe the symptoms. There was no dispensing history at this pharmacy from that period."
+      ],
+      [
+        "Request for clarification",
+        "Please check the cumulative patient profile for the original reaction and send any available description. The discrepancy remains visible to pharmacy staff. No allergy entry has been removed from the hospital record."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "rx09",
+    "province": "PE",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Lantern Dunes Pharmacy",
+    "department": "Dispensary follow-up",
+    "title": "Suspected adverse effect reported at pickup",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Patient account",
+        "The patient described a persistent dry cough that began after a recent change in a regular prescription. The symptom has been waking the patient at night. No other new non-prescription product was reported at the counter."
+      ],
+      [
+        "Contact made",
+        "The pharmacist reached the clinic by telephone during the visit. A return call was arranged with the patient. The patient agreed to have this account forwarded for the upcoming review."
+      ],
+      [
+        "Assessment pending",
+        "Please review the reported timing in relation to the medication change. The association has not been established. The pharmacy record contains the patient's account only."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "rx10",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Coastal Fir Dispensary",
+    "department": "PharmaCare liaison",
+    "title": "Special Authority status enquiry",
+    "category": "insurance",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Claim response",
+        "The claim for the limited coverage product did not show an active Special Authority approval. The patient recalls discussing an application at a recent visit but did not receive an approval notice."
+      ],
+      [
+        "File check",
+        "Item|Finding\nPrescription|On file\nPrevious approval|No current period shown\nSA request status|Unknown to pharmacy"
+      ],
+      [
+        "Required response",
+        "Please advise whether a request has been submitted through SA eForms and whether a decision has been received. The pharmacy will avoid a second submission while the original is being located. The patient would like an estimate before placing the order."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "rx11",
+    "province": "NS",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Spruce Ferry Pharmacy",
+    "department": "Pharmacare enquiries",
+    "title": "Exception Status Drug request incomplete",
+    "category": "insurance",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Reason for return",
+        "The patient supplied a copy of the Standard Exception Status Drug Request Form. The product and strength are legible. The portion describing earlier treatment trials is blank on the copy received."
+      ],
+      [
+        "Records available",
+        "Our dispensing history covers only the period since the patient moved to this community. Earlier medicines were supplied by a pharmacy outside the province. The patient does not have the original receipts."
+      ],
+      [
+        "Action requested",
+        "Please review the coverage criteria and complete the relevant treatment history from the chart. A decision from Pharmacare has not yet been received."
+      ]
+    ],
+    "hold": true,
+    "cover": true
+  },
+  {
+    "id": "rx12",
+    "province": "MB",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Hollow Creek Pharmacy",
+    "department": "Third party billing",
+    "title": "Annual Pharmacare deductible explanation",
+    "category": "insurance",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Account review",
+        "The patient asked why the amount paid at the counter increased even though the strength and quantity had not changed. We reviewed the itemized receipt and the current Pharmacare response together."
+      ],
+      [
+        "Claim details",
+        "The medicine remains an eligible benefit. The current claim was applied toward the annual family deductible. There was no rejection for loss of benefit status or missing authorization."
+      ],
+      [
+        "Outcome",
+        "A duplicate receipt and information on the provincial deductible enquiry service were provided. The patient asked that the clinic be advised before the next appointment. No replacement prescription has been requested."
+      ]
+    ],
+    "age": 61
+  },
+  {
+    "id": "rx13",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Pharmacie de la Traverse Verte",
+    "department": "Facturation",
+    "title": "Coordination entre deux régimes privés",
+    "category": "insurance",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Problème signalé",
+        "Le régime collectif principal a traité la demande de remboursement. Le deuxième assureur n'a pas reconnu le montant déjà payé lorsque la pharmacie a transmis le solde par voie électronique."
+      ],
+      [
+        "État de la réclamation",
+        "Pièce|État\nReçu détaillé|Remis\nRelevé du premier régime|Disponible\nRéponse du second régime|À venir"
+      ],
+      [
+        "Démarche en cours",
+        "La personne assurée a choisi de transmettre elle-même les pièces au second assureur. Le premier paiement demeure au dossier. La pharmacie conserve une copie du relevé et attend la décision avant de corriger le solde. Aucune modification de l'ordonnance n'est demandée."
+      ]
+    ]
+  },
+  {
+    "id": "rx14",
+    "province": "YT",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Copper Loon Pharmacy",
+    "department": "Travel supply desk",
+    "title": "Extended supply request before departure",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Travel arrangements",
+        "The patient will be away from the territory for an extended period and has asked to collect regular prescriptions before leaving. The last fill dates differ because two products were started during separate appointments."
+      ],
+      [
+        "Available repeats",
+        "The moisturizer has sufficient repeats for the planned absence. The supply of maintenance eye drops would end during travel. The patient has already provided the anticipated return window to the pharmacy."
+      ],
+      [
+        "Requested response",
+        "Please confirm whether another prescription for the eye drops will be issued before departure. The pharmacy has not yet prepared the travel supply."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "rx15",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Prairie Kite Pharmacy",
+    "department": "Prescription records",
+    "title": "Controlled prescription copy incomplete",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Document status",
+        "The electronic image received for the patient ends above the prescriber attestation. The corresponding entry in the dispensing system has been flagged for pharmacist review. There is no second copy in the incoming document queue."
+      ],
+      [
+        "Record check",
+        "Item|Status\nFirst sheet|Received\nAttestation|Not visible\nPharmacist review|Pending"
+      ],
+      [
+        "Office response",
+        "Please arrange direct contact between the prescriber and the pharmacist to resolve the missing documentation through the usual authorized channel. No dispensing took place on the basis of this copy. This notice is for administrative clarification and record tracking only."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "rx16",
+    "province": "BC",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Rainfall Reach Pharmacy",
+    "department": "OAT service administration",
+    "title": "Attendance notice for scheduled pharmacy visit",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Attendance record",
+        "The patient did not attend the agreed pharmacy appointment. The pharmacist checked the appointment book and the sign-in record at closing. There was no entry for a visit at this location."
+      ],
+      [
+        "Notification log",
+        "The care team's designated telephone line was contacted. A message was left requesting a return call using the existing contact arrangement. No health details were included in the message."
+      ],
+      [
+        "Follow-up pending",
+        "Please acknowledge receipt and confirm which team member will coordinate further contact. This notice documents attendance only and contains no change to the treatment plan."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "rx17",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Clearwater Finch Pharmacy",
+    "department": "Addictions care liaison",
+    "title": "Update to consent for program communications",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Change requested",
+        "The participant in the opioid treatment program has withdrawn permission for routine appointment reminders to be left with a family contact. The participant still wishes to receive direct calls from the clinic."
+      ],
+      [
+        "Record updated",
+        "The pharmacy has removed the former contact from its reminder list. A signed communication preference form is retained with the program paperwork. Consent for communication between the treating team and the dispensing pharmacy remains recorded."
+      ],
+      [
+        "Coordination request",
+        "Please update the clinic's appointment reminder settings and acknowledge the change. The pharmacist will retain this notice with the administrative correspondence."
+      ]
+    ],
+    "hold": true,
+    "cover": true
+  },
+  {
+    "id": "rx18",
+    "province": "QC",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Pharmacie du Bassin Clair",
+    "department": "Gestion des dossiers",
+    "title": "Vérification d'un envoi en double",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Motif de la vérification",
+        "Deux copies d'une ordonnance de substance contrôlée ont été reçues dans la même file de télécopies. Les marques de transmission diffèrent, mais les deux images portent la même référence au dossier."
+      ],
+      [
+        "Appel de confirmation",
+        "Le secrétariat a confirmé que le premier envoi avait été repris à la suite d'un message d'erreur. La seconde copie a été associée au document déjà reçu."
+      ],
+      [
+        "Classement",
+        "Le registre de réception porte maintenant la mention de copie en double. Aucun nouvel acte de délivrance n'a été inscrit à partir du second envoi. Ce message clôt la vérification administrative."
+      ]
+    ]
+  },
+  {
+    "id": "rx19",
+    "province": "NU",
+    "language": "en",
+    "layout": "report",
+    "facility": "Polar Meadow Pharmacy",
+    "department": "Community supply service",
+    "title": "Shipment held for temperature review",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Receiving inspection",
+        "The refrigerated parcel arrived on a later flight than scheduled. The temperature indicator showed an excursion. Staff separated the package from stock available for pickup and retained the transport record for assessment."
+      ],
+      [
+        "Supply status",
+        "Item|Finding\nOuter carton|Intact\nTemperature indicator|Outside expected range\nProduct release|Pending review"
+      ],
+      [
+        "Contact requested",
+        "The patient was due to collect the item before the next visiting clinic. Please confirm a contact for coordinating the appointment if a replacement shipment is required. The pharmacy is awaiting the supplier's written assessment. Nothing from the parcel has been released."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "rx20",
+    "province": "NL",
+    "language": "en",
+    "layout": "form",
+    "facility": "Harbour Ash Pharmacy",
+    "department": "Dispensing quality",
+    "title": "Manufacturer recall check completed",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Reason for contact",
+        "The patient brought the remaining supply to the pharmacy after hearing a recall announcement. The product name matched the notice. The original bottle was available and the lot marking could be read."
+      ],
+      [
+        "Traceability check",
+        "Record|Result\nBottle lot|Outside affected range\nDispensing record|Same manufacturer confirmed\nStock check|No affected stock identified"
+      ],
+      [
+        "Resolution",
+        "The pharmacist reviewed the lot comparison with the patient and provided a copy of the finding for their records. No replacement was issued. The patient requested that this information also be kept with the primary care file."
+      ]
+    ]
+  },
+  {
+    "id": "rx21",
+    "province": "NB",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Pharmacie de la Dune Blanche",
+    "department": "Aide au remboursement",
+    "title": "Fin de la couverture étudiante",
+    "category": "insurance",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Contexte",
+        "Au dernier renouvellement, le régime étudiant a refusé la réclamation en raison de la fin de la période de couverture. La carte utilisée à la rentrée était encore inscrite comme premier régime au dossier."
+      ],
+      [
+        "Vérification",
+        "La personne a obtenu une attestation de fin de couverture. La demande d'adhésion au régime de son nouvel employeur est en cours. Aucun numéro de certificat valide n'a encore été transmis à la pharmacie."
+      ],
+      [
+        "Suivi",
+        "Un reçu détaillé a été remis pour une demande ultérieure de remboursement. La personne souhaite discuter du coût des ordonnances régulières au prochain rendez-vous."
+      ]
+    ],
+    "age": 23
+  },
+  {
+    "id": "rx22",
+    "province": "NT",
+    "language": "en",
+    "layout": "form",
+    "facility": "Jack Pine Landing Pharmacy",
+    "department": "Community dispensing",
+    "title": "Replacement device request after breakage",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Equipment brought to counter",
+        "The spacer supplied for use with the inhaler has a crack near the mouthpiece. The caregiver brought the device and its original carton. The mask is intact but does not fit the replacement model currently on the shelf."
+      ],
+      [
+        "Availability",
+        "Item|Local supply\nOriginal chamber|Unavailable\nReplacement chamber and mask set|One set in stock"
+      ],
+      [
+        "Request",
+        "Please confirm whether the current equipment prescription may be replaced with one for the complete set. The caregiver can attend the health centre for a fit check once the replacement is available."
+      ]
+    ],
+    "age": 4,
+    "hold": true
+  },
+  {
+    "id": "rx23",
+    "province": "SK",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Mallow Field Pharmacy",
+    "department": "Prescriber enquiries",
+    "title": "Conflicting cancellation messages",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Incoming messages",
+        "The original electronic prescription for a topical product was followed by a cancellation message. A copy received later by fax appears to reproduce the initial prescription and bears no indication of the cancellation."
+      ],
+      [
+        "Pharmacy review",
+        "The patient expected to collect a product after the appointment but could not confirm which item had been selected. The pharmacy has retained both messages for comparison. The electronic entry remains marked as cancelled."
+      ],
+      [
+        "Clarification needed",
+        "Please confirm whether the cancellation stands and whether a replacement prescription was intended. No product has been released from either message."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "rx24",
+    "province": "ON",
+    "language": "en",
+    "layout": "report",
+    "facility": "Red Hawthorn Pharmacy",
+    "department": "Long-term care support",
+    "title": "Return from hospital and MAR reconciliation",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Return to residence",
+        "The discharge list was compared with the home's electronic medication administration record and the pharmacy profile. A temporary eye preparation was still listed on the home record after the hospital course ended."
+      ],
+      [
+        "Items reviewed",
+        "Entry|Discharge record|Home MAR\nEye preparation|Course complete|Still active\nBarrier cream|Continue|Active\nOral supplement|Continue|Active"
+      ],
+      [
+        "Outstanding reconciliation",
+        "The nurse has sent a copy of the relevant administration entries. Please confirm the intended end of the temporary course on the home's reconciliation sheet. The discrepancy is flagged for review by the shift lead before the next medication round."
+      ]
+    ],
+    "age": 85,
+    "hold": true
+  },
+  {
+    "id": "rx25",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Pharmacie du Verger des Brumes",
+    "department": "Services cliniques",
+    "title": "Bilan du suivi de l'observance",
+    "category": "others",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Rencontre de suivi",
+        "À la première rencontre, la personne avait signalé de la difficulté à distinguer les petits caractères sur les étiquettes. Elle demandait souvent de l'aide pour retrouver le bon flacon dans l'armoire."
+      ],
+      [
+        "Mesures essayées",
+        "La pharmacie a fourni des étiquettes en gros caractères et une liste imprimée dans le même ordre que les flacons. La personne a choisi un repère tactile pour le contenant utilisé le soir."
+      ],
+      [
+        "Résultat",
+        "Lors de la nouvelle rencontre, la personne a identifié chaque produit sans aide et a expliqué les repères utilisés. Elle souhaite conserver cette présentation aux prochains renouvellements."
+      ]
+    ],
+    "age": 79
+  },
+  {
+    "id": "rx26",
+    "province": "AB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Elkberry Specialty Pharmacy",
+    "department": "Patient support services",
+    "title": "Private plan authorization expires before next fill",
+    "category": "insurance",
+    "mail": "Patient",
+    "sections": [
+      [
+        "Coverage period",
+        "The plan's authorization letter covers the current supply of the specialty medicine. The next planned fill falls after the expiry printed on that letter. A renewal package has been opened at the patient's request."
+      ],
+      [
+        "Documents available",
+        "The patient has completed the consent and plan membership sections. The insurer requires an updated assessment from the treating office. The previous submission included a clinical questionnaire that has since been revised."
+      ],
+      [
+        "Office action",
+        "Please complete the current prescriber section and return it through the plan's designated channel. The pharmacy will follow up with the patient when a decision is available."
+      ]
+    ],
+    "hold": true,
+    "cover": true
+  }
+]

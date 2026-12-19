@@ -1,0 +1,39 @@
+Canadian requisition and booking examples
+
+Each example is a fictional pending request, amendment or cancellation. The checklists, identifiers, booking situations and clinical context are original. These are not valid forms for ordering care.
+
+Ontario Ministry of Health, Laboratory Requisition
+https://forms.mgcs.gov.on.ca/en/dataset/014-4422-84
+Order selection, payment, urgent contact and practitioner authorization fields for req01, req17 and req20.
+
+Public Health Ontario, General Test Requisition
+https://www.publichealthontario.ca/-/media/Documents/Lab/general-test-requisition.pdf
+Encounter setting, symptoms, travel, exposure and immune status distinctions for req13 and req17.
+
+Canadian Blood Services, Test Catalogue
+https://www.blood.ca/en/hospital-services/laboratory-services/test-catalogue
+Perinatal and crossmatch service categories for req04 to req06. The reservation workflow is fictional.
+
+BC Ministry of Health, Standard Outpatient Laboratory Requisition
+https://www2.gov.bc.ca/assets/gov/health/forms/1901fil.pdf
+Urine and blood panels, anticoagulant history and time of last dose fields for req02, req03, req15 and req22.
+
+BC Cancer, Provincial Pathology Consultation Requisition
+https://www.bccancer.bc.ca/lab-services-site/Documents/Provincial_Pathology_Consultation_Requisition.pdf
+Clinical history, specimen site and consultation purpose for req07.
+
+BC Cancer, Cervical Cancer Screening Laboratory Requisition
+https://www.bccancer.bc.ca/screening/Documents/Cervical-Cancer-Screening-Lab-Requisition.pdf
+Reason for testing and specimen site options for req12.
+
+BC Cancer, Hereditary Cancer Multi-Gene Panel Requisition
+https://www.bccancer.bc.ca/lab-services-site/Documents/Cancer%20Genetics%20HCP%20Multi-Gene%20Pannel%20Requisition.pdf
+Family history and testing indication prompts for req21.
+
+BC Cancer, Pharmacogenomics Requisition
+https://www.bccancer.bc.ca/lab-services-site/Documents/CACG_CGL_3018%20Pharmacogenomics%20Requisition.pdf
+DPYD test and authorization terminology for req25.
+
+Institut national de santé publique du Québec, Demande d'analyses
+https://www.inspq.qc.ca/sites/default/files/2024-02/PHAGE-papier.pdf
+French laboratory request headings and fields for req11.

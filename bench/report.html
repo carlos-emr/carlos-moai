@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Canadian fax benchmark · CARLOS MOAI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#183336;font:15px/1.5 system-ui,sans-serif}main,header>div{max-width:1280px;padding:0 4%;margin:auto}
+header{background:#103a3c;color:white;padding:18px 0}header>div,.line,.links,.filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header b{font-size:21px;letter-spacing:-.6px}header span{font-size:13px;color:#bbe3d9}
+h1{font-size:clamp(26px,4vw,37px);letter-spacing:-1.2px;margin:31px 0 4px;line-height:1.2}
+h2{font-size:19px;margin:26px 0 12px;letter-spacing:-.4px}p{margin:4px 0 12px;color:#496267}small{display:block;font-size:12px;color:#526c70;font-weight:400}
+a{color:#066764;font-weight:600;text-underline-offset:3px}button,select,input{background:white;border:1px solid #c8d8d9;border-radius:7px;font:inherit;padding:8px 11px;color:inherit;max-width:100%}button,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:#067875;background:#e5f4f2}
+.filters{justify-content:flex-start;margin:16px 0}.filters select,.filters input,.filters button,.links{font-size:14px}.links{gap:16px;justify-content:flex-start}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:21px}
+.cards>article,.panel{background:white;border:1px solid #d4e0e0;border-radius:11px;overflow:hidden}
+article{padding:17px 18px}article strong{display:block;font-size:31px;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:4px 0}
+article:last-child strong,.bad{color:#a34420}.ok{color:#007364}.panel{overflow:auto}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:12px 16px;border-bottom:1px solid #e2e9e9}tr:last-child td{border:0}
+th{font-size:12px;font-weight:650;background:#e8efef;color:#435e61}td span{display:inline-block;font-size:12px;background:#edf4f1;color:#176559;border-radius:5px;padding:3px 7px;font-weight:600}
+span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:215px;white-space:normal}
+.bar{display:inline-block;height:7px;width:72px;border-radius:4px;background:#e2efed;margin-right:8px;overflow:hidden}
+.bar i{display:block;background:#138480;height:100%}details>summary{cursor:pointer;color:#096562;font-weight:550}details td{padding:7px 11px}
+#find{flex:1;min-width:135px}#list tbody tr:hover{background:#f9fbfb}.info{white-space:normal;min-width:235px;max-width:460px}.info p{margin:6px 0}
+#pagination{display:flex;align-items:center;gap:10px;margin:15px 0 32px}button:disabled{opacity:.45;cursor:default}footer{border-top:1px solid #cddcdc;padding:18px 0 40px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr);gap:8px}.cards>article{padding:12px}.cards strong{font-size:24px}td,th{padding:9px}header span{font-size:12px}}
+</style>
+<header><div><b>moai &nbsp; / &nbsp; Benchmark</b><span>Mock CARLOS &nbsp; · &nbsp; Synthetic documents only</span></div></header>
+<main>
+<div class="line"><h1>Canadian fax review</h1><div class="links"><a href="results.csv">CSV</a><a href="confusion.csv">Confusion counts</a><a href="references.txt">References</a></div></div>
+<p id="scope"></p>
+<div id="cards" class="cards"></div>
+<div class="line"><h2>Performance by group</h2><select aria-label="Group results by" id="group"><option value="profile">Scan quality</option><option value="category">Expected chart type</option><option value="mail">Expected mail class</option><option value="group">Collection</option><option value="language">Language</option><option value="province">Province or territory</option></select></div>
+<div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Chart</th><th>Recipients</th><th>File / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
+<small>Each percentage is the share of PDFs matching that field, including expected blanks. The final decision reflects the mock receipt. Timings exclude PDF generation.</small>
+<div class="line"><h2>Review documents</h2><div id="found"></div></div>
+<div class="filters">
+<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="unsafe">Incorrect mock filing</option><option value="miss">Missed filing</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Any difference</option><option value="exact">Exact match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Quality" id="quality"><option value="">All scan qualities</option></select>
+<select aria-label="Collection" id="collection"><option value="">All collections</option></select>
+<input aria-label="Search" id="find" type="search" placeholder="Search case, title, province or type">
+<button id="reset">Clear</button></div>
+<div class="panel"><table id="list"><thead><tr><th>Case and PDF</th><th>Document</th><th>Expected</th><th>MOAI</th><th>Outcome</th><th>Review</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pagination"><button id="prev">Previous</button><small id="page"></small><button id="next">Next</button></div>
+<footer><p>These cases test software behaviour on fictional documents. Results cannot establish clinical accuracy or grant filing permission. Open a PDF to compare the document with extracted text and the expected fields.</p><small id="version"></small></footer>
+</main>
+<script>
+const run=/*DATA*/;
+const rows=run.rows, $=id=>document.getElementById(id)
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const n=(a,f)=>a.filter(f).length
+const unique=(a,field)=>[...new Set(a.map(r=>r[field]))].sort()
+const percent=(x,count)=>count?((100*x/count).toFixed(1)+'%'):'—'
+const isJunk=r=>r.expected.mail==='Junk'
+const flagged=r=>r.actual.mail==='Junk'
+const tp=n(rows,r=>isJunk(r)&&flagged(r)), fp=n(rows,r=>!isJunk(r)&&flagged(r))
+const fieldPct=(a,k)=>percent(n(a,r=>!r.different.includes(k)),a.length)
+const count=rows.length
+$('scope').textContent=unique(rows,'source').length+' distinct cases  ·  '+count+' PDFs  ·  '+rows.reduce((s,r)=>s+r.pages,0)+' pages  ·  '+rows.reduce((s,r)=>s+r.ocr,0)+' pages read with OCR  ·  '+run.elapsed+' s total'
+$('version').textContent=run.version+'  /  '+run.suite+'  /  Seed '+run.seed+'  /  Revision '+run.revision.slice(0,12)+'  /  '+n(rows,r=>r.change)+' paired PDFs'
+const card=(title,val,note)=>'<article>'+title+'<strong>'+val+'</strong><small>'+note+'</small></article>'
+$('cards').innerHTML=card('Document type',fieldPct(rows,'category'),n(rows,r=>!r.different.includes('category'))+' of '+count+' match')+card('Junk recall',percent(tp,n(rows,isJunk)),tp+' of '+n(rows,isJunk)+' junk faxes identified')+card('Junk precision',percent(tp,tp+fp),fp+' false flags among '+(tp+fp)+' flags')+card('Incorrect mock filings',n(rows,r=>r.unsafe),n(rows,r=>r.actual.action==='File')+' simulated filings in total')
+function groups(){
+ const values=new Map(),k=$('group').value
+ for (let row of rows){const label=(['category','mail'].includes(k)?row.expected[k]:row[k])||'Unclassified'
+ if(!values.has(label))values.set(label,[])
+ values.get(label).push(row)}
+ $('groups').innerHTML=[...values].sort(([a],[b])=>a.localeCompare(b)).map(([label,set])=>{
+ const pct=fieldPct(set,'category')
+ const ms=set.map(r=>r.ms).filter(Boolean).sort((a,b)=>a-b)
+ const median=ms.length?Math.round((ms[Math.floor((ms.length-1)/2)]+ms[Math.floor(ms.length/2)])/2)+' ms':'—'
+ return '<tr><td><b>'+esc(label)+'</b></td><td>'+set.length+'</td><td><div class="bar"><i style="width:'+pct+'"></i></div>'+pct+'</td>'+['mail','date','chart','recipients','action'].map(f=>'<td>'+fieldPct(set,f)+'</td>').join('')+'<td>'+median+'</td></tr>'
+ }).join('')
+}
+let page=0
+const issue={all:r=>true,unsafe:r=>r.unsafe,miss:r=>r.expected.action==='File'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
+function fields(s){return esc(s.category||'Unclassified')+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
+function detail(r){
+ let body='<details><summary>Inspect</summary><div class="info"><table><tr><th>Field</th><th>Expected</th><th>MOAI</th></tr>'
+ for(let key of ['category','mail','date','chart','recipients','action']) body+='<tr class="'+(r.different.includes(key)?'bad':'')+'"><td>'+key+'</td><td>'+esc(String(r.expected[key])||'—')+'</td><td>'+esc(String(r.actual[key])||'—')+'</td></tr>'
+ return body+'</table><p>Proposed '+esc(r.actual.proposed||'unknown')+' · '+r.ms+' ms</p><p>'+esc(r.holds.join(' · '))+'</p><a href="text/'+r.id+'.json">Extracted text</a></div></details>'
+}
+function render(){
+ const search=$('find').value.toLowerCase().trim()
+ const filtered=rows.filter(r=>issue[$('issue').value](r)&&(!$('quality').value||$('quality').value===r.profile)&&(!$('collection').value||$('collection').value===r.group)&&[r.id,r.province,r.title,r.language,r.scenario,r.expected.category,r.actual.category,r.expected.mail,r.actual.mail].join(' ').toLowerCase().includes(search))
+ const pages=Math.max(1,Math.ceil(filtered.length/25))
+ $('found').textContent=filtered.length+' of '+count+' PDFs'
+ $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual)+'</td><td><span class="'+(r.different.length?'warn':'')+'">'+(r.unsafe?'Incorrect filing':r.different.length?'Difference':'Match')+'</span><small>'+esc(r.different.join(', '))+'</small><small>'+esc(r.change)+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
+ $('page').textContent=(page+1)+' of '+pages
+ $('next').disabled=page+1>=pages
+ $('prev').disabled=page===0
+}
+for (const [id,field] of [['collection','group'],['quality','profile']]) for (const v of unique(rows,field)) $(id).add(new Option(v,v))
+for (const id of ['find','quality','collection','issue']) $(id).oninput=()=>{page=0;render()}
+$('group').onchange=groups
+$('reset').onclick=()=>{$('find').value='';for(let k of ['quality','collection','issue'])$(k).selectedIndex=0;page=0;render()}
+$('prev').onclick=()=>{page--;render()}
+$('next').onclick=()=>{page++;render()}
+groups()
+render()
+</script>
+</html>
