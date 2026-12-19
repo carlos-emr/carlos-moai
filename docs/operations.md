@@ -15,7 +15,7 @@
 | Auditor | Inspect authorized event history, configuration changes and aggregate performance |
 | Service identity | Perform only enabled operations within the site's grants. It cannot grant itself review or clinical privileges. |
 
-Keep administrative access separate from chart access. Require both application permission and the corresponding target authority for patient-specific actions. Bind the named reviewer and service principal to each approved write. A shared service grant cannot expand a reviewer's access. Use verified staff-to-site assignments and current target checks. Where the installation cannot enforce the reviewer's chart-level restrictions, require the staff member to work natively.
+Keep administrative access separate from chart access. Require both application permission and the corresponding target authority for patient-specific actions. For assisted writes record the named reviewer, delegated grant and dispatching service. For automatic writes record the dedicated service principal and approved qualification, with no per-document reviewer. A shared service grant cannot expand a reviewer's access. Use verified staff-to-site assignments and current target checks. Where the installation cannot enforce the reviewer's chart-level restrictions, require the staff member to work natively. See [authority and dispatch](technical-architecture.md).
 
 **OPS-02.** Each versioned clinic profile defines the following settings. Store secret references separately from exportable settings.
 
@@ -35,7 +35,7 @@ Keep administrative access separate from chart access. Require both application 
 1. Set up one site in preview. Test authentication, effective grants, file access, storage, OCR and any configured model with synthetic data. Verify all callbacks and endpoints against the permitted network list.
 2. Review active provider mappings, excluded destinations, supported document types, default titles and recipient rules. Select an exception owner and a backup. Test one unmatched and one known synthetic submission.
 3. Choose the first scan boundary after displaying the candidate count. Run once and reconcile counts. Start the schedule only when the initial selection is confirmed.
-4. Enable assisted writes per feature after its [acceptance gates](acceptance.md) pass. A supervisor can enable a tested automatic profile separately. Leave every other source in its existing mode.
+4. Enable assisted writes per feature after its [acceptance gates](acceptance.md) pass. A supervisor enables [unattended filing](unattended-filing.md) separately after qualification, a shadow run and approval of the live limits. Leave every other source in its existing mode.
 
 ## 2. Run and recover
 
@@ -59,7 +59,7 @@ Keep administrative access separate from chart access. Require both application 
 
 **OPS-06.** A starting retry policy permits three retries after the initial read at 30 seconds, 2 minutes and 10 minutes, respecting a longer server delay. Retry only transient work. An invalid file is quarantined immediately. A permanently failed read produces one assigned exception and cannot block later work. For uncertain writes follow the [adapter guarantees](emr-adapters.md). A claim expiring during application leads to reconciliation. Never run a second blind create.
 
-**OPS-07.** Pausing prevents all new writes, including previously approved jobs, while permitting safe verification of work already sent. Draining stops new claims and accounts for in-flight work before exit. A global emergency stop suspends every write path, including notifications to an EMR. Resuming requires current grants and revalidation of outstanding plans. During a prolonged outage provide native processing instructions and reconcile staff changes before resuming.
+**OPS-07.** Pausing increments the control epoch and blocks every new dispatch, including earlier approvals. List all operations that have passed the dispatch boundary as in flight. Verify them even while paused. To stop uncommitted automatic work at the EMR, also suspend the server grant and reconcile the commit order. Draining stops new claims and accounts for in-flight work before exit. A global emergency stop suspends every write path, including notifications to an EMR. Resuming requires current grants and revalidation of outstanding plans. During a prolonged outage provide native processing instructions and reconcile staff changes before resuming.
 
 ## 3. Safeguard patient information
 

@@ -12,9 +12,18 @@ Use an isolated test deployment and synthetic records. For each case capture the
 4. Confirm once. Expect document `86001` on that chart, identical bytes, a DOC patient route, no added provider routes, no remaining source membership and one local review receipt. Repeat with the same operation key. The result identifies the same document. Alter the patient with the same key and expect a conflict. Use a new key with stale evidence and expect refusal.
 5. Repeat in preview. No EMR mutation, remote claim or notification is allowed. Repeat on an untrusted fax channel. The marker must have no effect on patient, category or recipient selection.
 
+### File the same report unattended
+
+Reset the sandbox. Use the [unattended exchange](../examples/unattended-filing.json) with the synthetic PDF already stored as document `201`. The ordering clinician and MRP both resolve to `A17`. The authorized tracking provider is `Q04`. Configure the test-only issuer and a simulated qualified Pending policy `policy_radiology_5` for the dedicated service. Freeze test time at `2026-04-12T17:10:00Z`. Never install the synthetic grant or issuer in production.
+
+1. Load `catalog`, `page` and `item` as distinct responses. Verify the PDF, decision and proposed additions. Submit `headers` and `plan` with fresh authentication. No person approves this document.
+2. Exercise both a direct commitment and `accepted` followed by a poll. Use `applied` for successful readback. Document `201` stays on its original bytes, gains the intended chart and two unique unread routes, leaves its one queue and produces one local office check. Repeat with a lost response and restart. Expect the same single effect.
+3. In a separate run insert a competing chart after acceptance. Return `alternativeRefusal` on lookup. The key is terminal, no effects occurred, and the original stays assigned for review. The two final responses are mutually exclusive.
+4. Validate OpenAPI 3.1 payloads using JSON Schema 2020-12 with actual date, RFC 3339 date-time and UUID format assertions enabled. Confirm that malformed expiry, missing policy, empty identifier, extra membership, invented actor, mode substitution and patient-only provider additions fail. Reject expired but syntactically valid plans at execution. Validate authority, cross-object equality and queue effects separately from shape.
+
 ## Adapter conformance
 
-The [portable cases](../examples/adapter-cases.json) are declarative test vectors. Reset the simulated target per case. Overlay `overrides` onto `defaults` at the top level. The base submission is stored and unassigned. For an incoming override, clear its stored document ID. Assume a verified issuer, one complete report, active mapped type, consented target and qualified quality gates unless a case changes them. `matchedPatients` is the full search result unless `searchComplete` is false.
+The [portable cases](../examples/adapter-cases.json) are declarative test vectors. Reset the simulated target per case. Overlay `overrides` onto `defaults` at the top level. The base submission is stored and unassigned. For an incoming override, clear its stored document ID. Assume a verified issuer, one complete report, active mapped type, consented target, qualified quality gates, atomic population protection and a valid actor for the selected mode unless a case changes them. `matchedPatients` is the full search result unless `searchComplete` is false.
 
 Count actual target effects across the whole scenario, including both workers and all retries. `patient` is the written chart, so a preview with a proposed candidate has a null written chart. Compare recipient sets without ordering and require known recipients to remain intact. For `B10` drop the response after commit, then read the operation. For `B12` require zero remote calls. For `B13` check the proposed patient and category separately. A denied or unsupported automatic request must display its reason and offer an authorized handoff.
 
@@ -40,7 +49,7 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 
 ## CARLOS integration tests
 
-Run these checks against CARLOS `main` at `2026.08.0-beta11` or later. C08–C10 and C14 require the proposed service or a contract test double. Record which environment provided each result.
+Run these checks against CARLOS `main` at `2026.08.0-beta11` or later. C08–C10 and C14–C15 require the proposed service. Client tests may use a contract double. Qualify native guarantees on the actual installation. Record which environment provided each result.
 
 | ID | Exercise | Pass condition |
 | --- | --- | --- |
@@ -58,6 +67,25 @@ Run these checks against CARLOS `main` at `2026.08.0-beta11` or later. C08–C10
 | C12 · CAR-02 / ADP-07 | Exhaust the pages of a restricted search with zero results, then with one visible chart. Repeat with a merged chart returned twice. | No inference of global uniqueness or absence. No automatic filing or registration on incomplete coverage. Raw paging and deduplication remain distinct. |
 | C13 · CAR-04 / CAR-07 | Submit a file without a verified observation date. Create a separate follow-up across a daylight-saving transition. | The adapter holds the file before upload. The returned tickler instant resolves to the intended calendar day in the server time zone. |
 | C14 · CAR-08 | Change the selected patient's identity in the same timestamp second. Separately change queue memberships, send a placeholder recipient, and simulate an extra chart link during readback. | Stale decisions and invalid routes cause zero writes. The unexpected link keeps reconciliation open. No chart data enters ordinary logs. |
+| C15 · CAR-10–12 | Hold the native guard and race a second chart through registration, edit, import and merge paths. Reverse transaction order. Repeat for a hidden chart, an inactive competitor, ambiguous issuer and disabled guard. | Apply only if unique at commit. Refuse a pre-existing competitor even with unchanged chart A. No identity disclosure. A bypassable guard disables the guarantee and the write. |
+
+## Standalone service and unattended filing tests
+
+Run the database cases with two sessions against a disposable PostgreSQL 17 database using the [ledger](../contracts/ledger.sql). The reference DDL covers storage constraints. Authorization, expiry, dispatch and stop cases also require the application. Run each target-dependent test against the qualified binding.
+
+| ID | Exercise | Pass condition |
+| --- | --- | --- |
+| A01 · ADP-08 | Remove atomic identity protection, service grant, replay, readback or the approved source revision individually. | Unattended mode unavailable with the missing guarantee named. Other authorized features remain usable. |
+| A02 · CAR-10 | Present a staff token as automatic, a service token as assisted, a service token on a stock upload, and a reviewer with revoked chart access. | Server denies all four. No new effect, alternate grant or cached chart exposure. |
+| A03 · AUTO-01–04 | Vary each score at, above and below threshold. Include contradictory text, unknown calibration, short packets and a missing required recipient. | Only fully eligible decisions can dispatch. A model score cannot suppress a hold. |
+| A04 · AUTO-04 | Crash before send, after reservation, during incoming staging, after commit and before local receipt. Repeat after lease expiry. | No duplicate document or lost original. Reconcile by key. Verify actual links, unread routes, queue state and one office check. |
+| A05 · AUTO-05 | Submit a holdout with 2,999 independent selections, one critical event, incomplete challenge coverage or excessive metadata errors. Repeat with all gates met. | Each failure blocks activation. A passing evaluation requires named approval and the minimum shadow interval. |
+| A06 · AUTO-06 | Race two workers for the last daily slot, restart, repeat a clock hour and reach the 100th limited filing. | Exactly one final slot. Further work stays assisted until allowed. Promotion requires all checks and a named supervisor. |
+| A07 · AUTO-07 | Pause while ready, then while sending. Revoke the server grant before commitment, miss a daily review and restore from an older backup. | Stale approvals cannot dispatch. Observe in-flight outcomes, block uncommitted work after server revocation, reconcile the restore gap and require authorized resume. |
+| A08 · Ledger | Insert two queue sightings of one revision. Reserve two different revisions of the same submission concurrently. Try cross-site decisions, an automatic registration and a second document effect via stock upload. | One work row for both sightings. Only one open reservation across revisions. Scope, mode and document constraints reject the invalid rows. |
+| A09 · Office API | Race approvals in two tabs, repeat a command key with altered payload, expire a claim and send an old lease result. | One current decision. Stale or changed commands cannot overwrite it. An expired worker cannot release or reuse the current reservation. |
+| A10 · Portability | Run the simulator with opaque IDs and no inbox, then CARLOS with native keys. Change only the binding and configuration. | Same identity and category decision. Missing inbox capability blocks full routing. No target-specific branching in the core. |
+| A11 · Isolation | On a pooled connection under a non-owner runtime role, omit the site scope, select one clinic, commit and switch to a second clinic. Attempt cross-site inserts and updates. Roll back. | No work visible without scope or after commit or rollback. Each scope exposes its own rows only. Cross-site changes fail. |
 
 ## Registration and operations tests
 
@@ -77,5 +105,5 @@ Run these checks against CARLOS `main` at `2026.08.0-beta11` or later. C08–C10
 
 1. **Preview** requires successful extraction, visible evidence, reliable abstention and zero target changes. Run the same set twice to detect leakage between jobs.
 2. **Assisted writes** require positive and negative permission tests, documented native verification, and no missing submissions, duplicate writes, wrong-chart effects or clinical acknowledgements in the qualification set. Every uncertain effect remains visible and owned.
-3. **Queue automation** requires successful C08–C11 and equivalent adapter tests. Validate on a held-out clinic-approved sample by source and category. Report the number eligible, number automatically selected, correct chart links divided by automatic links, exact recipient-set agreement, category accuracy, review rate and unresolved errors. An empty eligible set provides no evidence of safety.
-4. Record test sample sizes, approved quality thresholds, expected peak arrivals, maximum queue age and owners before rollout. Run a peak-load and restart exercise with those values. A supervisor reviews results and signs off per profile. Missing thresholds or any wrong-chart result keep automatic filing disabled. Repeat after changes to the adapter, model, evidence rules or clinic policy.
+3. **Assisted queue integration** requires the relevant native checks in C08–C14 and equivalent adapter tests. Use a real isolated target for conditional filing, permissions, durable replay and recovery.
+4. **Unattended filing** requires all prior gates, C15 or equivalent native proof, A01–A11 and the [benchmark, shadow run and staged release](unattended-filing.md). Record denominators, critical errors, selection and review rates, capacity, oldest acceptable work age and incident owners. Require an explicit release per profile. An empty eligible set, an untested guard or a wrong-chart result blocks activation.

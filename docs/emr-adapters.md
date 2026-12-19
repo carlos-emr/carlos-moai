@@ -52,7 +52,7 @@ These are logical operations. A binding can use several native calls to implemen
 | Evidence | Field name, value or explicit unknown, origin, page and region or text offsets, quality, alternatives, extraction version and any correction |
 | Patient | Typed reference, names, date of birth, issuer and identifier when visible, version when applicable, status, responsible provider, conflicts and visibility limits |
 | Provider | Typed reference, display and matching names, active and routable flags, authorized site and optional verified identifiers |
-| Plan | Operation ID, source reference and revision, content fingerprint, chart and approved identity preconditions, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, actor and decision revision |
+| Plan | Operation ID, source reference and revision, content fingerprint, chart and approved identity preconditions, category, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, mode, actor, deadline, decision and policy revisions |
 | Receipt | Same operation and source, target reference, applied fields and routes, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
 | Task | Purpose, recipient, permitted subject, minimum message, due date, priority, correlation marker and outcome |
 
@@ -66,9 +66,13 @@ Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, a
 
 **ADP-07.** Distinguish exhausting all returned pages from covering the population needed for an identity decision. Report unknown coverage explicitly. If an authorized search is too narrow to establish uniqueness or exclude a duplicate, retain any permitted suggestions for review and require native confirmation. Never broaden privileges to fill this gap.
 
+**ADP-08.** Automatic filing requires two additional guarantees. The target must check the entire relevant population for competing charts while excluding concurrent identity changes through commitment. It must enforce a dedicated service grant for the exact source and policy revision, reject mode substitution and check current authority at commit. Report each guarantee per binding and source. A second client search, a matching chart timestamp or a generic document-write scope cannot satisfy these requirements. An adapter lacking either guarantee must decline unattended filing and retain all supported assisted operations. See [unattended filing](unattended-filing.md) for the remaining gates.
+
 | Normalized result | Core response |
 | --- | --- |
 | `applied` | Compare receipt with plan, then verify independently or obtain manual verification |
+| `pending` | Poll the same authorized operation. Preserve the reservation across restarts. |
+| `noEffect` | Store proof that no effect can occur under this key. Return to review for a fresh decision. |
 | `invalid` / `unsupported` | Block the plan and explain which input or capability needs correction |
 | `denied` / `reauthorize` | Stop affected work, revoke stale views and request authorized intervention |
 | `stale` / `gone` | Refresh membership and current state, invalidate old approval and resolve externally completed work |

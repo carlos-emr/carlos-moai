@@ -56,6 +56,7 @@
     "Idempotency-Key": "3aac901f-c025-4f89-86ba-401717d2a930"
   },
   "plan": {
+    "mode": "assisted",
     "source": "file_Q4",
     "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
     "patient": {

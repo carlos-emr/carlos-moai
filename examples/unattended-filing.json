@@ -1,0 +1,152 @@
+{
+  "catalog": {
+    "version": 1,
+    "sources": [
+      {
+        "key": "pending_Q2",
+        "folder": "Pending",
+        "queue": 2,
+        "canFile": true,
+        "automationPolicies": [
+          "policy_radiology_5"
+        ]
+      }
+    ],
+    "types": [
+      "radiology"
+    ],
+    "guarantees": [
+      "snapshot",
+      "conditionalWrite",
+      "replay",
+      "readback",
+      "multiRecipient",
+      "atomicIdentityCheck",
+      "automationGrant"
+    ]
+  },
+  "page": {
+    "snapshot": "scan05",
+    "items": [
+      {
+        "item": "doc_201",
+        "kind": "stored",
+        "receivedAt": "2026-04-12T16:20:00Z",
+        "mediaType": "application/pdf",
+        "size": 41513,
+        "state": "eligible",
+        "revision": "\"rev_11\"",
+        "documentId": 201
+      }
+    ],
+    "next": null
+  },
+  "item": {
+    "item": "doc_201",
+    "kind": "stored",
+    "receivedAt": "2026-04-12T16:20:00Z",
+    "mediaType": "application/pdf",
+    "size": 41513,
+    "state": "eligible",
+    "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+    "memberships": [
+      "pending_Q2"
+    ],
+    "chartOwners": [],
+    "providerNos": [],
+    "hasUnassignedRoute": true,
+    "revision": "\"rev_11\"",
+    "documentId": 201
+  },
+  "headers": {
+    "If-Match": "\"rev_11\"",
+    "Idempotency-Key": "1eedbe55-d74b-446e-8e0e-981ee5cf96d6"
+  },
+  "plan": {
+    "mode": "automatic",
+    "source": "pending_Q2",
+    "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+    "patient": {
+      "demographicNo": 73001,
+      "patientStatus": "AC",
+      "providerNo": "A17",
+      "lastUpdateDate": 1775905200000,
+      "firstName": "Sample",
+      "lastName": "Example",
+      "birthDate": "1984-08-16",
+      "hcType": "TEST",
+      "hin": "00000814",
+      "ver": "AB"
+    },
+    "type": "radiology",
+    "description": "Left wrist radiograph",
+    "observationDate": "2026-04-12",
+    "routing": "full",
+    "addProviderNos": [
+      "A17",
+      "Q04"
+    ],
+    "complete": [
+      "pending_Q2"
+    ],
+    "decisionRef": "decision_D05",
+    "category": "radiology",
+    "policyRevision": "policy_radiology_5",
+    "validUntil": "2026-04-12T17:15:00Z"
+  },
+  "applied": {
+    "operation": "1eedbe55-d74b-446e-8e0e-981ee5cf96d6",
+    "item": "doc_201",
+    "state": "committed",
+    "committedAt": "2026-04-12T17:12:00Z",
+    "committed": {
+      "documentId": 201,
+      "demographicNo": 73001,
+      "type": "radiology",
+      "description": "Left wrist radiograph",
+      "observationDate": "2026-04-12",
+      "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+      "providerNos": [
+        "A17",
+        "Q04"
+      ],
+      "remaining": [],
+      "hasUnassignedRoute": false,
+      "patientRoute": true,
+      "chartOwners": [
+        73001
+      ]
+    },
+    "observedAt": "2026-04-12T17:12:03Z",
+    "observed": {
+      "documentId": 201,
+      "demographicNo": 73001,
+      "type": "radiology",
+      "description": "Left wrist radiograph",
+      "observationDate": "2026-04-12",
+      "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+      "providerNos": [
+        "A17",
+        "Q04"
+      ],
+      "remaining": [],
+      "hasUnassignedRoute": false,
+      "patientRoute": true,
+      "chartOwners": [
+        73001
+      ]
+    }
+  },
+  "accepted": {
+    "operation": "1eedbe55-d74b-446e-8e0e-981ee5cf96d6",
+    "item": "doc_201",
+    "state": "accepted",
+    "completedSteps": []
+  },
+  "alternativeRefusal": {
+    "operation": "1eedbe55-d74b-446e-8e0e-981ee5cf96d6",
+    "item": "doc_201",
+    "state": "noEffect",
+    "code": "stale"
+  }
+}

@@ -1,13 +1,15 @@
 openapi: 3.1.0
 info:
   title: CARLOS document worklists
-  version: 1.0.0-draft
+  version: 1.0.0-draft.2
   description: |
     Proposed extension to CARLOS main 2026.08.0-beta11 or later.
     These operations require new server support.
     Apply CARLOS OAuth 1.0a, native chart, document and queue checks on every call.
     Use TLS and Cache-Control no-store. No response contains a storage path.
     Keys are local to the authorized deployment and clinic.
+    Validate date, RFC 3339 date-time and UUID formats as assertions. Check
+    deadlines against server time both on acceptance and before execution.
 servers:
   - url: /carlos/ws/services/document/worklists/v1
     description: Replace the example context with the configured CARLOS context.
@@ -18,7 +20,9 @@ paths:
     get:
       operationId: getWorklistCatalog
       summary: List authorized sources, active document types and guarantees
-      description: Requires document.read. Filter by current permissions.
+      description: |
+        Requires document.read. Filter by current permissions. Omit automation
+        policies unless enabled for this consumer, principal, site and source.
       responses:
         '200':
           description: Only currently available sources and types
@@ -100,16 +104,23 @@ paths:
       - $ref: '#/components/parameters/Item'
     post:
       operationId: fileWorkItem
-      summary: Apply one approved administrative filing decision
+      summary: Apply one authorized administrative filing decision
       description: |
         Require document.write, demographic.read, provider.read and applicable
-        native privileges. Under lock, revalidate the patient, source, type
+        native privileges. Authenticate a named reviewer for assisted mode.
+        Automatic mode requires a dedicated service identity, atomicIdentityCheck,
+        automationGrant and an active policyRevision on the selected source.
+        Resolve authority from the signed request and server policy. Reject
+        mode substitution. Before committing an automatic filing, exclude
+        concurrent changes and verify uniqueness across the patient population,
+        the approved recipients, policy, expiry and single eligible membership.
+        Under lock, revalidate the patient, source, type
         and recipients. The selected source must be an active membership
         included in complete. Reject a set that differs from the exact
         memberships the native operation will complete. A full routing plan
         must leave every required recipient present. Patient-only preserves
         existing real routes. Reject unknown or inactive recipients.
-        Replaying the same operation, item, revision and body returns the saved
+        Replaying the same operation, actor, item, revision and body returns the saved
         outcome after authorization. A changed request under that key gives 409.
         A source consumed by another operation gives 409. For a live source,
         a stale revision, fingerprint or patient check gives 412 with no change.
@@ -136,6 +147,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Unsettled' }
+        '403': { $ref: '#/components/responses/Failure' }
         '409': { $ref: '#/components/responses/Failure' }
         '412': { $ref: '#/components/responses/Failure' }
         default: { $ref: '#/components/responses/Failure' }
@@ -160,6 +172,7 @@ paths:
                 oneOf:
                   - $ref: '#/components/schemas/Applied'
                   - $ref: '#/components/schemas/Unsettled'
+                  - $ref: '#/components/schemas/NoEffect'
         default: { $ref: '#/components/responses/Failure' }
 components:
   securitySchemes:
@@ -232,6 +245,15 @@ components:
         folder: { enum: [Pending, Fax, File, Mail, Refile] }
         queue: { type: integer, minimum: 1 }
         canFile: { type: boolean }
+        automationPolicies:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Key' }
+          description: Active server-approved policy revisions for the authenticated service. Absent means none.
+      if:
+        properties: { canFile: { const: false } }
+      then:
+        properties: { automationPolicies: { maxItems: 0 } }
     Catalog:
       type: object
       additionalProperties: false
@@ -249,7 +271,7 @@ components:
           type: array
           uniqueItems: true
           items:
-            enum: [snapshot, conditionalWrite, replay, readback, patientOnly, multiRecipient]
+            enum: [snapshot, conditionalWrite, replay, readback, patientOnly, multiRecipient, atomicIdentityCheck, automationGrant]
 
     ItemFields:
       type: object
@@ -334,8 +356,19 @@ components:
     Plan:
       type: object
       additionalProperties: false
-      required: [source, sha256, patient, type, description, routing, addProviderNos, complete, decisionRef]
+      required: [mode, source, sha256, patient, type, description, routing, addProviderNos, complete, decisionRef]
       properties:
+        mode: { enum: [assisted, automatic] }
+        policyRevision:
+          $ref: '#/components/schemas/Key'
+          description: Server-approved revision bound to this service, source, category, type and routing policy.
+        category:
+          $ref: '#/components/schemas/Key'
+          description: Semantic category authorized by the automatic policy.
+        validUntil:
+          type: string
+          format: date-time
+          description: Automatic decision deadline. Enforce the earlier of this and the server grant expiry.
         source: { $ref: '#/components/schemas/Key' }
         sha256: { $ref: '#/components/schemas/Fingerprint' }
         patient: { $ref: '#/components/schemas/PatientCheck' }
@@ -354,10 +387,30 @@ components:
         decisionRef:
           $ref: '#/components/schemas/Key'
           description: Opaque audit correlation for the approved plan.
-      if:
-        properties: { routing: { const: patientOnly } }
-      then:
-        properties: { addProviderNos: { maxItems: 0 } }
+      allOf:
+        - if:
+            properties: { routing: { const: patientOnly } }
+          then:
+            properties: { addProviderNos: { maxItems: 0 } }
+        - if:
+            properties: { mode: { const: automatic } }
+          then:
+            required: [policyRevision, category, validUntil, observationDate]
+            properties:
+              complete: { maxItems: 1 }
+              patient:
+                properties:
+                  hcType: { type: string, pattern: '\S' }
+                  hin: { type: string, pattern: '\S' }
+            if:
+              properties: { routing: { const: full } }
+            then:
+              properties: { addProviderNos: { minItems: 1 } }
+          else:
+            properties:
+              policyRevision: false
+              category: false
+              validUntil: false
     Effects:
       type: object
       additionalProperties: false
@@ -402,3 +455,15 @@ components:
           type: array
           uniqueItems: true
           items: { enum: [stored, linked, routed, completed, audited] }
+    NoEffect:
+      type: object
+      additionalProperties: false
+      description: |
+        Terminal refusal. The server has proved that no chart, route or queue
+        change was committed and this operation can never apply later.
+      required: [operation, item, state, code]
+      properties:
+        operation: { type: string, format: uuid }
+        item: { $ref: '#/components/schemas/Key' }
+        state: { const: noEffect }
+        code: { enum: [denied, expired, stale, invalid, conflict, unsupported] }
