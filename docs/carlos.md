@@ -10,14 +10,17 @@
 | --- | --- | --- |
 | Authorized stored document selected by known ID | Read bytes and suggest metadata | Also verify queue membership and revision for eligible work |
 | Patient lookup and provider matching | Available with scoped access | Same services |
-| All pending documents, or all incoming files by folder and queue | Staff selects work in native screens | Enumerate stable, authorized pages |
+| All pending documents, or all incoming files by folder and queue | Staff selects work natively. Qualified browser paths can expose supported read-only subsets | Enumerate stable, authorized pages |
 | New external file | Submit once to a chart or pending queue after approval. Verify in CARLOS. | Same import path with manual verification unless a stronger capability is offered |
 | Existing pending document | Staff edits and completes it in CARLOS | Conditional in-place update and verified administrative completion |
 | Incoming fax, file, mail or refile | Staff files in CARLOS | File the exact submission once and reconcile the resulting document |
+| Shadow comparison | Use authorized reads, a configured adapter path for missing details and independent staff verification | Prefer supported worklist reads. Require a proven link to the filed document. |
 | Unattended filing | Unavailable | Qualified Pending, Fax and File sources with a dedicated grant and atomic population check |
 | Patient registration and patient-specific follow-up | Approved create and tickler operations with reconciliation | Same services |
 
 Keep a local review item for every native handoff. Staff record the actual chart, document number, routes and queue outcome. **No bulk queue automation on the stock REST profile.** A provider's inbox, SOAP sync by date and a Pending Docs queue have different membership semantics.
+
+**Path selection.** Apply [CAR-13–14](carlos-driver.md) for each required operation. Use the CARLOS API whenever it implements the path. An approved Playwright driver can fill an identified gap. The [shadow dashboard](shadow-dashboard.md) consumes normalized observations. Staff continue filing independently. A shadow case has no write operation to look up, so `GET /operations/{operation}` cannot supply its outcome.
 
 ## 2. Connection and permissions
 
@@ -96,7 +99,7 @@ For a new external document approved for a chart, the JSON shape is shown below.
 - On success read the returned `id` and persisted metadata. Compare original bytes through the content route. A successful upload response is insufficient proof of all chart links, recipient routes or queue membership. Obtain native verification. If the response or linkage is uncertain, reconcile the effect without repeating the create.
 - No stock route above updates an existing stored document or consumes an incoming queue file. A second upload would create another record.
 
-**CAR-05.** Staff can open Pending Docs at `{base}/documentManager/inboxManage?method=getDocumentsInQueues` and Incoming Docs at `{base}/documentManager/ViewIncomingDocs` in their own authenticated session. Use native controls for patient assignment, routing, completion and correction. CARLOS can complete links across multiple queues. Escalate unexpected membership before completing. The service never submits browser forms, reuses a staff session, writes the CARLOS database or moves files out of the CARLOS document store.
+**CAR-05.** Staff can open Pending Docs at `{base}/documentManager/inboxManage?method=getDocumentsInQueues` and Incoming Docs at `{base}/documentManager/ViewIncomingDocs` in their own authenticated session. Use native controls for patient assignment, routing, completion and correction. CARLOS can complete links across multiple queues. Escalate unexpected membership before completing. The service never submits browser forms, reuses a staff session, writes the CARLOS database or moves files out of the CARLOS document store. The adapter's isolated read-only path for a missing operation is described in [the driver contract](carlos-driver.md).
 
 ## 5. Registration and follow-up
 

@@ -1,0 +1,132 @@
+{
+  "scope": {
+    "target": "sandbox",
+    "site": "test-clinic",
+    "run": "run-april-05",
+    "profileRevision": "policy_radiology_5"
+  },
+  "source": {
+    "source": "pending_Q2",
+    "item": "doc_201",
+    "revision": "\"rev_11\"",
+    "documentId": "201",
+    "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a"
+  },
+  "prediction": {
+    "sealedAt": "2026-04-12T16:21:04Z",
+    "action": "wouldFile",
+    "chart": "73001",
+    "category": "radiology",
+    "type": "radiology",
+    "title": "Left wrist radiograph",
+    "observationDate": "2026-04-12",
+    "finalRecipients": [
+      "A17",
+      "Q04"
+    ],
+    "complete": [
+      "pending_Q2"
+    ]
+  },
+  "adapterReads": [
+    {
+      "operation": "readContent",
+      "implementation": "api",
+      "documentId": "201",
+      "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a"
+    },
+    {
+      "operation": "readFilingDetails",
+      "implementation": "playwright",
+      "path": "stored-document-v1",
+      "observedAt": "2026-04-12T17:15:00Z",
+      "documentId": "201",
+      "chart": "73001",
+      "type": "radiology",
+      "title": "Left wrist radiograph",
+      "observationDate": "2026-04-11",
+      "visibleRecipients": [
+        "Q04",
+        "A17"
+      ],
+      "coverage": "partial",
+      "unknown": [
+        "originalDisposition",
+        "eventTime",
+        "allOwners",
+        "patientRoute",
+        "allRecipients",
+        "queueCompletion"
+      ]
+    },
+    {
+      "operation": "readPatient",
+      "implementation": "api",
+      "chart": "73001"
+    },
+    {
+      "operation": "listProviders",
+      "implementation": "api",
+      "resolved": [
+        "A17",
+        "Q04"
+      ]
+    }
+  ],
+  "beforeConfirmation": {
+    "status": "unverifiable",
+    "comparable": false,
+    "possibleDifferences": [
+      "observationDate"
+    ],
+    "blocksRelease": true
+  },
+  "verifiedDisposition": {
+    "evidenceRef": "proof_201",
+    "enteredBy": "reviewer-01",
+    "confirmedBy": "reviewer-02",
+    "recordedAt": "2026-04-12T17:30:00Z",
+    "eventAt": "2026-04-12T17:11:03Z",
+    "action": "filed",
+    "documentId": "201",
+    "sha256": "e76cc0d07809466135859cea3f46bb82f510ab09314f54222700c3cccec33d9a",
+    "chart": "73001",
+    "owners": [
+      "73001"
+    ],
+    "patientRoute": true,
+    "category": "radiology",
+    "type": "radiology",
+    "title": "Left wrist radiograph",
+    "observationDate": "2026-04-11",
+    "finalRecipients": [
+      "Q04",
+      "A17"
+    ],
+    "completed": [
+      "pending_Q2"
+    ],
+    "remaining": []
+  },
+  "comparison": {
+    "status": "reviewRequired",
+    "comparable": true,
+    "differences": [
+      "observationDate"
+    ],
+    "blocksRelease": true
+  },
+  "adjudication": {
+    "labelers": [
+      "labeler-01",
+      "labeler-02"
+    ],
+    "expectedDate": "2026-04-12",
+    "finding": "nativeFilingError",
+    "proposalCorrect": true,
+    "rawAgreement": false,
+    "nativeFollowUp": "open",
+    "blocksRelease": true
+  },
+  "emrMutations": 0
+}

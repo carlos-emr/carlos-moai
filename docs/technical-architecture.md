@@ -6,7 +6,7 @@
 
 | Engineering question | Decision | Proof required |
 | --- | --- | --- |
-| What must change in CARLOS? | Keep stock assisted operations. Deliver the six [worklist routes](carlos.md) separately for queue processing. | Stock-only installation passes without the extension. Capability tests unlock each new operation. |
+| What must change in CARLOS? | Use stock APIs and qualified [Playwright reads](carlos-driver.md) for shadow reads. Deliver the six [worklist routes](carlos.md) separately for recoverable queue writes. | Stock-only installation passes without the extension. Capability tests unlock each new operation. |
 | What if another chart appears? | The receiving EMR must exclude concurrent identity changes while checking the entire relevant population and filing. | [CARLOS transaction tests](carlos-transaction.md) cover both commit orders, hidden charts and merged records. |
 | Whose permission allows the write? | Use the reviewer's own grant for assisted filing and an independently restricted service grant for unattended filing. | Reject stale approvals at dispatch and enforce actor and policy restrictions at the EMR. |
 | When can a clinic let work file itself? | Qualify each profile against a frozen benchmark, then shadow and limit initial volume. | [Release gates](unattended-filing.md) include exact denominators, failure limits and stop conditions. |
@@ -39,12 +39,13 @@ The web role performs authorized reads and records decisions. The worker is the 
 | Module | Owns | Boundary |
 | --- | --- | --- |
 | Office | Sessions, worklist, review, office checks, incidents and supervisor controls | Issues versioned commands. Holds no EMR secret in the browser. |
+| Shadow evaluation | Prospective enrollment, frozen predictions, observation history, field comparisons, reviewer labels and release reports | Uses read-only EMR capabilities and local storage. Has no access to the mutation dispatcher. |
 | Orchestration | Scans, durable claims, state transitions, operations and reconciliation | Calls the document or intake workflow and persists decisions. Only the dispatcher may use mutation ports. |
 | Documents | Page evidence, subject matching, category, title, route set and filing preconditions | Pure decisions over normalized inputs. Emits a proposal, hold or qualified plan. |
 | Intake | Source keys, consent, duplicate review, catchment, registration and follow-up | Uses its own approval rules and distinct operations for each side effect. |
 | Access and policy | Actor bindings, profiles, revisions, feature gates, pause state and overrides | Returns an allow or a reason for denial for a specific action and resource. |
 | Connectors and processors | Feed parsing, original transfer, rendering, OCR, tags and optional model calls | Bounded input and typed evidence only. No chart credentials or write tools. |
-| EMR bindings | One adapter per contract major and target family, including a simulator | Implements the [normalized operations](emr-adapters.md). Owns native paths, grants, translations and error mapping. |
+| EMR bindings | One adapter per contract major and target family, including a simulator | Implements the [normalized operations](emr-adapters.md). Resolves each native path, grant, translation and error. Only the CARLOS module knows its API and Playwright mappings. |
 | Persistence | Scoped transactions, durable reservations, protected object references, retention and audit export | Implements the ledger interface. Each provider owns its driver, schema, migrations, locking and backup mechanics. |
 
 Compile the workflow modules against common value types and interfaces only. Enforce this with build-time dependency tests. Forbid native DTOs, endpoint strings and checks for adapter names in workflow and UI modules. Resolve connectors, processors and adapters from an allowlisted registry at startup. A profile selects installed versions. Adding an EMR requires a binding, capability map, settings validator and conformance tests. It does not require a second worklist UI, classifier or job engine. An adapter without safe unattended writes can still provide preview and assisted handoff.
@@ -59,11 +60,12 @@ Compile the workflow modules against common value types and interfaces only. Enf
 | `Input.open` | Submission, expected revision and byte limit | Original stream, size, media type and digest |
 | `Processor.extract` | Short-lived read capability for one original, page range, limits and version | Evidence by page and region, uncertainties, unread regions and provenance |
 | `Documents.decide` | Evidence, candidate facts and coverage, recipient directory, target capabilities and policy | Proposed normalized plan, decision reasons and unmet conditions |
+| `Shadow.compare` | Sealed proposal, authorized observation, source link, frozen comparison rules and independent labels when available | Field differences, coverage, adjudication status and release blockers. No executable plan. |
 | `Intake.decide` | Validated row, authority, possible matches and assignment rules | Hold, skip, duplicate or proposed registration and dependent tasks |
 | `Dispatch.apply` | Authorized immutable operation, frozen plan, current claim and capabilities | Adapter receipt, definitive refusal or unresolved operation |
 | `Verify.compare` | Plan, prior snapshot, committed receipt and current observation | Verified effects or explicit missing, unexpected and unverifiable effects |
 
-Processor input is untrusted. Reject unknown output fields and invalid page references. Require bounded output, explicit unknowns and evidence for asserted facts. The processor cannot set confidence policy, choose a chart reference, construct a URL or request a tool. The dispatcher accepts persisted plans only. Both preview and shadow use a read-only dispatcher that cannot create an outbound mutation.
+Processor input is untrusted. Reject unknown output fields and invalid page references. Require bounded output, explicit unknowns and evidence for asserted facts. The processor cannot set confidence policy, choose a chart reference, construct a URL or request a tool. The dispatcher accepts persisted plans only. Preview and shadow have no outbound mutation interface. Shadow simulates dispatch eligibility locally using the pinned profile. Only the adapter may call an approved read path.
 
 ### Office API
 
@@ -76,7 +78,12 @@ Expose these proposed application endpoints under `/api/v1` behind the same orig
 | `GET /work/{id}/pages/{page}` | Stream a bounded, inert rendering after checking this actor's right to see this specific submission. |
 | `POST /work/{id}/commands` | Accept claim, release, amend, defer, approve, reject, handoff, officeCheck or reconcile with an expected decision reference where applicable. Require a reason for overrides. |
 | `GET /operations/{id}` | Return authorized local status, receipt comparison, remaining effects and owner. Reads never initiate a write. |
-| `POST /profiles/{id}/commands` | Supervisor may validate, activate, pause, resume or drain a version. Activation includes a qualification reference for automatic mode. |
+| `GET /shadow/runs/{run}` | Return the authorized filtered dashboard, refresh times and unfiltered release status. Gate access to detailed counts. |
+| `GET /shadow/runs/{run}/cases` | Return a stable page of permitted masked comparisons. Hide outcomes, difference flags and revealing filters from staff still labeling the case. |
+| `GET /shadow/runs/{run}/cases/{case}` | Return permitted evidence, current version, comparison and review history. Enforce independent labeling before revealing either result. |
+| `POST /shadow/runs/{run}/cases/{case}/commands` | Claim, assign, record native evidence, label, adjudicate, defer, escalate or reopen locally. Recheck both version and record access. |
+| `POST /shadow/runs/{run}/commands` | Start, pause, close enrollment, refresh observations or seal a qualification report. No activation or EMR write. |
+| `POST /profiles/{id}/commands` | Supervisor may create a shadow run for a revision or validate, activate, pause, resume or drain it. For unattended activation, verify a current sealed report, all release gates, grants and sign-offs server-side. |
 | `POST /controls/stop` | An authorized operator can immediately suspend new dispatch. Record actor, scope and reason. Repeated stops are safe. |
 
 Require `If-Match` for changes to versioned resources and a random `Idempotency-Key` for commands. An emergency stop needs no version. In one transaction, check access, lock the relevant version, validate the command, record its key, actor and request digest, commit the change and append the audit event. Replays with identical scope, actor and input return the saved outcome after reauthorization. A reused key with different input gives 409. An obsolete version gives 412. Invalid evidence gives 422. Denied users receive 403 or a non-disclosing 404. A queued action returns 202 and a local status reference. Approval alone is never a filing receipt.
@@ -104,6 +111,8 @@ The [CARLOS transaction contract](carlos-transaction.md) specifies the native en
 The [SQLite reference schema](../contracts/ledger.sql) defines the critical work constraints. Initialize it only in an empty MOAI file. Bind each file to one immutable deployment and site. The trusted service checks authorization and the file's binding before returning any work. The scheduler obtains allowed bindings from deployment configuration. A missing scope, missing commissioned file or mismatched binding blocks access.
 
 The provider owns transaction boundaries and maps native failures to [storage outcomes](storage.md). Keep the identity directory, profile history, command receipts, daily limits and qualification records behind the same interface. Include local records that must commit atomically in the same store. The reference schema covers the core ledger tables only. Store protected evidence separately under immutable references.
+
+**Shadow lifecycle.** Use a separate local evaluation record, never a write-capable `decision` or `operation`. The worker enrolls the submission, seals its prediction, obtains later filing facts via `readFilingDetails` and appends each new observation before comparison. Keep labels, decisions and reports versioned through the [storage contract](storage.md). The [dashboard](shadow-dashboard.md) has no direct CARLOS or browser access.
 
 | Durable record | Invariant |
 | --- | --- |
@@ -148,4 +157,4 @@ Operation states describe individual remote effects. Work states in [clinic oper
 
 ## 6. Engineering sequence
 
-First build the simulator, isolated input reader, ledger and review flow with all mutation ports disabled. Next implement the CARLOS stock adapter and supervised intake with native verification. The CARLOS team can develop the worklist transaction independently against the published contract. Integrate that service in assisted mode and exercise crash recovery before qualifying an unattended profile. The [acceptance matrix](acceptance.md) is the handoff between increments.
+First build the simulator, isolated input reader, ledger and review flow with all mutation ports disabled. Next implement the CARLOS stock adapter and supervised intake with native verification. Deliver the shadow dashboard with verified reads and staff-confirmed outcomes. The CARLOS team can develop the worklist transaction independently against the published contract. Integrate that service in assisted mode and exercise crash recovery before qualifying an unattended profile. The [acceptance matrix](acceptance.md) is the handoff between increments.

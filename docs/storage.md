@@ -26,12 +26,17 @@ The application depends on a `LedgerStore` interface. Pass an authenticated scop
 | `recordPage` | Compare generation and cursor. Record unique submissions and sightings and advance the checkpoint together. |
 | `claimNext` / `renew` | Grant one live lease per item. Return owner, epoch, version and expiry. A stale owner cannot renew or publish results. |
 | `recordDecision` / `applyCommand` | Check expected version and authority. Commit the decision or control change, audit and command result together. Reuse the saved result for an authorized identical replay. |
+| `recordShadowCase` | Enroll each submission once per run and freeze the first prediction and its evidence before adding outcomes. No executable decision, operation or daily slot. |
+| `recordObservation` / `reviewShadowCase` | Deduplicate source observations. Append evidence, independent labels and review revisions with actor, time and audit. New material evidence invalidates prior review and release status. |
+| `sealEvaluation` | Snapshot the entire cohort and review versions, counts and policy digest. Refuse a stale version or incomplete run. Bind sign-offs to the exact report. |
 | `reserve` | Check all relevant revisions for a prior effect. Reserve the operation key and any daily capacity, advance work and append audit together. |
 | `beginDispatch` | Recheck current controls, decision, lease, version and deadline. Exactly one caller can commit the transition from `reserved` to `sending`. |
 | `recordOutcome` | Persist evidence of the effect or uncertainty. For verified filings commit the receipt, work disposition, office check and audit together. |
 | `listUnresolved` / `snapshot` | Recover the same pending operation IDs after restart. Produce a consistent backup with scope, schema version, snapshot time and last audit event. |
 
 Use the same interface for local profile revisions, approval evidence, qualifications and command receipts. Return `applied`, `replay`, `stale`, `conflict`, `denied`, `busy`, `unavailable` or `unknownCommit` for mutations. Only a new `applied` result from `beginDispatch` permits the remote call. On an ambiguous local commit, reread the durable state under the original key. Treat an observed `sending` as potentially sent and reconcile. A database retry must never repeat an EMR call.
+
+For shadow mode, key each run by scope and run UUID, each case by run and stable submission token, and each observation by case and source event key or canonical evidence digest. Ignore a poll timestamp alone when identifying repeat observations. Store protected fields under encrypted references. Keep comparison results and review revisions append-only. Reference the sealed cohort version at activation. Include shadow records in retention, backups and provider migrations. These records extend the core [ledger schema](../contracts/ledger.sql) through provider migrations.
 
 ## 3. SQLite provider
 

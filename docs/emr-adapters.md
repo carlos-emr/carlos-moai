@@ -28,6 +28,7 @@ These are logical operations. A binding can use several native calls to implemen
 | `listWork` | Source, continuation and bound → page of items, next token and snapshot boundary | Explicit selection or local input only |
 | `readWork` | Item reference → current revision, disposition, known owners, routes, queue effects and content identity | No conditional filing |
 | `readContent` | Reference and expected revision when available → bounded original stream with verified length and fingerprint | Use separately supplied original for preview only |
+| `readFilingDetails` | Authorized source and linked stored document reference → current filing facts with field coverage, observation time and provenance, plus original disposition when supported | Use independently verified staff evidence or keep the shadow comparison incomplete |
 | `findPatients` | A typed identifier, complete birth date or name, status filter, continuation and limit → candidates, page completeness, population coverage and next token | No automatic match or registration |
 | `readPatient` | Chart reference → authorized identity facts, eligibility, current MRP, version or observation time | No verified chart choice |
 | `listProviders` | Site and continuation → permitted active recipients and stable references | Require native handoff for unverified recipients |
@@ -54,6 +55,7 @@ These are logical operations. A binding can use several native calls to implemen
 | Provider | Typed reference, display and matching names, active and routable flags, authorized site and optional verified identifiers |
 | Plan | Operation ID, source reference and revision, content fingerprint, chart and approved identity preconditions, category, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, mode, actor, deadline, decision and policy revisions |
 | Receipt | Same operation and source, target reference, applied fields and routes, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
+| Filing observation | Binding, item and revision, original fingerprint, verified destination reference when known, action, observed fields, evidence source, observed time, optional event time and explicit unknowns. Keep current state separate from history. |
 | Task | Purpose, recipient, permitted subject, minimum message, due date, priority, correlation marker and outcome |
 
 Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, and a concrete time zone for scheduling. An unknown or withheld value differs from an explicit empty field. A proposal may omit unresolved facts. A write may omit only optional fields with known target semantics. Every field outside the approved change is preserved.
@@ -67,6 +69,8 @@ Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, a
 **ADP-07.** Distinguish exhausting all returned pages from covering the population needed for an identity decision. Report unknown coverage explicitly. If an authorized search is too narrow to establish uniqueness or exclude a duplicate, retain any permitted suggestions for review and require native confirmation. Never broaden privileges to fill this gap.
 
 **ADP-08.** Automatic filing requires two additional guarantees. The target must check the entire relevant population for competing charts while excluding concurrent identity changes through commitment. It must enforce a dedicated service grant for the exact source and policy revision, reject mode substitution and check current authority at commit. Report each guarantee per binding and source. A second client search, a matching chart timestamp or a generic document-write scope cannot satisfy these requirements. An adapter lacking either guarantee must decline unattended filing and retain all supported assisted operations. See [unattended filing](unattended-filing.md) for the remaining gates.
+
+**ADP-09.** Resolve each operation and source variant independently. Keep the implementation behind the adapter. [CARLOS path selection](carlos-driver.md) prefers native APIs and can use a qualified Playwright implementation for a missing path. All implementations enforce the same scope, permissions and typed results. A failure or denial never authorizes a different transport. An incomplete observation cannot prove a filing, and a shadow observation can never become a write receipt.
 
 | Normalized result | Core response |
 | --- | --- |

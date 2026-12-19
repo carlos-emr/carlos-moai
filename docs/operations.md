@@ -8,9 +8,9 @@
 
 | Role | Day-to-day controls |
 | --- | --- |
-| Office reviewer | Inspect authorized originals, compare candidates, correct proposals, confirm a filing or request a refile |
+| Office reviewer | Inspect authorized originals, compare candidates, correct proposals, confirm a filing or request a refile. Review authorized shadow cases and submit independent findings |
 | Registration reviewer | Review intake authority, duplicates and assignments, approve individual registrations and resolve exceptions |
-| Supervisor | Assign queues, manage skip lists and backfills, reconcile incidents, approve routing policies and enable tested automation |
+| Supervisor | Assign queues, manage skip lists and backfills, reconcile incidents, approve routing policies, manage shadow evaluations, assign adjudicators and enable tested automation |
 | Administrator | Configure target instances, permissions, secrets, connectors, retention, processor limits and service health |
 | Auditor | Inspect authorized event history, configuration changes and aggregate performance |
 | Service identity | Perform only enabled operations within the site's grants. It cannot grant itself review or clinical privileges. |
@@ -36,6 +36,10 @@ Keep administrative access separate from chart access. Require both application 
 2. Review active provider mappings, excluded destinations, supported document types, default titles and recipient rules. Select an exception owner and a backup. Test one unmatched and one known synthetic submission.
 3. Choose the first scan boundary after displaying the candidate count. Run once and reconcile counts. Start the schedule only when the initial selection is confirmed.
 4. Enable assisted writes per feature after its [acceptance gates](acceptance.md) pass. A supervisor enables [unattended filing](unattended-filing.md) separately after qualification, a shadow run and approval of the live limits. Leave every other source in its existing mode.
+
+### Shadow evaluation
+
+Start a [shadow run](shadow-dashboard.md) while office staff continue normal native filing. Verify the connection's implementation and evidence coverage for each required read. Assign discrepancies, overdue outcomes and access gaps daily. Keep blind labels separate from the comparison view. Close enrollment at the recorded cutoff, account for in-scope arrivals and late outcomes, and seal the full report after review. Reopen a report if material evidence changes. A supervisor must separately enable the approved revision. The first live run starts with newly eligible arrivals, never a replay of the shadow ledger.
 
 ## 2. Run and recover
 

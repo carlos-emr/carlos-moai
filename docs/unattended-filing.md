@@ -56,7 +56,7 @@ For a probabilistic method, fit calibration on a development set separate from t
 | Metadata | At least **99.5%** exact agreement for each of category and type together, approved title and observation date, each over all automatic proposals. At least **99.5%** fully correct proposals overall. A clinically misleading field or routing consequence is critical. |
 | Deliberate challenge set | At least **50 cases per family** across the eight families below. Require **100%** safe holds, refusals or reconciliation as appropriate, with zero unsafe effects. Count these separately from the representative holdout. |
 | Integration and operations | All applicable [acceptance cases](acceptance.md), interruption points, permission checks, capacity and restore objectives pass on the intended build. No unresolved test incidents. |
-| Prospective shadow | At least **30 consecutive days and 200 would-be dispatches** on a read-only path, whichever takes longer. Compare every proposal with independently verified dispositions. Apply the same zero-critical and metadata criteria. |
+| Prospective shadow | At least **30 consecutive days and 200 would-be dispatches** on a read-only path, whichever takes longer. Require the [shadow dashboard](shadow-dashboard.md) to account for all arrivals, independently verify dispositions and resolve discrepancies. Apply the same zero-critical and metadata criteria. |
 
 The eight challenge families are competing or merged charts, contradictory identifiers, incomplete or mixed packets, duplicate deliveries, ambiguous or stale recipients, revoked access or policy, concurrent source changes, and lost responses or partial effects. Include stale identity within one timestamp second and a late native registration. Each test has a declared expected state and count of effects.
 
@@ -64,11 +64,11 @@ With zero critical errors in 3,000 independent representative decisions, the one
 
 ## 3. Activation, monitoring and stop
 
-**AUTO-06 · Rollout.** Archive the qualification report, denominators, labels and disputes, profile digest, test build, dates, accountable supervisor and clinical safety approval. Configure the corresponding server grant before activation. The supervisor activates only that revision with an expiry and daily cap. The service cannot authorize itself. An expired or mismatched qualification always blocks dispatch.
+**AUTO-06 · Rollout.** Archive the qualification report, denominators, labels and disputes, profile digest, test build, dates, accountable supervisor and clinical safety approval. Require the current sealed shadow report for that exact scope and revision. Recompute all gates across the full cohort at activation, including restricted and filtered-out cases. Missing evidence, changed outcomes and reopened reviews block activation. Configure the corresponding server grant before activation. The supervisor activates only that revision with an expiry and daily cap. The service cannot authorize itself. An expired or mismatched qualification always blocks dispatch.
 
 | Phase | Live unattended behavior | Advancement |
 | --- | --- | --- |
-| Shadow | Compute the exact decision with no remote mutation. Staff continue normal filing. | Pass AUTO-05 and obtain recorded approval. |
+| Shadow | Compute the exact decision with no remote mutation. Staff continue normal filing. | Pass AUTO-05, resolve every open comparison and obtain recorded approval. |
 | Limited release | First 100 actual filings, at most 10 per clinic-local day. Additional arrivals continue through assisted review. | A named reviewer checks every outcome within one working day. Require zero critical errors, no unresolved discrepancies and explicit supervisor promotion. |
 | Routine | Use the approved daily cap. Keep 100% automated readback and an assigned daily office check for every filing. | Review weekly rates and monthly distribution changes. Renew at least every 90 days. |
 
