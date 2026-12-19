@@ -156,12 +156,10 @@ class Carlos:
         health = subject.get("healthId", {})
         card = health.get("number", "")
         dob = subject.get("birthDate", "")
-        family, given = subject.get("family", ""), subject.get("given", "")
+        names = identity.search_names(subject)
         if card and not patient_fields.valid_for_lookup(health["issuer"], card):
             raise Unavailable()
-        if given and not all(
-            len(v) <= 80 and re.fullmatch(identity.NAME, v) for v in (family, given)
-        ):
+        if not all(len(v) <= 80 and re.fullmatch(identity.NAME, v) for pair in names for v in pair):
             raise Unavailable()
         if dob:
             try:
@@ -177,8 +175,10 @@ class Carlos:
             return {number for flag in (True, False) for number in self._search(kind, term, flag)}
 
         finalists = search("HIN", card) if card else set()
-        if given and dob:
-            finalists |= search("DOB", dob) & search("Name", f"{family}, {given}")
+        if names and dob:
+            same_birth = search("DOB", dob)
+            for family, given in names:
+                finalists |= same_birth & search("Name", f"{family}, {given}")
         if len(finalists) > 10:
             raise Unavailable()
         people = []

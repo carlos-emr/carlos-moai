@@ -23,7 +23,7 @@ class MockCarlos:
         self.subject = deepcopy(subject)
         number = subject.get("healthId", {}).get("number")
         birth = subject.get("birthDate")
-        given, family = normalized(subject.get("given")), normalized(subject.get("family"))
+        names = identity.name_keys(subject)
         return [
             p
             for p in self.patients
@@ -31,8 +31,7 @@ class MockCarlos:
             or (
                 birth
                 and p["birthDate"] == birth
-                and normalized(p["firstName"]) == given
-                and normalized(p["lastName"]) == family
+                and (normalized(p["firstName"]), normalized(p["lastName"])) in names
             )
         ]
 

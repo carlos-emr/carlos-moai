@@ -69,17 +69,30 @@ def basis(subject):
     return ""
 
 
+def search_names(subject):
+    """Include the first scan spelling only to detect a competing record."""
+    names = [(subject["family"], subject["given"])] if subject.get("given") else []
+    if subject.get("scanName"):
+        names.append(tuple(subject["scanName"]))
+    return names
+
+
+def name_keys(subject):
+    return {(normalized(given), normalized(family)) for family, given in search_names(subject)}
+
+
 def match(subject, patients):
     if not basis(subject):
         return ""
     required = factors(subject)
     # Both the card and the name/DOB pair identify potential competitors.
     # Inactive or duplicate records still count when checking uniqueness.
+    names = name_keys(subject)
     possible = []
     for patient in patients:
         actual = identity(patient)
         if (required[4] and actual[4] == required[4]) or (
-            all(required[:3]) and actual[:3] == required[:3]
+            required[2] and actual[2] == required[2] and actual[:2] in names
         ):
             possible.append((actual, patient))
     if len(possible) == 1:
@@ -116,8 +129,11 @@ def extract(pages, facts, cover):
     invalid = False
     for index, page in enumerate(pages, 1):
         text = page["text"]
-        names, cards, births = patient_fields.read(text)
-        if cover(text) and not (names or cards or births):
+        (names, cards, births), original, confirmed = patient_fields.read_page(page)
+        if not (names or cards or births) and (
+            cover(text)
+            or (index == 1 and len(pages) > 1 and patient_fields.transmission_sheet(text))
+        ):
             continue
         if any(len(group) > 1 for group in (names, cards, births)):
             invalid = True
@@ -133,6 +149,17 @@ def extract(pages, facts, cover):
             birthDate=birth,
             healthId=dict(issuer=issuer, number=number, version=version),
         )
+        if original:
+            reading["scanName"] = original
+        if confirmed:
+            facts["evidence"].append(
+                dict(
+                    page=index,
+                    field="Identity cross-check",
+                    text=" · ".join(confirmed),
+                    method="OCR",
+                )
+            )
         readings.append(reading)
         present = [
             label
@@ -149,12 +176,13 @@ def extract(pages, facts, cover):
             )
     distinct = {factors(item) for item in readings}
     status = "missing"
-    if len(distinct) > 1 or invalid:
+    spellings = {tuple(map(normalized, r["scanName"])) for r in readings if r.get("scanName")}
+    if len(distinct) > 1 or len(spellings) > 1 or invalid:
         status = "conflict"
         if len(distinct) == 1:
             facts["subject"] = dict(readings[0], conflict=True)
     elif readings and any(factors(readings[0])):
-        subject = readings[0]
+        subject = next((r for r in readings if r.get("scanName")), readings[0])
         if not (subject["given"] or subject["birthDate"]) and all(
             p["method"] == "Text" for p in pages
         ):

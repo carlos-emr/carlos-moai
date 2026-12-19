@@ -166,6 +166,27 @@ class ClinicLookup(SimpleTestCase):
                 self.api.patients_for(assessment(NAME + "\n" + card)["subject"])
             grant.assert_not_called()
 
+    def test_carlos_checks_both_scan_spellings_for_active_and_inactive_competitors(self):
+        text = NAME + "\n" + DOB
+        subject = scanned(text, text.replace("Alex", "Álex"))
+        with (
+            patch.object(self.api, "check"),
+            patch.object(self.api, "_search", return_value=[]) as search,
+        ):
+            self.assertEqual(self.api.patients_for(subject), [])
+            self.assertCountEqual(
+                [call.args for call in search.call_args_list],
+                [
+                    (key, term, active)
+                    for key, term in (
+                        ("DOB", "1981-01-01"),
+                        ("Name", "Demo, Alex"),
+                        ("Name", "Demo, Álex"),
+                    )
+                    for active in (True, False)
+                ],
+            )
+
     def test_bc_directory_can_omit_version(self):
         person = dict(
             PERSON,
@@ -184,3 +205,117 @@ class ClinicLookup(SimpleTestCase):
             patch.object(self.api, "get", return_value=person),
         ):
             self.assertEqual(identity.match(subject, self.api.patients_for(subject)), "23")
+
+
+def scanned(text, first, second=None, *, checks=(), method="OCR", extra=()):
+    facts = {"subject": {}, "holds": [], "evidence": []}
+    readings = [first, first if second is None else second]
+    panel = {"readings": readings, "checks": checks}
+    pages = [{"method": method, "text": text, "patientPanel": panel}, *extra]
+    identity.extract(pages, facts, lambda _: False)
+    return facts["subject"]
+
+
+class ScanEvidence(SimpleTestCase):
+    def test_separator_noise_is_limited_to_scans_and_preserves_every_digit(self):
+        for field in ("Date.of birth, 1 981-01-01 |", "1 DOB 01.JAN 1981 ;"):
+            self.assertEqual(match(NAME + "\n" + field, method="OCR"), "23")
+            self.assertFalse(match(NAME + "\n" + field))
+        for field in ("DOB 1 982-01-01", "DOB O1 JAN 1981", "DOB 01/02/1981"):
+            self.assertFalse(match("\n".join([NAME, CARD, field]), method="OCR"))
+
+    def test_distinguish_interview_heading_from_another_patient(self):
+        text = NAME + "\n" + DOB
+        self.assertEqual(match(text + "\nPatient interview Allergy history, details unclear"), "23")
+        for other in (
+            "Patient Interview, Anne",
+            "Patient: Interview Smith, Anne",
+            "Patient Lo, Jo",
+        ):
+            self.assertFalse(match(text + "\n" + other))
+
+    def test_read_cover_only_without_any_patient_fields(self):
+        sheet = "To Practice\nFrom Lab\nPages 2\nPlease keep this cover page"
+        for first, expected in [(sheet, "23"), (sheet + "\nPatient Yu, Hana", ""), ("Pages 2", "")]:
+            result = assessment(first, NAME + "\n" + DOB, method="OCR")
+            self.assertEqual(identity.match(result["subject"], [PERSON]), expected)
+
+    def test_restore_mark_without_discarding_an_unaccented_competitor(self):
+        text = NAME + "\n" + DOB
+        accented = text.replace("Alex", "Álex")
+        person = dict(PERSON, firstName="Álex")
+        subject = scanned(text, accented)
+        self.assertEqual(identity.match(subject, [person]), "23")
+        self.assertFalse(identity.match(subject, [PERSON]))
+        for status in ("AC", "IN"):
+            duplicate = dict(PERSON, demographicNo=56, patientStatus=status)
+            self.assertFalse(identity.match(subject, [person, duplicate]))
+        for original in ("Alexa", "Àlex"):
+            self.assertFalse(
+                identity.match(scanned(text.replace("Alex", original), accented), [person])
+            )
+        self.assertFalse(identity.match(scanned(text, accented, text), [person]))
+        self.assertFalse(identity.match(scanned(text, accented, method="Text"), [person]))
+        self.assertFalse(identity.match(scanned(text, accented.replace("1981", "1982")), [person]))
+        extra = [{"text": text.replace("Demo", "Other"), "method": "OCR"}]
+        self.assertFalse(identity.match(scanned(text, accented, extra=extra), [person]))
+
+    def test_split_health_card_needs_one_number_and_two_consistent_rereads(self):
+        base = NAME + "\n" + DOB + "\n"
+        joined = base + CARD
+        split = base + "OHIP ON\nDate of service 2001-03-23\n0123-456-782 XT"
+        self.assertEqual(identity.match(scanned(split, joined), [PERSON]), "23")
+        for page, second in (
+            (split, joined.replace("782", "783")),
+            (split, joined.replace("XT", "XP")),
+            (split.replace("782", "783"), joined),
+            (split + "\nOther number\n0123-456-783 XT", joined),
+            (split.replace("782", "783") + "\n" + CARD, joined),
+            (split.replace("ON", "BC"), joined),
+        ):
+            with self.subTest(page=page):
+                self.assertFalse(identity.match(scanned(page, joined, second), [PERSON]))
+        self.assertFalse(identity.match(scanned(split, joined, ""), [PERSON]))
+        self.assertFalse(identity.match(scanned("OHIP ON\n0123-456-782 XT", CARD), [PERSON]))
+
+    def test_disputed_card_or_dob_blocks_lookup_even_if_original_would_match(self):
+        text = "\n".join([NAME, DOB, CARD])
+        for old, new in (("XT", "XA"), ("782", "783"), ("1981", "1982")):
+            subject = scanned(text, text.replace(old, new), text)
+            self.assertTrue(subject["conflict"])
+            self.assertFalse(identity.basis(subject))
+            self.assertFalse(identity.match(subject, [PERSON]))
+
+    def test_damaged_version_cannot_disappear(self):
+        for suffix in ("XTZ", "X1", "XT1", "Version 22", "#77", "XT/AA", "XT 6", "XT-77"):
+            text = "\n".join([NAME, DOB, CARD.replace("XT", suffix)])
+            self.assertFalse(match(text), suffix)
+        for suffix in ("Copy to Dr. Chan", "Copie à Dr Roy", "CC: Dr. Chan"):
+            self.assertEqual(match(NAME + "\n" + CARD.replace("XT", suffix)), "23")
+
+    def test_repeated_version_letter_requires_full_confirmation(self):
+        card = "OHIP 0123456782 XT"
+        good = NAME + "\n" + card
+        bad = good + "t"
+        proof = dict(line=card, raw=PERSON["hin"], paddle=PERSON["hin"], doctr=PERSON["hin"])
+        self.assertEqual(identity.match(scanned(bad, good, checks=[proof]), [PERSON]), "23")
+        for text in (good + "z", bad.replace("782", "783"), good.replace("XT", "XA")):
+            self.assertFalse(identity.match(scanned(text, good, checks=[proof]), [PERSON]))
+        self.assertFalse(identity.match(scanned(bad, good, bad, checks=[proof]), [PERSON]))
+        self.assertFalse(identity.match(scanned(bad, good), [PERSON]))
+
+    def test_independent_readers_are_bound_to_the_exact_alphanumeric_field(self):
+        card = "RAMQ QC ABCD57821 XT"
+        person = dict(PERSON, hin="ABCD57821", hcType="QC")
+        text = "\n".join((NAME, DOB, card))
+        bad = text.replace("D5", "DS")
+        proof = dict(line=card, raw=person["hin"], paddle=person["hin"], doctr=person["hin"])
+        self.assertEqual(identity.match(scanned(bad, text, checks=[proof]), [person]), "23")
+        for modified in (dict(doctr="ABCD57822"), dict(line="Other " + card), dict(raw="ABCD")):
+            self.assertFalse(
+                identity.match(scanned(bad, text, checks=[proof | modified]), [person])
+            )
+        for a, b in (("7821", "7822"), ("QC", "MB"), ("XT", "XX"), ("ABCD", "ABCE")):
+            self.assertFalse(
+                identity.match(scanned(bad.replace(a, b), text, checks=[proof]), [person])
+            )

@@ -60,6 +60,7 @@ def main():
     for index, (image, text) in enumerate(read_pages(sys.stdin.buffer.read()), 1):
         source = "Text"
         checks = []
+        panel = {}
         if sum(c.isalpha() for c in text) < 30:
             from tesserocr import PyTessBaseAPI
 
@@ -79,14 +80,17 @@ def main():
             text = api.GetUTF8Text()
             if models:
                 checks = region_ocr.corroborate(api, scan, models)
+                panel = region_ocr.patient_readings(api, scan, directory, models)
             source = "OCR"
         text = "\n".join(row.strip() for row in text.splitlines() if row.strip())
-        total += len(text)
+        total += len(text) + sum(map(len, panel.get("readings", ())))
         if total > 500000 or len(text) > MAX_TEXT:
             raise ValueError("length")
         image.thumbnail((1400, 1850))
         image.convert("RGB").save(Path(f"{index}.jpg"), quality=88)
         result.append(dict(text=text, method=source, regions=checks))
+        if panel:
+            result[-1]["patientPanel"] = panel
     if not result:
         raise ValueError("empty")
     print(json.dumps(result))

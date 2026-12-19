@@ -38,6 +38,14 @@ Two optional settings are available on the AI worker and benchmark. `MOAI_EXCERP
 
 The [field reader](../moai/patient_fields.py) uses a local spaCy phrase matcher for English and French labels on **every page**. It separates dates of birth from service dates, validates calendar dates, accepts named months and rejects ambiguous numeric day/month order. The patient's full given and family names count together as one identifier. A version code qualifies a health number and never counts as a separate identifier.
 
+On a scan, the parser can remove stray separators at labels and join a broken year without changing any digits. The local AI configuration also rereads a small region when it finds nearby patient, birth-date or card labels. The worker reads it in French and again in French and English at a larger scale. Both readings come from the same page. They do not count as additional patient identifiers. The original page and full text remain available to the reviewer.
+
+- Two agreeing readings can restore a dropped accent if the base letters stay identical and the page has another identifier. With a DOB, both the original and restored spellings are checked for competing charts. Only the restored spelling can confirm the patient.
+- If a table separates a card label from its value, there must be a single nearby number and matching issuer. Both readings must put it back with the label. Multiple or inconsistent candidates block a match even if name and DOB agree.
+- An unreadable letter at the boundary of an alphanumeric card number requires PaddleOCR and docTR to agree on the same word in the labelled region. Every visible digit must remain intact. A repeated last letter in an Ontario version also requires both region readings to agree on the version and both word recognizers to agree on the ten digits. A different valid health number, version or birth date in a reread blocks lookup.
+
+These checks run before directory access. The worker records the page and type of corroborated evidence. E5 continues to classify the document. It does not select a patient or supply missing identifiers.
+
 The [matching policy](../moai/identity.py) allows any one of these pairs to confirm a single active chart when the third field is absent.
 
 | Fields on the fax | Directory check |

@@ -110,6 +110,8 @@ Clinics can add distinctions such as the following through configuration. Enable
 
 **PAT-01.** Retain separate candidates for family name, given names, date of birth, health identifier, issuer and version. Represent dates as calendar dates. Reject impossible dates and flag ambiguous numeric dates. Preserve leading zeroes. Apply the issuer's format and check-digit rules when available. Separate version letters according to the issuer. Never silently repair uncertain digits. Compare names using Unicode normalization, case folding, trimmed spacing and approved punctuation equivalences. A nickname, transliteration, initial or approximate spelling is a search clue only.
 
+For scans, preserve the original reading and page reference. Use [local rereads of the labelled fields](document-processing.md#how-moai-identifies-the-patient) before consulting the directory. A reread can corroborate one field and cannot count as an additional identifier. If a reread restores an accent, check the first spelling for competing records as well. Never select a spelling or repair a number to fit a directory result.
+
 **PAT-02.** Search the smallest relevant patient set using the eligible [identifier combinations](document-processing.md#how-moai-identifies-the-patient). Search by health number when available and intersect the name and birth-date searches when both fields are present. Include inactive duplicate checks when permitted. Follow all relevant pages up to the configured bound, deduplicate by target reference and verify details of finalists. Surface partial, stale, inaccessible and capped results as incomplete. A denied search never counts as zero matches.
 
 | Evidence after verification | Decision |

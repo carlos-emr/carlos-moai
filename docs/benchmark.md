@@ -49,20 +49,38 @@ A sole **Copy to** field names the addressee. With a separate addressee, an expl
 
 If the addressee cannot be verified, the review goes only to the matched patient’s active, authorized MRP. This also applies with `MOAI_COPY_MRP=0`, which disables only automatic extra copies. Staff resolve unsafe or missing destinations. No general clinic recipient substitutes for a missing MRP.
 
-### Full mock run
+### Patient matching on the full mock run
 
-Both E5 runs used the same 930 synthetic PDFs and digest-verified captures of 1,101 pages, seed 42. Out of 732 patient faxes, **632 reached a provider unread**. Of these, 424 reached a verified addressee and 208 went to the patient’s MRP as the sole recipient. The mock completed 161 of 267 eligible assignments. A further 471 faxes reached a clinician while the original stayed in intake.
+With E5 and automatic MRP copies enabled, the revised reader confirmed **679 of 708 expected patients (95.9%)**, up from 637 (90.0%). All 637 previous matches stayed correct. The mock recorded **zero wrong patients, wrong deliveries or wrong assignments** in either run.
 
-| Automatic MRP copy | Completed | Delivered with intake open | Extra unread copies | Total unread items | Incorrect deliveries | Chart writes | Acknowledgements |
+The comparison pairs the same 930 PDFs, rosters, mock charts and answer keys from seed 42. The revised run (`55ea3e9242e5`) decoded every original PDF again and verified the digest before replaying it against a fresh mock. Of 1,101 pages, 734 required OCR. The worker reread patient fields on 503 pages. The full-page text, E5 suggestions and final document types stayed the same as in the baseline (`80812b848012`).
+
+| PDF format | Previously unconfirmed | Correct patients recovered | Still unconfirmed | Correct matches before | Correct matches after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Native text | 9 | 1 | 8 | 235 / 236 | 236 / 236 |
+| Regular fax | 24 | 15 | 9 | 220 / 236 | 235 / 236 |
+| Degraded fax | 61 | 26 | 35 | 182 / 236 | 208 / 236 |
+| **Total** | **94** | **42** | **52** | **637 / 708** | **679 / 708** |
+
+Of the original 94 unconfirmed cases, 70 had a unique expected patient. The reader recovered 42 of those 70 (60%). In a separate check on these 42 PDFs, 17 matched with improved parsing alone. The other 25 needed local rereads for a dropped accent (14), health number (10) or both (1). Of the 42 new confirmations, 31 matched on all three identifiers. The remaining 11 used eight name and health number pairs, two name and DOB pairs and one health number and DOB pair.
+
+The **52 still in review** include 27 degraded scans and one ordinary scan with an expected patient. All 24 intentional exceptions remained unconfirmed. These include 12 synthetic health numbers without a second identifier and three cases each of ambiguous, inactive, unknown or mixed patients. One additional expected match outside the original 94 was a changed submission. It stayed untouched.
+
+### Provider delivery after patient matching
+
+Of 732 patient faxes, **674 reached a provider unread**. A verified addressee received 452 and the patient's MRP received 222 as sole recipient. All 42 newly matched faxes reached a provider, including 14 routed to the MRP. Three completed intake and 39 stayed open with a review comment.
+
+| E5 workflow | Completed / 267 eligible | Delivered with intake open | Extra unread copies | Total unread items | Incorrect deliveries | Chart writes | Acknowledgements |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| On | 161 | 471 | 424 | 1,056 | 0 | 0 | 0 |
-| Off | 161 | 471 | 0 | 632 | 0 | 0 | 0 |
+| Revised reader, copies on | 164 | 510 | 452 | 1,126 | 0 | 0 | 0 |
+| Baseline, copies on | 161 | 471 | 424 | 1,056 | 0 | 0 | 0 |
+| Baseline, copies off | 161 | 471 | 0 | 632 | 0 | 0 | 0 |
 
-The remaining 100 patient faxes included 94 without a confirmed patient match, three duplicates and three changed submissions. None received a new route. No office or junk fax reached a provider. Each run left 769 originals in intake with 766 single comments and the three changed submissions untouched. The 161 completed assignments received no comments. Separate tests cover repeated recipients, explicit CCs, conflicting names and inactive MRPs.
+The 52 unconfirmed patient faxes, three duplicates and three changed submissions received no new route. No office or junk fax reached a provider. Of 766 originals left in intake, 763 received one comment and three changed submissions were untouched. Completed assignments received no comment. Separate tests cover repeated recipients, explicit CCs, conflicting names and inactive MRPs.
 
 ### CPU model comparison for inbox review
 
-All workflows used processing revision `80812b848012` and the same 930 PDFs, clinic rosters, patient directories, decoded pages and routing policy. The table separates the first suggestion mapped to a CARLOS type from the type after deterministic checks. The denominator is 615 faxes with a known type. A missing or unmapped suggestion earns no credit. The remaining patient faxes still count in delivery coverage. Each completed assignment must also match the patient, date and named recipients. A review delivery leaves intake open.
+The earlier model comparison used processing revision `80812b848012` and the same 930 PDFs, clinic rosters, patient directories, decoded pages and routing policy. The table separates the first suggestion mapped to a CARLOS type from the type after deterministic checks. The denominator is 615 faxes with a known type. A missing or unmapped suggestion earns no credit. The remaining patient faxes still count in delivery coverage. Each completed assignment must also match the patient, date and named recipients. A review delivery leaves intake open.
 
 | Workflow | Correct first suggestions / 615 | Correct final types / 615 | Completed correctly / 267 | Delivered with intake open |
 | --- | ---: | ---: | ---: | ---: |
@@ -84,7 +102,7 @@ With the standard JSON prompt, Qwen and E5 agreed on the correct type for 496 of
 
 E5 completed every assignment Qwen completed and 72 additional assignments. Qwen disagreed with report evidence in 49 of those 72 cases and the heading in 23. All 72 reached providers with staff review still open under Qwen. Keep E5 with targeted second readings as the default local model. The 930 paired records use the same answer key. In the Qwen comparison dashboard, **Regressions** and **Fixed cases** measure changes in agreement across all scored fields, including intake disposition.
 
-For delivery coverage, the first place to investigate is patient matching on scans. Of the 94 unconfirmed matches, 70 had a unique expected patient in the synthetic answer key. They included 53 degraded scans, 16 ordinary scans and one native PDF. No answer-key value entered a decision.
+The [patient matching comparison](#patient-matching-on-the-full-mock-run) above isolates the later changes to scan reading. No answer-key value entered a decision.
 
 These are development results on 310 fictional narratives rendered three ways. Local rules have been refined on this corpus. Evaluate new senders and local material in shadow mode before considering a change in clinic policy.
 
