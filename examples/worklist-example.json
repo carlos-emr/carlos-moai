@@ -29,7 +29,8 @@
         "receivedAt": "2026-04-12T16:20:00Z",
         "mediaType": "application/pdf",
         "size": 41513,
-        "state": "eligible"
+        "state": "eligible",
+        "revision": "\"rev_8\""
       }
     ],
     "next": null
@@ -47,7 +48,8 @@
     ],
     "chartOwners": [],
     "providerNos": [],
-    "hasUnassignedRoute": false
+    "hasUnassignedRoute": false,
+    "revision": "\"rev_8\""
   },
   "headers": {
     "If-Match": "\"rev_8\"",
@@ -60,7 +62,13 @@
       "demographicNo": 73001,
       "patientStatus": "AC",
       "providerNo": "A17",
-      "lastUpdateDate": 1775905200000
+      "lastUpdateDate": 1775905200000,
+      "firstName": "Sample",
+      "lastName": "Example",
+      "birthDate": "1984-08-16",
+      "hcType": "TEST",
+      "hin": "00000814",
+      "ver": "AB"
     },
     "type": "radiology",
     "description": "Left wrist radiograph",
@@ -87,7 +95,10 @@
       "providerNos": [],
       "remaining": [],
       "hasUnassignedRoute": false,
-      "patientRoute": true
+      "patientRoute": true,
+      "chartOwners": [
+        73001
+      ]
     },
     "observedAt": "2026-04-12T17:12:03Z",
     "observed": {
@@ -100,7 +111,10 @@
       "providerNos": [],
       "remaining": [],
       "hasUnassignedRoute": false,
-      "patientRoute": true
+      "patientRoute": true,
+      "chartOwners": [
+        73001
+      ]
     }
   }
 }

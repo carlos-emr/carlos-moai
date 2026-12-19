@@ -28,7 +28,7 @@ These are logical operations. A binding can use several native calls to implemen
 | `listWork` | Source, continuation and bound → page of items, next token and snapshot boundary | Explicit selection or local input only |
 | `readWork` | Item reference → current revision, disposition, known owners, routes, queue effects and content identity | No conditional filing |
 | `readContent` | Reference and expected revision when available → bounded original stream with verified length and fingerprint | Use separately supplied original for preview only |
-| `findPatients` | A typed identifier, complete birth date or name, status filter, continuation and limit → candidates, coverage and next token | No automatic match or registration |
+| `findPatients` | A typed identifier, complete birth date or name, status filter, continuation and limit → candidates, page completeness, population coverage and next token | No automatic match or registration |
 | `readPatient` | Chart reference → authorized identity facts, eligibility, current MRP, version or observation time | No verified chart choice |
 | `listProviders` | Site and continuation → permitted active recipients and stable references | Require native handoff for unverified recipients |
 | `listTypes` | Site → active native document types and constraints | Use a reviewed mapping for preview and staff verification |
@@ -52,7 +52,7 @@ These are logical operations. A binding can use several native calls to implemen
 | Evidence | Field name, value or explicit unknown, origin, page and region or text offsets, quality, alternatives, extraction version and any correction |
 | Patient | Typed reference, names, date of birth, issuer and identifier when visible, version when applicable, status, responsible provider, conflicts and visibility limits |
 | Provider | Typed reference, display and matching names, active and routable flags, authorized site and optional verified identifiers |
-| Plan | Operation ID, source reference and revision, content fingerprint, chart, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, actor and decision revision |
+| Plan | Operation ID, source reference and revision, content fingerprint, chart and approved identity preconditions, type, title, observation date, route policy, unique desired additions, expected retained routes, administrative disposition, actor and decision revision |
 | Receipt | Same operation and source, target reference, applied fields and routes, remaining queue membership, byte identity, result version, completion time, verification status and outstanding effects |
 | Task | Purpose, recipient, permitted subject, minimum message, due date, priority, correlation marker and outcome |
 
@@ -62,7 +62,9 @@ Use ISO `YYYY-MM-DD` for a calendar date, RFC 3339 with offset for an instant, a
 
 **ADP-05.** Persist the immutable plan and a random operation ID before sending. The same logical effect keeps its ID across timeouts and restarts. Bind the ID to a canonical payload and target. A changed decision needs a new ID after reconciling the previous one. Serialize writes by underlying source, including aliases in multiple queues. Two different operations cannot both own the same revision.
 
-**ADP-06.** A safe filing rechecks authority and revision at the point of mutation. It preserves unrelated links and clinical status. Verify against current target state. If only some steps succeeded, record exactly which, retain the original and repair only missing effects with fresh authorization. A lost response from a non-idempotent endpoint enters reconciliation. An unchanged patient search or absent inbox row is insufficient proof that a write failed.
+**ADP-06.** A safe filing rechecks authority, source revision and the approved patient identity at the point of mutation. The adapter can use a reliable chart revision or compare the relevant authorized fields. It preserves unrelated links and clinical status. Verify against current target state. If only some steps succeeded, record exactly which, retain the original and repair only missing effects with fresh authorization. A lost response from a non-idempotent endpoint enters reconciliation. An unchanged patient search or absent inbox row is insufficient proof that a write failed.
+
+**ADP-07.** Distinguish exhausting all returned pages from covering the population needed for an identity decision. Report unknown coverage explicitly. If an authorized search is too narrow to establish uniqueness or exclude a duplicate, retain any permitted suggestions for review and require native confirmation. Never broaden privileges to fill this gap.
 
 | Normalized result | Core response |
 | --- | --- |

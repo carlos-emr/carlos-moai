@@ -3,7 +3,8 @@ info:
   title: CARLOS document worklists
   version: 1.0.0-draft
   description: |
-    Proposed extension to CARLOS. These operations require new server support.
+    Proposed extension to CARLOS main 2026.08.0-beta11 or later.
+    These operations require new server support.
     Apply CARLOS OAuth 1.0a, native chart, document and queue checks on every call.
     Use TLS and Cache-Control no-store. No response contains a storage path.
     Keys are local to the authorized deployment and clinic.
@@ -61,7 +62,9 @@ paths:
       summary: Read the current source and all affected memberships
       description: |
         Requires document.read. Refuse partial disclosure of a shared item.
-        The ETag covers content, links, routes, metadata and memberships.
+        The strong ETag equals the revision in the JSON body. It covers
+        content, links, routes, metadata and memberships and also applies
+        to the content and filing operations for this item.
       responses:
         '200':
           description: Current item and strong ETag
@@ -100,11 +103,16 @@ paths:
       summary: Apply one approved administrative filing decision
       description: |
         Require document.write, demographic.read, provider.read and applicable
-        native privileges. Revalidate the patient, source, type and recipients.
+        native privileges. Under lock, revalidate the patient, source, type
+        and recipients. The selected source must be an active membership
+        included in complete. Reject a set that differs from the exact
+        memberships the native operation will complete. A full routing plan
+        must leave every required recipient present. Patient-only preserves
+        existing real routes. Reject unknown or inactive recipients.
         Replaying the same operation, item, revision and body returns the saved
         outcome after authorization. A changed request under that key gives 409.
-        An unknown stale revision gives 412 without modifying the source.
-        Any source already consumed by another operation is a conflict.
+        A source consumed by another operation gives 409. For a live source,
+        a stale revision, fingerprint or patient check gives 412 with no change.
         Preserve existing routes and clinical review state. Never sign a report.
       parameters:
         - $ref: '#/components/parameters/IfMatch'
@@ -200,10 +208,15 @@ components:
       type: string
       description: Lowercase SHA-256 of the original bytes
       pattern: '^[0-9a-f]{64}$'
+    ProviderNo:
+      type: string
+      pattern: '^\S+$'
+      not: { enum: ['0', '-1'] }
+      description: Exact CARLOS provider number, excluding unassigned placeholders.
     ProviderSet:
       type: array
       uniqueItems: true
-      items: { type: string, minLength: 1 }
+      items: { $ref: '#/components/schemas/ProviderNo' }
       description: Authorized real provider numbers, excluding unassigned placeholders.
     Memberships:
       type: array
@@ -231,18 +244,19 @@ components:
         types:
           type: array
           uniqueItems: true
-          items: { type: string, minLength: 1 }
+          items: { type: string, pattern: '\S' }
         guarantees:
           type: array
           uniqueItems: true
           items:
             enum: [snapshot, conditionalWrite, replay, readback, patientOnly, multiRecipient]
 
-    Summary:
+    ItemFields:
       type: object
-      required: [item, kind, receivedAt, mediaType, size, state]
+      required: [item, revision, kind, receivedAt, mediaType, size, state]
       properties:
         item: { $ref: '#/components/schemas/Key' }
+        revision: { $ref: '#/components/schemas/Revision' }
         kind: { enum: [stored, incoming] }
         documentId: { type: integer, minimum: 1 }
         receivedAt: { type: string, format: date-time }
@@ -253,6 +267,11 @@ components:
         properties: { kind: { const: stored } }
       then:
         required: [documentId]
+      else:
+        not: { required: [documentId] }
+    Summary:
+      $ref: '#/components/schemas/ItemFields'
+      unevaluatedProperties: false
     Page:
       type: object
       additionalProperties: false
@@ -269,8 +288,9 @@ components:
           maxLength: 2048
           description: Null marks the end of the snapshot.
     Item:
+      unevaluatedProperties: false
       allOf:
-        - $ref: '#/components/schemas/Summary'
+        - $ref: '#/components/schemas/ItemFields'
         - type: object
           required: [sha256, memberships, chartOwners, providerNos, hasUnassignedRoute]
           properties:
@@ -290,16 +310,27 @@ components:
       type: object
       additionalProperties: false
       description: |
-        Compare with the current patient at commit, including the exact
-        lastUpdateDate in epoch milliseconds returned by CARLOS. Sites unable
-        to detect changes to relevant identity or assignment fields must
-        withhold conditionalWrite and require native verification.
-      required: [demographicNo, patientStatus, providerNo, lastUpdateDate]
+        Compare these expected chart values at commit. Use the authorized
+        CARLOS detail response, never model output. Compare identity fields
+        even if lastUpdateDate has not changed. Reject a merge, changed
+        assignment, hidden required field or identity mismatch. These values
+        are preconditions only and must never update a patient or enter logs.
+      required: [demographicNo, patientStatus, providerNo, lastUpdateDate, firstName, lastName, birthDate, hcType, hin, ver]
       properties:
         demographicNo: { type: integer, minimum: 1 }
-        patientStatus: { type: string, minLength: 1 }
-        providerNo: { type: [string, 'null'] }
-        lastUpdateDate: { type: integer, format: int64 }
+        patientStatus: { type: string, pattern: '\S' }
+        providerNo:
+          oneOf:
+            - $ref: '#/components/schemas/ProviderNo'
+            - { type: 'null' }
+          description: Normalize an absent MRP or unassigned marker to null.
+        lastUpdateDate: { type: integer, format: int64, description: Epoch milliseconds }
+        firstName: { type: string, pattern: '\S' }
+        lastName: { type: string, pattern: '\S' }
+        birthDate: { type: string, format: date }
+        hcType: { type: [string, 'null'] }
+        hin: { type: [string, 'null'] }
+        ver: { type: [string, 'null'] }
     Plan:
       type: object
       additionalProperties: false
@@ -308,9 +339,12 @@ components:
         source: { $ref: '#/components/schemas/Key' }
         sha256: { $ref: '#/components/schemas/Fingerprint' }
         patient: { $ref: '#/components/schemas/PatientCheck' }
-        type: { type: string, minLength: 1 }
-        description: { type: string, minLength: 1, maxLength: 255 }
-        observationDate: { type: string, format: date }
+        type: { type: string, pattern: '\S' }
+        description: { type: string, pattern: '\S', maxLength: 255 }
+        observationDate:
+          type: string
+          format: date
+          description: Preserve the stored date if omitted. A new incoming filing requires an explicit verified date.
         routing: { enum: [full, patientOnly] }
         addProviderNos: { $ref: '#/components/schemas/ProviderSet' }
         complete:
@@ -327,10 +361,15 @@ components:
     Effects:
       type: object
       additionalProperties: false
-      required: [documentId, demographicNo, type, description, sha256, providerNos, remaining, hasUnassignedRoute, patientRoute]
+      required: [documentId, demographicNo, chartOwners, type, description, sha256, providerNos, remaining, hasUnassignedRoute, patientRoute]
       properties:
         documentId: { type: integer, minimum: 1 }
-        demographicNo: { type: integer, minimum: 1 }
+        demographicNo: { type: [integer, 'null'], minimum: 1 }
+        chartOwners:
+          type: array
+          uniqueItems: true
+          items: { type: integer, minimum: 1 }
+          description: All actual chart links and DOC patient routes. Refuse incomplete visibility.
         type: { type: string }
         description: { type: string }
         observationDate: { type: string, format: date }
@@ -338,7 +377,7 @@ components:
         providerNos: { $ref: '#/components/schemas/ProviderSet' }
         remaining: { $ref: '#/components/schemas/Memberships' }
         hasUnassignedRoute: { type: boolean }
-        patientRoute: { type: boolean }
+        patientRoute: { type: boolean, description: Whether the DOC patient route exists for demographicNo. }
     Applied:
       type: object
       additionalProperties: false

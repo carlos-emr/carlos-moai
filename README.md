@@ -4,7 +4,7 @@
 
 CARLOS MOAI helps a medical office file incoming documents and register patients. It finds a likely chart, proposes a document title and recipients, and shows the evidence an office assistant needs to check them. Staff can review every filing or let tightly defined cases proceed automatically. Clinical acknowledgement always stays with the care team.
 
-**First target** · CARLOS EMR. Each clinic connects through an EMR adapter. The document workflow, matching rules, review decisions and intake policies work with any adapter that meets the same contract.
+**First target** · CARLOS EMR `main`, **2026.08.0-beta11 or later**. Each clinic connects through an EMR adapter. The document workflow, matching rules, review decisions and intake policies work with any adapter that meets the same contract.
 
 ## A fax at the front desk
 

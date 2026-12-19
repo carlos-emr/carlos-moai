@@ -7,7 +7,7 @@ Use an isolated test deployment and synthetic records. For each case capture the
 ## Start with one file
 
 1. Open the [synthetic PDF](../examples/synthetic-report.pdf). Extract its text and compare the line after `MOAI/1` with the [expected object](../examples/document-tag.json) using the [tag schema](../contracts/document-tag.schema.json) with date checking. Its `TEST` issuer and all IDs are fictitious. Configure a test-only issuer rule. Keep it out of production.
-2. Use [the worklist exchange](../examples/worklist-example.json) with the [proposed CARLOS contract](../contracts/carlos-worklists.openapi.yaml). Treat its keys as separate HTTP examples. `catalog`, `page` and `item` are read results. The item ETag equals `headers.If-Match`. `headers` and `plan` are the filing request headers and body. `applied` is the expected committed and observed result.
+2. Use [the worklist exchange](../examples/worklist-example.json) with the [proposed CARLOS contract](../contracts/carlos-worklists.openapi.yaml). Treat its keys as separate HTTP examples. `catalog`, `page` and `item` are read results. In this unchanged case the page revision, current item revision, strong ETag and `headers.If-Match` all agree. `headers` and `plan` show the filing preconditions and body. Supply authentication separately. `applied` is the expected committed and observed result.
 3. Seed one eligible test chart `73001` with the PDF identity, the listed update time and MRP `A17`. Select the trusted File queue and patient-only filing. Verify the file length and SHA-256, extract the tag without a model, compare all visible identity fields and show the title, date and chart for approval.
 4. Confirm once. Expect document `86001` on that chart, identical bytes, a DOC patient route, no added provider routes, no remaining source membership and one local review receipt. Repeat with the same operation key. The result identifies the same document. Alter the patient with the same key and expect a conflict. Use a new key with stale evidence and expect refusal.
 5. Repeat in preview. No EMR mutation, remote claim or notification is allowed. Repeat on an untrusted fax channel. The marker must have no effect on patient, category or recipient selection.
@@ -40,6 +40,8 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 
 ## CARLOS integration tests
 
+Run these checks against CARLOS `main` at `2026.08.0-beta11` or later. C08–C10 and C14 require the proposed service or a contract test double. Record which environment provided each result.
+
 | ID | Exercise | Pass condition |
 | --- | --- | --- |
 | C01 · CAR-01 | Verify the approved identity, then substitute an unexpected provider, restricted access mode, absent grant and expired token. | Only the qualified profile runs. Denials suspend affected features. No password prompt from a background worker or alternate session route. |
@@ -53,6 +55,9 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 | C09 · CAR-08 | Race two submissions against one revision, then replay the winning key and modify its body. | One effect, stable receipt on identical replay and conflict on changed payload. Unrelated routes and acknowledgements are preserved. |
 | C10 · CAR-08–09 | Interrupt incoming storage after the file is durable but before queue completion. Restart and then simulate a later staff correction. | One resulting document, no loss of original, no repeated routing. Recovery finishes or assigns a partial result. Later edits appear as a discrepancy. |
 | C11 · CAR-09 | Return a login page, empty success, 429, 503, lost write receipt and a forbidden operation lookup. | Typed errors and bounded backoff. No mistaken success or blind retry. |
+| C12 · CAR-02 / ADP-07 | Exhaust the pages of a restricted search with zero results, then with one visible chart. Repeat with a merged chart returned twice. | No inference of global uniqueness or absence. No automatic filing or registration on incomplete coverage. Raw paging and deduplication remain distinct. |
+| C13 · CAR-04 / CAR-07 | Submit a file without a verified observation date. Create a separate follow-up across a daylight-saving transition. | The adapter holds the file before upload. The returned tickler instant resolves to the intended calendar day in the server time zone. |
+| C14 · CAR-08 | Change the selected patient's identity in the same timestamp second. Separately change queue memberships, send a placeholder recipient, and simulate an extra chart link during readback. | Stale decisions and invalid routes cause zero writes. The unexpected link keeps reconciliation open. No chart data enters ordinary logs. |
 
 ## Registration and operations tests
 
