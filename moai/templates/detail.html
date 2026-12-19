@@ -75,6 +75,19 @@
 {% endif %}{% endwith %}
 {% endif %}
 {% if fields.reviewCharts %}<p>Unconfirmed chart candidates <strong>{{ fields.reviewCharts|join:", " }}</strong></p>{% endif %}
+{% with review=fields.providerReview %}{% if review %}
+<h3>Recipient check</h3>
+<p>{{ review.status|capfirst }}{% if review.selected %} · Provider {{ review.selected }}{% endif %}</p>
+{% for mention in review.mentions %}
+<a class="evidence" href="?page={{ mention.page }}"><span>{{ mention.role|capfirst }} · {{ mention.text|default:"Unreadable" }}</span><small>Page {{ mention.page }}</small></a>
+{% endfor %}
+{% if review.candidates %}
+<ol>{% for candidate in review.candidates %}
+<li>{{ candidate.name }} ({{ candidate.providerNo }})<small>{{ candidate.method|capfirst }} · {{ candidate.score }}/100</small></li>
+{% endfor %}</ol>
+<small>Scores measure text similarity. Even a score of 100 for initials or a spelling variant requires review.</small>
+{% endif %}
+{% endif %}{% endwith %}
 {% for hold in fields.holds %}<p class="hold">{{ hold }}</p>{% endfor %}
 {% for evidence in media.evidence %}
 <a class="evidence" href="?page={{ evidence.page }}"><span>{{ evidence.field }} · {{ evidence.text }}</span><small>{{ evidence.method }} · Page {{ evidence.page }}</small></a>

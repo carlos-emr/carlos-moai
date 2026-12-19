@@ -28,7 +28,7 @@ RUN --mount=type=bind,source=ai-packages,target=/ai-packages --mount=type=bind,s
 set -eu
 if ls /ai-packages/*.whl >/dev/null 2>&1; then export PIP_NO_INDEX=1; fi
 pip install --disable-pip-version-check --no-cache-dir --require-hashes --only-binary=:all: --find-links=/ai-packages -r /ai.txt
-python -c "import cv2, onnxruntime, pydantic, rapidfuzz, sentencepiece"
+python -c "import cv2, onnxruntime, pydantic, rapidfuzz, sentencepiece, spacy; spacy.blank('xx')"
 SH
 
 FROM dependencies AS runtime

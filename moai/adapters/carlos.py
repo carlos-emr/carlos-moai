@@ -11,7 +11,7 @@ import requests
 from django.conf import settings
 from requests_oauthlib import OAuth1
 
-from .. import identity
+from .. import identity, providers
 
 
 class Unavailable(Exception):
@@ -55,6 +55,7 @@ class Carlos:
             grant["token_secret"],
         )
         self.directory = config.get("directory", False) is True
+        self.approved = config.get("providerRoster", {})
         self.catalog = config.get("worklists", False) is True
         self.deployment = hashlib.sha256(self.base.encode()).hexdigest()
         # Only adapter code can supply a qualified page reader for the current user.
@@ -189,21 +190,56 @@ class Carlos:
             people.append(dict({k: record[k] for k in keys}, demographicNo=number, birthDate=birth))
         return people
 
-    def recipients(self, key, chart):
-        if not self.directory or not chart or not getattr(self, "primary", {}).get(chart):
-            return []
+    def provider_directory(self, chart):
+        """Refresh approved physicians using the same reader who checked the chart."""
+        primary = getattr(self, "primary", {}).get(chart)
+        if not self.directory or not primary or not self.approved:
+            return [], ""
         response = self.get("/providerService/providers_json")
         records = response.get("content")
         if (
             not isinstance(records, list)
             or type(response.get("total")) is not int
             or len(records) != response["total"]
-            or any(not isinstance(p, dict) or not p.get("providerNo") for p in records)
+            or not isinstance(self.approved, dict)
         ):
             raise Unavailable()
-        primary = identity.provider_code(self.primary[chart], records)
-        explicit = identity.provider_code(key, records)
-        return sorted({primary, explicit}) if primary and explicit else []
+        seen = set()
+        roster = []
+        excluded = set()
+        for record in records:
+            if not isinstance(record, dict):
+                raise Unavailable()
+            number = record.get("providerNo")
+            if not isinstance(number, str) or not number or number in seen:
+                raise Unavailable()
+            seen.add(number)
+            first, last = record.get("firstName"), record.get("lastName")
+            if number not in self.approved:
+                if isinstance(first, str) and isinstance(last, str):
+                    excluded.add(providers.collision_key(first + " " + last))
+                continue
+            aliases = self.approved[number]
+            if (
+                not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", number)
+                or number == "0"
+                or record.get("status") != "1"
+                or not all(isinstance(v, str) and v.strip() for v in (first, last))
+                or not isinstance(aliases, list)
+                or not all(
+                    isinstance(v, str) and providers.full_name(providers.normalized_name(v))
+                    for v in aliases
+                )
+            ):
+                raise Unavailable()
+            roster.append(dict(providerNo=number, firstName=first, lastName=last, aliases=aliases))
+        if len(roster) != len(self.approved):
+            raise Unavailable()
+        # A homonym outside this clinic must not make a name look unique.
+        for person in roster:
+            names = [person["firstName"] + " " + person["lastName"], *person["aliases"]]
+            person["collisions"] = excluded.intersection(map(providers.collision_key, names))
+        return roster, primary
 
     def check(self):
         if str(self.get("/oauth/info").get("login", "")) != self.expected:

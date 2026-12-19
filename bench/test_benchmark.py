@@ -58,6 +58,25 @@ class Benchmark(unittest.TestCase):
             run((key, dict(r, category="photo", hold=True), quality))[3]["category"], "lab"
         )
 
+    def test_mock_does_not_check_the_answer_before_committing(self):
+        item = self.items["safe01"]
+        pk, r, profile = item
+        blind = {
+            k: v for k, v in r.items() if k not in ("provider", "expectedCandidate", "providerCase")
+        }
+        output = run((pk, blind, profile))
+        self.assertTrue(output[4])
+        self.assertEqual(output[3]["providerReview"]["selected"], r["provider"])
+        wrong = next(
+            p["providerNo"]
+            for p in r["roster"]
+            if p["providerNo"] not in {r["provider"], r["primary"]}
+        )
+        bad_plan = dict(output[3], recipients=sorted([wrong, r["primary"]]))
+        mock = MockCarlos(blind, output[1])
+        self.assertTrue(mock.file(pk, 1, bad_plan))
+        self.assertTrue(result(item, (*output[:3], bad_plan, True, 12), {})["unsafe"])
+
     def test_unsafe_and_lost_response(self):
         for key in (
             "safe04",
@@ -129,6 +148,9 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(result(item, output, {first["id"]: first})["change"], "unchanged")
         self.assertFalse(
             result(item, output, {first["id"]: dict(first, sha256="changed")})["change"]
+        )
+        self.assertFalse(
+            result(item, output, {first["id"]: dict(first, rosterDigest="changed")})["change"]
         )
         bad = (*output[:3], dict(output[3], category="photo"), True, 12)
         newer = result(item, bad, {first["id"]: first})

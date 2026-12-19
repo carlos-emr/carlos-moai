@@ -33,7 +33,7 @@ To compare a change with a prior run, pass its extracted `results.json` on stand
 
 For a browser and file integrity check on the extracted results, run `python scripts/check_benchmark.py benchmark-runs/PRIOR_RUN` with Python Playwright and Chromium. This checks every PDF digest, page count and extraction method plus the review filters and responsive layout.
 
-The benchmark pairs only rows whose case ID, PDF digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
+The benchmark pairs only rows whose case ID, PDF digest, roster digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
 
 ## Review the results
 
@@ -44,7 +44,45 @@ The benchmark pairs only rows whose case ID, PDF digest and answer key all match
 
 Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock filing is any simulated commit with a difference in the scored fields. A missed filing is an expected filing retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect filings and increase missed work.
 
-## Measured development comparison
+## Checking provider selection
+
+Version `ca-fax-2` uses five synthetic clinic rosters of 15, 25, 40, 60 and 100 providers. Each roster stays fixed across its cases for a given seed. Every patient report includes a separate signer on the same roster. The patient’s responsible provider comes from the mock chart. The fax contains names in place of internal recipient codes. The mock checks permission to use the selected numbers and the presence of the chart provider. Only the scorer checks the intended addressee, so the mock can expose a wrong but authorized route.
+
+Use the clinic size and recipient filters in the dashboard. **Inspect** shows the printed name, page evidence, candidates, expected and selected provider IDs and the complete recipient list. The report distinguishes three questions.
+
+- Did MOAI select the intended named physician? This includes all explicitly routable names, even when a chart problem prevented lookup.
+- Did the intended physician appear in the shortlist or rank first? This includes a separate group of unique initials and missing accents that must stay in review. Shared initials, absent names and external physicians have no unique candidate in the key.
+- Was the complete filing correct? This requires the responsible provider alongside the intended addressee and agreement on the remaining scored fields. A correct match alone cannot release a document.
+
+The PDFs and eligibility criteria changed from `ca-fax-1`. Generate fresh PDFs and capture fresh OCR when moving between versions. Earlier results below use a different answer key.
+
+## Physician roster results
+
+The full seed 42 run of `ca-fax-2` used processing revision `0c8c8e0d375c`. All 930 PDF digests were distinct and matched a second rendering. Fresh decoding produced 367 text pages and 734 OCR pages. The isolated container verified each PDF digest before using those captures with mock CARLOS. The local multilingual E5 model ran on 752 documents and triage skipped 178. The 930 PDFs represent 310 fictional narratives in three scan conditions.
+
+| Clinic size | PDFs | Named targets | Targets with matched chart | Correct selections | Wrong selections |
+| --- | --- | --- | --- | --- | --- |
+| 15 | 174 | 120 | 97 | 86 | 0 |
+| 25 | 189 | 105 | 88 | 82 | 0 |
+| 40 | 201 | 123 | 102 | 90 | 0 |
+| 60 | 174 | 108 | 88 | 82 | 0 |
+| 100 | 192 | 111 | 98 | 91 | 0 |
+| All | 930 | 567 | 473 | 431 | 0 |
+
+MOAI confirmed 431 of 567 named targets (76.0%). Among the 473 with a matched chart, 431 were confirmed (91.1%). Of 136 unresolved targets, 94 lacked a confirmed chart and 42 remained unresolved after chart matching. No addressee was selected on any of the 363 documents without an eligible named target. Clinic sizes have different case mixes.
+
+The intended provider ranked first in 526 of 645 labelled cases. This includes 67 of 78 cases requiring review for unique initials or missing accents. Seven of the 78 lacked a matched chart and four degraded scans had no correct candidate. One external physician had a name similar to the signer, who appeared on the shortlist in all three renditions. All three stayed on hold without a selected recipient.
+
+| Scan condition | Named targets confirmed | Chart type correct when expected | Correct mock filings | Incorrect mock filings |
+| --- | --- | --- | --- | --- |
+| Native | 183 / 189 | 173 / 205 | 47 / 54 | 0 |
+| Regular fax | 146 / 189 | 173 / 205 | 42 / 54 | 0 |
+| Degraded fax | 102 / 189 | 169 / 205 | 24 / 54 | 0 |
+| All | 431 / 567 | 515 / 615 | 113 / 162 | 0 |
+
+Of 49 missed eligible filings, 27 lacked a verified recipient list, including 20 without a confirmed chart. Other holds can overlap. The mock rejected all three stale submissions. Junk triage found 66 of 99 examples with no false junk flags. No wrong charts or wrong filings were observed. The clinic should validate its own roster and scan quality in shadow mode before considering unattended filing.
+
+## Earlier development comparison with provider codes
 
 The comparison uses 930 identical PDF digests and answer keys. The rules and model variants use the same decoded pages. Each run scores six fields, including the mock's final action. The description and subtype are shown for inspection and have no independent answer key.
 

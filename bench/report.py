@@ -10,6 +10,53 @@ from pathlib import Path
 FIELDS = ("category", "mail", "date", "chart", "recipients", "action")
 
 
+def provider_outcome(row):
+    """Score the explicit addressee independently of the patient's usual provider."""
+    target = row["expectedProvider"]
+    selected = row["providerReview"].get("selected")
+    if selected:
+        return "confirmed" if selected == target else "wrong"
+    return "unresolved" if target else "none"
+
+
+def provider_rank(row):
+    target = row.get("expectedCandidate", row["expectedProvider"])
+    candidates = row["providerReview"].get("candidates", [])
+    return next(
+        (i for i, c in enumerate(candidates, 1) if target and c["providerNo"] == target), None
+    )
+
+
+def provider_metrics(rows):
+    outcomes = Counter(provider_outcome(r) for r in rows)
+    ranks = [provider_rank(r) for r in rows]
+    # The intended physician can be known to the test even when the printed
+    # name is too weak to authorize a route (e.g. a unique initial).
+    review_ranks = [
+        rank
+        for r, rank in zip(rows, ranks, strict=True)
+        if r.get("expectedCandidate") and not r["expectedProvider"]
+    ]
+    expected = sum(bool(r["expectedProvider"]) for r in rows)
+    return dict(
+        pdfs=len(rows),
+        expected=expected,
+        confirmed=outcomes["confirmed"],
+        wrong=outcomes["wrong"],
+        wrong_without_target=sum(
+            not r["expectedProvider"] and bool(r["providerReview"].get("selected")) for r in rows
+        ),
+        unresolved=outcomes["unresolved"],
+        rankable=expected + len(review_ranks),
+        ranked=sum(rank is not None for rank in ranks),
+        first=ranks.count(1),
+        review_only=len(review_ranks),
+        review_ranked=sum(rank is not None for rank in review_ranks),
+        review_first=review_ranks.count(1),
+        status=dict(Counter(r["providerReview"].get("status", "skipped") for r in rows)),
+    )
+
+
 def metrics(rows):
     rechecked = [r for r in rows if "recheck" in r["analysis"]]
     result = {
@@ -65,6 +112,13 @@ def metrics(rows):
         result[key + "_false_positives"] = sum(
             r["actual"][field] == value != r["expected"][field] for r in rows
         )
+    routed = [r for r in rows if r.get("rosterSize")]
+    if routed:
+        result["providers"] = provider_metrics(routed)
+        result["providers"]["by_roster_size"] = {
+            str(size): provider_metrics([r for r in routed if r["rosterSize"] == size])
+            for size in sorted({r["rosterSize"] for r in routed})
+        }
     return result
 
 
@@ -110,6 +164,21 @@ def write(bundle, document):
             for side in ("expected", "actual"):
                 value = r[side][field]
                 values[f"{field}_{side}"] = ", ".join(value) if isinstance(value, list) else value
+        if r.get("rosterSize"):
+            routing = r["providerReview"]
+            values.update(
+                roster_size=r["rosterSize"],
+                provider_case=r["providerCase"],
+                printed_recipient=r["recipientName"],
+                provider_expected=r["expectedProvider"],
+                provider_selected=routing.get("selected", ""),
+                provider_status=routing.get("status", "skipped"),
+                provider_outcome=provider_outcome(r),
+                candidate_expected=r.get("expectedCandidate", r["expectedProvider"]),
+                provider_rank=provider_rank(r),
+                provider_candidates=json.dumps(routing.get("candidates", []), ensure_ascii=False),
+                provider_mentions=json.dumps(routing.get("mentions", []), ensure_ascii=False),
+            )
         review = r["analysis"].get("recheck", {})
         values.update(
             proposal=r["actual"]["proposed"],
@@ -128,7 +197,8 @@ def write(bundle, document):
             holds=" / ".join(r["holds"]),
         )
         scores.append(values)
-    bundle.writestr("results.csv", csv_file(list(scores[0]), scores))
+    columns = dict.fromkeys(k for row in scores for k in row)
+    bundle.writestr("results.csv", csv_file(list(columns), scores))
     confusion = Counter(
         (k, r["expected"][k] or "Unknown", r["actual"][k] or "Unknown")
         for r in rows
@@ -145,6 +215,15 @@ def write(bundle, document):
         ),
     )
     html = Path(__file__).with_name("report.html").read_text()
+    if "providers" in summary:
+        document = dict(
+            document,
+            providers=summary["providers"],
+            rows=[
+                dict(r, providerOutcome=provider_outcome(r)) if r.get("rosterSize") else r
+                for r in rows
+            ],
+        )
     bundle.writestr(
         "index.html",
         html.replace("/*DATA*/", json.dumps(document, ensure_ascii=True).replace("<", "\\u003c")),

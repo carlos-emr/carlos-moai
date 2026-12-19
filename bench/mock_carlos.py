@@ -17,8 +17,9 @@ class MockCarlos:
         self.receipts = {}
         self.scenario = r.get("scenario", "")
         self.owners = []
-        key = r["provider"]
-        self.providers = {key, "Q04"} if self.scenario != "no-recipient" else {"Q04"}
+        self.roster = r["roster"]
+        self.primary = r["primary"]
+        self.providers = {p["providerNo"] for p in self.roster}
         self.received_before = self.scenario == "duplicate"
         p = dict(
             firstName=r["given"],
@@ -46,8 +47,10 @@ class MockCarlos:
     def stored(self):
         return self.revision, self.data
 
-    def recipients(self, key, chart=""):
-        return sorted({key, "Q04"}) if key in self.providers and key != "Q04" else []
+    def provider_directory(self, chart):
+        if not any(p["demographicNo"] == chart for p in self.patients):
+            return [], ""
+        return self.roster, self.primary
 
     def file(self, operation, version, plan):
         if operation in self.receipts:
@@ -61,8 +64,10 @@ class MockCarlos:
             and plan["action"] == "File"
             and not plan["holds"]
             and plan["type"] in self.list_types()
-            and set(plan["recipients"]) == self.providers
-            and len(self.providers) == 2
+            # Emulate the server's permissions. Only the scorer knows the
+            # intended recipient, so a wrong but valid route remains visible.
+            and self.primary in plan["recipients"]
+            and set(plan["recipients"]) <= self.providers
             and sum(
                 p["patientStatus"] == "AC"
                 for p in self.patients

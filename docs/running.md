@@ -61,6 +61,7 @@ Use the [CARLOS OAuth instructions](carlos.md) to provision individual read-only
   "consumer_secret": "consumer-secret",
   "worklists": false,
   "directory": false,
+  "providerRoster": {"Q04": [], "A17": ["Kate Patel"]},
   "readers": {
     "1": {"provider": "Q04", "token": "user-token", "token_secret": "user-secret"}
   }
@@ -74,7 +75,11 @@ docker compose -f compose.yaml -f compose.carlos.yaml up -d --no-build --wait we
 
 Only the web service receives the file. The adapter checks the expected provider using `GET /oauth/info` and reads an authorized stored ID with `GET /document/{id}/content` beneath the deployment's `/ws/services` root. A site with the proposed worklist extension may explicitly set `worklists` to true for the catalog and exact stored-item readback. Current readback leaves filing chronology unknown. Staff can always record an independently observed outcome locally.
 
-Setting `directory` to true enables the optional chart and provider check for an imported patient document with a complete labelled identity. It requires the individual reader's `demographic.read` and `provider.read` permissions. The importing staff member chooses **Check directory** or **Finish without lookup**. The web service reauthorizes the stored original and verifies its digest. Each search covers both active and inactive results. The adapter reads current details and matches provider codes or full names exactly. A failed lookup leaves the decision pending. Finishing without a lookup keeps the document on hold. The final proposal is sealed once and shadow results remain hidden until staff record the outcome.
+Before enabling provider matching, set `providerRoster` to the clinic-approved CARLOS provider numbers, each mapped to a list of approved full-name aliases. Include the responsible providers for charts at this clinic. Use an empty list when a doctor has no aliases. In the example, only Q04 and A17 are eligible, and the clinic has verified that Kate Patel is an alias for A17. Replace all example values. Keep this file protected and review it when providers join, leave or change names. Never put a billing number or an initial in the alias list.
+
+Leaving the map empty or absent keeps recipients unverified. A missing configured account, a malformed response or a duplicate provider number prevents the lookup from completing. Check that the approved accounts are still active and visible to the reader before retrying.
+
+Setting `directory` to true enables the optional chart and provider check for an imported patient document with a complete labelled identity. It requires the individual reader's `demographic.read` and `provider.read` permissions. The importing staff member chooses **Check directory** or **Finish without lookup**. The web service reauthorizes the stored original and verifies its digest. Each search covers both active and inactive results. The adapter reads current details and checks the named recipient against the approved clinic roster. A failed lookup leaves the decision pending. Finishing without a lookup keeps the document on hold. The final proposal is sealed once and shadow results remain hidden until staff record the outcome.
 
 The optional [Playwright reader](../moai/adapters/stored_view.py) covers missing type-list and filing-detail paths. An integration must provision an isolated authorized page separately. The default app never opens a browser or watches a staff session. API errors, access denial and ambiguous pages stop the operation.
 

@@ -61,6 +61,7 @@ def main():
         "moai/purpose.py",
         "moai/recheck.py",
         "moai/identity.py",
+        "moai/providers.py",
         "requirements-ai.txt",
         "moai/extract.py",
         "moai/workflow.py",
@@ -68,6 +69,7 @@ def main():
         "bench/pipeline.py",
         "bench/cases.py",
         "bench/render.py",
+        "bench/rosters.py",
         "defaults/carlos/document-types.json",
     ]:
         fingerprint.update((ROOT.parent / source).read_bytes())

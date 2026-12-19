@@ -67,7 +67,7 @@ COVER = re.compile(
     r"\b(?:confidential fax|telecopie confidentielle|fax cover (?:sheet|page)|page de garde)\b"
 )
 SKIP = re.compile(
-    r"(?i)(?:\b(?:fax|télécopie|tx|page|canada|synthetic|fictif|dossier|record sim|copy to|copie à|attention|dob|naissance|ohip|ramq|health card|patient name|date of service|date du service|electronically signed|transmission électronique)\b|^patient\b|@|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{5,})"
+    r"(?i)(?:\b(?:fax|télécopie|tx|page|canada|synthetic|fictif|dossier|record sim|copy\s*to|copi[eé]\s*[aà]|recipient|destinataire|attention|dob|naissance|ohip|ramq|health card|patient name|date of service|date du service|electronically signed|transmission électronique)\b|^patient\b|@|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{5,})"
 )
 CLUES = re.compile(
     r"\b(?:findings|impression|results?|interpretation|diagnos\w+|recommend\w+|advice|opinion|assessment|plan|conclusion|reference|units|resultat\w*|avis|motif|requested|demande|expires|offre)\b"

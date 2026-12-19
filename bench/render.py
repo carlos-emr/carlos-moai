@@ -12,6 +12,8 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
+from .rosters import CLINIC_SIZES, provider_fields
+
 WIDTH, HEIGHT = 612, 792
 SIZES = (WIDTH, HEIGHT)
 PROFILES = ("native", "fax", "degraded")
@@ -54,13 +56,15 @@ def make_case(record, seed, iteration):
     dob = date(day.year - age, 1, 1) + timedelta(days=rng.randrange(day.timetuple().tm_yday))
     code = rng.randrange(10000, 99999)
     sender = AREA[record["province"]]
+    # Reuse the original provider draw to preserve patient and layout seeds.
+    size = CLINIC_SIZES[rng.randint(10, 99) % len(CLINIC_SIZES)]
     return dict(
         record,
         sequence=code,
         birth=dob.isoformat(),
         observed=day.isoformat(),
         transmitted=(day + timedelta(days=1)).isoformat(),
-        provider=f"D{rng.randint(10, 99)}",
+        **provider_fields(record, seed, iteration, size),
         given=rng.choice(["Alex", "Robin", "Sam", "Ari", "Jo", "Charlie", "Dominique"]),
         family=rng.choice(["FICTIF", "EXAMPLE", "TESTER", "SAMPLE", "EXEMPLE"]),
         card=f"TEST{code}",
@@ -288,9 +292,10 @@ class Sheet:
             self.text(
                 339,
                 604,
-                ("Copie à   " if self.fr else "Copy to   ") + r["provider"],
+                ("Copie à   " if self.fr else "Copy to   ") + (r["recipientName"] or "---"),
                 10.5,
                 "Helvetica",
+                w=WIDTH - x - 348,
             )
             self.text(
                 x + 9,
@@ -322,15 +327,15 @@ class Sheet:
         end = self.sections(sections, y, size, True)
         if end < 107:
             raise ValueError(f"Body overflow in {r['id']}")
-        self.text(
-            x,
-            87,
-            ("Transmission électronique" if self.fr else "Electronically transmitted")
-            + "   /   "
-            + r["department"],
-            9,
-            w=self.width - 115,
-        )
+        if r.get("mail", "Patient") == "Patient":
+            footer = (
+                "Transmission électronique par   " if self.fr else "Electronically signed by   "
+            )
+            footer += r["signerName"]
+        else:
+            footer = "Transmission électronique" if self.fr else "Electronically transmitted"
+            footer += "   /   " + r["department"]
+        self.text(x, 87, footer, 9, w=self.width - 115)
         self.text(WIDTH - x, 87, "SIM  " + str(r["sequence"]), 9, "Courier", right=True)
 
 

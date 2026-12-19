@@ -14,9 +14,6 @@ CARD = re.compile(
     r"\b(ON|BC|AB|QC|SK|MB|NS|NL|PE|NB|YT|NT|NU)[. |\t‘’]+([A-Z]{0,4}\d{5,12}|\d{3,4}[ -]\d{3}[ -]\d{3,4})[. \t’‘'|]+([A-Z]{2})\b",
     re.IGNORECASE,
 )
-ROUTE = re.compile(
-    r"(?im)\b(?:copy[. \t]*to|copie[ \t]*[àa]|cc|recipient|destinataire)\b[ \t:’|]*([^\n]{1,100})$"
-)
 BIRTH = re.compile(r"(?i)\b(?:dob|date of birth|naissance)[ \t.:]*(\d{4}-\d\d-\d\d)\b")
 
 
@@ -85,7 +82,6 @@ def review_order(subject, patients):
 
 def extract(pages, facts, cover):
     subjects = {}
-    routes = set()
     incomplete = False
     for index, page in enumerate(pages, 1):
         text = page["text"]
@@ -94,11 +90,6 @@ def extract(pages, facts, cover):
         births = BIRTH.findall(text)
         if cover(text) and not (persons or cards or births):
             continue
-        for field in ROUTE.findall(text):
-            value = " ".join(field.split()).strip(" |.:")
-            if re.fullmatch(r"[A-Za-z0-9-]{1,20}", value):
-                value = value.upper()
-            routes.add(value)
         if len(persons) != 1 or len(cards) != 1 or len(births) != 1:
             incomplete = True
             continue
@@ -136,19 +127,3 @@ def extract(pages, facts, cover):
         facts["subject"] = next(iter(subjects.values()))
     elif len(subjects) > 1 or incomplete:
         facts["holds"].append("Incomplete or conflicting patient information across pages")
-    if len(routes) != 1:
-        facts["holds"].append("Confirm the intended recipient")
-    return next(iter(routes)) if len(routes) == 1 else ""
-
-
-def provider_code(value, providers):
-    """Resolve exactly one explicit code or complete name. No approximate routing."""
-    key = normalized(value)
-    matches = []
-    for p in providers:
-        number = str(p.get("providerNo") or "")
-        given, family = normalized(p.get("firstName")), normalized(p.get("lastName"))
-        names = {given + " " + family, family + ", " + given} if given and family else set()
-        if number not in ("", "0", "-1") and key in {normalized(number), *names}:
-            matches.append(number)
-    return matches[0] if len(matches) == 1 else ""

@@ -8,7 +8,16 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
-from moai import dates, identity, inference, ledger, pipeline, semantic, workflow
+from moai import (
+    dates,
+    identity,
+    inference,
+    ledger,
+    pipeline,
+    providers,
+    semantic,
+    workflow,
+)
 from moai.adapters import carlos
 from moai.evaluation import CATEGORIES
 from moai.models import Prediction
@@ -61,7 +70,13 @@ def ranker(*purposes, second="lab"):
 def directory():
     client = Mock(received_before=False, complete_domain=True)
     client.patients_for.return_value = [PERSON]
-    client.recipients.return_value = ["D1", "P2"]
+    client.provider_directory.return_value = (
+        [
+            dict(providerNo="D1", firstName="Jamie", lastName="Example"),
+            dict(providerNo="P2", firstName="Asha", lastName="Kapoor"),
+        ],
+        "P2",
+    )
     return client
 
 
@@ -89,7 +104,7 @@ class Decisions(SimpleTestCase):
                 )
                 self.assertFalse(plan["chart"] or plan["recipients"] or plan["category"])
                 client.patients_for.assert_not_called()
-                client.recipients.assert_not_called()
+                client.provider_directory.assert_not_called()
                 engine.classify.assert_not_called()
 
     def test_unidentified_packet_cannot_become_a_patient_by_model_instruction(self):
@@ -352,7 +367,7 @@ class SecondReading(SimpleTestCase):
                 client.received_before = reason == "duplicate"
                 client.complete_domain = reason != "coverage"
                 if reason == "recipient":
-                    client.recipients.return_value = []
+                    client.provider_directory.return_value = ([], "")
                 if reason == "chart":
                     client.patients_for.return_value = [PERSON, dict(PERSON, demographicNo=41)]
                 plan = analyze(packet(REPORT), ranker("pathology", "lab"), client)
@@ -442,6 +457,7 @@ class DirectoryReads(SimpleTestCase):
                 "consumer_secret": "fake",
                 "readers": {"1": {"provider": "P2", "token": "test", "token_secret": "fake"}},
                 "directory": True,
+                "providerRoster": {"P2": [], "D1": ["Jay Example"]},
             },
             1,
         )
@@ -450,21 +466,24 @@ class DirectoryReads(SimpleTestCase):
     def test_independent_queries_and_exact_provider_resolution(self):
         p = dict(PERSON, providerNo="P2", dobYear="1981", dobMonth="1", dobDay="01")
         result = {"total": 1, "content": [{"demographicNo": 23}]}
-        providers = {
+        records = {
             "total": 2,
             "content": [
-                {"providerNo": "P2"},
-                {"providerNo": "D1", "firstName": "Jamie", "lastName": "Example"},
+                dict(providerNo="P2", firstName="Asha", lastName="Kapoor", status="1"),
+                dict(providerNo="D1", firstName="Jamie", lastName="Example", status="1"),
             ],
         }
         api = self.client_api
         with (
-            patch.object(api, "get", side_effect=[{"login": "P2"}, p, providers]) as get,
+            patch.object(api, "get", side_effect=[{"login": "P2"}, p, records]) as get,
             patch.object(api, "_read", return_value=result) as read,
         ):
             people = api.patients_for(self.subject)
             self.assertEqual(identity.match(self.subject, people), "23")
-            self.assertEqual(api.recipients("Example, Jamie", "23"), ["D1", "P2"])
+            roster, primary = api.provider_directory("23")
+            self.assertEqual(primary, "P2")
+            evidence = list(providers.mentions("Recipient: Example, Jamie", 1))
+            self.assertEqual(providers.review(evidence, roster)["selected"], "D1")
             self.assertEqual(
                 [c.args[0] for c in get.call_args_list],
                 ["/oauth/info", "/demographics/23", "/providerService/providers_json"],
@@ -477,7 +496,7 @@ class DirectoryReads(SimpleTestCase):
                 [(k, v) for k in ("HIN", "DOB", "Name") for v in (True, False)],
             )
         self.assertFalse(api.complete_domain)
-        self.assertFalse(identity.provider_code("Jamie Example", providers["content"] * 2))
+        self.assertFalse(providers.review(evidence, roster * 2)["selected"])
 
     def test_bad_paging_cannot_confirm_a_match(self):
         first = {"total": 2, "content": [{"demographicNo": 23}]}
@@ -523,11 +542,14 @@ class SealedDirectory(TestCase):
             doc.refresh_from_db()
             url = reverse("detail", args=[doc.pk])
             sealed = self.client.get(url)
+            self.assertNotContains(sealed, "Recipient check")
             self.assertNotContains(sealed, "First suggestion")
             self.assertNotContains(sealed, "Second reading")
             self.assertNotContains(sealed, "Haemoglobin 139 g/L")
             workflow.observe(doc, user, doc.work.version, {"action": "Hold"}, "simulated")
             visible = self.client.get(url)
+            self.assertContains(visible, "Recipient check")
+            self.assertContains(visible, "Copy · D1")
             self.assertContains(visible, "First suggestion")
             self.assertContains(visible, "Second reading")
             self.assertContains(visible, "Agrees with the report structure")

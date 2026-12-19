@@ -23,7 +23,7 @@ MOAI_AI=1 ./scripts/benchmark --suite full
 
 The model download is separate from inference. The worker and benchmark run offline. Omit `MOAI_AI=1` to run the rules and Tesseract baseline. See [local inference setup](docs/running.md#local-inference).
 
-Review **310 original cases** in three forms each, for **930 PDFs**. The [benchmark guide](docs/benchmark.md) describes the mock CARLOS adapter, report filters, scan variants and comparisons. No login, network connection to CARLOS or model key is needed. The [running guide](docs/running.md) covers configuration and automated tests.
+Review **310 original cases** in three forms each, for **930 PDFs**. The mock clinics have 15 to 100 fictional physicians, with bilingual recipient labels, similar names and separate signers. The [benchmark guide](docs/benchmark.md) describes the mock CARLOS adapter, report filters, scan variants and comparisons. No login, network connection to CARLOS or model key is needed. The [running guide](docs/running.md) covers configuration and automated tests.
 
 ## Target design
 

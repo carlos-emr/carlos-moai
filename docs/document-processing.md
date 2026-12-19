@@ -17,6 +17,16 @@ A return-to-work form and a prescription renewal are patient-related even when n
 
 An urgent or incomplete fax remains in the staff workflow. A notice that a report or result is pending blocks filing before classification, including when the classifier agrees with the rules. A priority marker is a reason to review. It cannot guarantee clinical urgency detection or replace the clinic's existing urgent-result process.
 
+## How MOAI checks the recipient
+
+The [provider module](../moai/providers.py) uses a local spaCy multilingual tokenizer and phrase matcher. English and French labels separate the addressee and copies from the author, sender, signer, ordering and referring physicians. Only an explicit destination on a substantive page can supply a route. A signature alone cannot authorize a recipient. A physician named on a cover sheet can flag a conflict. Conflicting destinations and wrapped lists require review. The extraction worker sees the document without EMR credentials.
+
+After a unique patient match, the authorized adapter supplies the approved roster and the chart’s responsible provider number. A different EMR can implement the same `provider_directory(chart)` method. Each provider has a string `providerNo`, `firstName`, `lastName` and optional approved `aliases`. The classifier never receives a list of physicians. The directory check uses the same resolver in the office and benchmark.
+
+A unique full name, approved full alias or literal provider code containing a digit can confirm a destination. The resolver handles titles, spacing, case, Unicode composition, apostrophes and unambiguous surname-first names. RapidFuzz ranks similar spellings locally using edit distance and normalized similarity. Accents, initials, middle-name variants and punctuation can help suggest a candidate when an exact comparison fails. **A suggestion always requires staff review**, even at 100/100. The score measures agreement between text forms and has no calibrated probability interpretation.
+
+Staff see the labelled evidence by page and up to three candidates in **Recipient check**. Shadow mode withholds this result until staff record the actual outcome. The prediction stores the evidence and shortlist, without the entire directory. Central policy requires both the explicit match and a verified responsible provider ID. A shared ID receives one copy. Chart uniqueness, report type, dates, duplicates and all other holds still apply.
+
 ## When a report gets a second reading
 
 An eConsult response can quote blood results and repeat the original referral question. The short excerpt may point to a request or a lab test. MOAI keeps that first reading, then checks whether the document records advice already given.

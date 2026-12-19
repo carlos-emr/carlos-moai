@@ -1,9 +1,11 @@
 """Check the files, scores and interactive dashboard of one extracted benchmark."""
 
+import csv
 import hashlib
 import json
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -39,6 +41,45 @@ for row in rows:
         else:
             assert row["actual"]["action"] == "Hold"
             assert "Classifier and report evidence disagree" in row["holds"]
+
+providers = summary.get("providers")
+if any("rosterSize" in row for row in rows):
+    assert providers and providers["pdfs"] == len(rows)
+    counts = Counter()
+    sizes = Counter(str(row["rosterSize"]) for row in rows)
+    assert sizes == {k: v["pdfs"] for k, v in providers["by_roster_size"].items()}
+    with (root / "results.csv").open(newline="") as stream:
+        for row, record in zip(rows, csv.DictReader(stream), strict=True):
+            assert record["id"] == row["id"] and 15 <= row["rosterSize"] <= 100
+            review = row["providerReview"]
+            target, selected = row["expectedProvider"], review.get("selected", "")
+            known = row.get("expectedCandidate", target)
+            assert not target or known == target
+            candidates = review.get("candidates", [])
+            ids = [c["providerNo"] for c in candidates]
+            assert len(set(ids)) == len(ids)
+            assert all(0 <= c["score"] <= 100 and c["name"] and c["method"] for c in candidates)
+            assert all(1 <= m["page"] <= row["pages"] for m in review.get("mentions", []))
+            if selected:
+                assert review["status"] == "exact" and selected in ids
+            assert record["provider_selected"] == selected
+            assert record["provider_expected"] == target
+            assert record["candidate_expected"] == known
+            assert json.loads(record["provider_candidates"]) == candidates
+            assert record["provider_rank"] == (str(ids.index(known) + 1) if known in ids else "")
+            counts["expected"] += bool(target)
+            counts["confirmed"] += bool(selected) and selected == target
+            counts["unresolved"] += bool(target) and not selected
+            counts["wrong"] += bool(selected) and selected != target
+            counts["wrong_without_target"] += bool(selected) and not target
+            counts["rankable"] += bool(known)
+            counts["ranked"] += bool(known) and known in ids
+            counts["first"] += bool(known) and ids[:1] == [known]
+            counts["review_only"] += bool(known) and not target
+            counts["review_ranked"] += bool(known) and not target and known in ids
+            counts["review_first"] += bool(known) and not target and ids[:1] == [known]
+    for key, count in counts.items():
+        assert providers[key] == count == sum(s[key] for s in providers["by_roster_size"].values())
 
 with sync_playwright() as p:
     browser = p.chromium.launch(
@@ -88,6 +129,35 @@ with sync_playwright() as p:
                 if key in ("recheck", "confirmed"):
                     assert "Second reading" in page.locator("details[open]").first.inner_text()
     page.click("#reset")
+    if providers:
+        assert page.locator("#rosters tr").count() == len(sizes) + 1
+        for size, total in sizes.items():
+            page.select_option("#size", size)
+            assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
+        page.click("#reset")
+        uncertain = sum(
+            providers["status"].get(s, 0)
+            for s in ("suggested", "conflict", "unmatched", "ambiguous")
+        )
+        for key, total in [
+            ("confirmed", providers["confirmed"]),
+            ("wrong", providers["wrong"]),
+            ("unresolved", providers["unresolved"]),
+            ("uncertain", uncertain),
+            ("review", providers["review_only"]),
+        ]:
+            page.select_option("#routing", key)
+            assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
+        page.click("#reset")
+        example = next((r for r in rows if r["providerReview"].get("candidates")), None)
+        if example:
+            page.fill("#find", example["id"])
+            page.locator("details summary").first.click()
+            detail = page.locator("details[open]").first.inner_text()
+            assert example["recipientName"] in detail
+            for c in example["providerReview"]["candidates"]:
+                assert c["name"] in detail and c["method"] in detail
+            page.click("#reset")
     page.fill("#find", "safe10")
     page.locator("details summary").first.click()
     assert page.locator("details[open]").first.is_visible()

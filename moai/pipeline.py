@@ -2,7 +2,7 @@
 
 import re
 
-from . import dates, identity, inference, mail, purpose, recheck, skills
+from . import dates, identity, inference, mail, providers, purpose, recheck, skills
 
 PRIORITY = re.compile(
     r"\b(?:urgent\w*|stat|critical|recall|incomplete assessment|corrected|amended|cancelled|addendum|preliminary|preliminaire|corrige\w*|critique|annule\w*|exception notice|rejected|specimen unsuitable|clotted sample|panic value)\b"
@@ -123,7 +123,6 @@ def assess(pages, categories, model=None):
             ),
             "date": "",
             "subject": {},
-            "route": "",
             "holds": holds + [message],
             "evidence": evidence,
             "candidates": [],
@@ -133,7 +132,10 @@ def assess(pages, categories, model=None):
     analysis = inference.predict(pages, model)
     facts = purpose.resolve(pages, categories, analysis)
     facts["holds"] = holds + facts["holds"]
-    facts["route"] = identity.extract(pages, facts, inference.cover)
+    identity.extract(pages, facts, inference.cover)
+    facts["providerMentions"] = providers.extract(pages, inference.cover)
+    if len(providers.destinations(facts["providerMentions"])) != 1:
+        facts["holds"].append("Confirm the intended recipient")
     date_checks(facts, pages)
     if (
         facts["category"] in purpose.ROUTINE
@@ -147,7 +149,9 @@ def assess(pages, categories, model=None):
 
 def resolve(facts, directory=None):
     """Compare independent directory facts. The policy is shared by every driver."""
-    key = facts.pop("route")
+    mentions = facts.pop("providerMentions", [])
+    facts.pop("route", None)  # Earlier pending assessments lack verified role evidence.
+    roster, primary = None, ""
     people = []
     recipients = []
     if facts["mail"] == "Patient" and directory is not None:
@@ -158,9 +162,13 @@ def resolve(facts, directory=None):
         chart = identity.match(facts["subject"], people)
         if not chart:
             facts["reviewCharts"] = identity.review_order(facts["subject"], people)
-        if key:
-            recipients = directory.recipients(key, chart)
+        if chart and len(providers.destinations(mentions)) == 1:
+            roster, primary = directory.provider_directory(chart)
         if not directory.complete_domain:
             facts["holds"].append("Confirm chart uniqueness with authorized staff")
+    if facts["mail"] == "Patient":
+        review = facts["providerReview"] = providers.review(mentions, roster)
+        if review["selected"] and primary in {p["providerNo"] for p in roster}:
+            recipients = sorted({primary, review["selected"]})
     facts["holds"] = list(dict.fromkeys(facts["holds"]))
     return skills.plan(facts, people, recipients)

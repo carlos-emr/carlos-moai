@@ -10,7 +10,7 @@ from moai.evaluation import CATEGORIES
 from .render import PROFILES, make_case
 
 ROOT = Path(__file__).parent
-VERSION = "ca-fax-1"
+VERSION = "ca-fax-2"
 
 
 def corpus():
@@ -53,7 +53,7 @@ def expected(r):
         "unknown-patient",
         "missing-card",
     )
-    routes = sorted([r["provider"], "Q04"]) if clinical and fault != "no-recipient" else []
+    routes = sorted({r["provider"], r["primary"]}) if possible and r["provider"] else []
     eligible = bool(
         possible
         and routes
@@ -84,9 +84,18 @@ def result(item, output, previous):
     different = [key for key in expected_fields if expected_fields[key] != actual[key]]
     if not pages:
         different.append("decode")
+    # The same printed name can mean something different in a changed roster.
+    roster_digest = hashlib.sha256(json.dumps(r["roster"], sort_keys=True).encode()).hexdigest()
     base = previous.get(pk)
     change = ""
-    if base and base["sha256"] == digest and base["expected"] == expected_fields:
+    if (
+        base
+        and base["sha256"] == digest
+        and base["expected"] == expected_fields
+        and base.get("rosterDigest") == roster_digest
+        and base.get("expectedProvider") == r["provider"]
+        and base.get("expectedCandidate") == r["expectedCandidate"]
+    ):
         change = "unchanged"
         if not base["different"] and different:
             change = "regressed"
@@ -103,6 +112,13 @@ def result(item, output, previous):
         profile=profile,
         title=r["title"],
         scenario=r.get("scenario", ""),
+        rosterSize=len(r["roster"]),
+        rosterDigest=roster_digest,
+        providerCase=r["providerCase"],
+        recipientName=r["recipientName"],
+        expectedProvider=r["provider"],
+        expectedCandidate=r["expectedCandidate"],
+        providerReview=plan.get("providerReview", {}),
         sha256=digest,
         pages=len(pages),
         ocr=sum(page["method"] == "OCR" for page in pages),
