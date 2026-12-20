@@ -7,67 +7,78 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 **Proposed website feature** · [Document workflow](functional-spec.md#2-sources-and-operating-modes) · [Patient and provider checks](document-processing.md)
 
-Staff can try a collection of PDFs from **Worklist → Upload PDFs**, inspect any proposal and stop at any time. Use the existing Preview mode. Show **Preview only · No changes to CARLOS** on the upload, batch and review screens. The alpha uses fictional documents only.
+From **Worklist → Upload PDFs**, staff can try hundreds of PDFs, inspect the results and cancel unfinished work. Keep **Preview only · No changes to CARLOS** visible throughout. The alpha uses fictional documents only. Keep the existing **Add document** workflow unchanged.
 
-## 1. Select PDFs
+## 1. Choose files and checks
 
-Open a dedicated page. Drag PDFs onto it or choose multiple files with the browser's file picker. Show the selected count, total size and individual problems. Allow removal before starting. **Cancel** leaves the selection on the user's device. No file is sent until **Start preview**.
+Drag PDFs onto the page or choose multiple files with the browser's file picker. Show the file count, total size, per-file problems and a remove button. Before **Start preview**, files stay on the device and **Cancel** discards the selection.
 
-Show which checks will be available before starting.
-
-| Preview choice | What staff can evaluate |
+| Website option | What staff see |
 | --- | --- |
-| Documents only | OCR, mail class, type, title, date, extracted identity and addressee. Label patient and provider verification **Not checked**. Never imply a confirmed destination. |
-| Training clinic | Use a configured fictional patient directory, provider roster and MRP relationships to run the usual matching and routing policy. Clearly label simulated results. |
+| **Documents only** (default) | Read the pages, classify the mail and show the proposed type, title, date, extracted patient details and addressee. Mark directory checks **Not checked**. Do not display a confirmed patient or destination. |
+| **Test with mock clinic** | Select a fictional clinic. Show its name, roster size, data version and copy policy before starting. Check the patient, named recipient, possible copy and most responsible provider (MRP). Label every proposed action **Simulated**. |
 
-For a mixed training set, a locally installed manifest may map PDF digests to fictional clinic contexts. It supplies no patient answer, expected type, recipient or decision. Unknown files retain document-only results. Never infer the clinic from a filename, search across clinics or contact a live directory. A training match cannot turn an upload into a trusted simulation.
+In the demo, bundle a small fictional clinic and matching sample PDFs so staff can try the full workflow from the website. Include examples of assignment, MRP fallback, conflicting identity and possible junk. Let staff select their own fictional PDFs as well. Show **No match in this mock clinic** when a completed search finds none. Never invent a patient or search another clinic.
 
-## 2. Watch processing and review as results arrive
+### How the mock clinic works
 
-**My batches** lists current and previous runs separately from the clinical worklist and shadow dashboard. Each batch has its own return link. Show transfer progress separately from analysis progress, with a count for every selected file. Staff can open a completed document while the rest are processing.
+- Give the existing planner a local, read-only directory with fictional patient records, active and inactive competitors, a provider roster and MRP relationships. Use the same [matching and routing rules](document-processing.md) as other previews. A scanned health number alone cannot confirm a patient.
+- Support an optional **Mixed benchmark clinics** selection for the 930-PDF set. An installed mapping may select the fictional clinic for each verified PDF digest. Show the chosen clinic per row. If the mapping is missing or ambiguous, show **Clinic unknown** and withhold routing. Never infer a clinic from a filename or supply the correct patient, type, provider, expected action or scenario to the planner.
+- A directory cannot establish prior delivery or whether the inbox item changed. Show **Inbox history not checked** and label the proposal conditional on a new, unchanged submission. Where the fixture provides independent intake history, check the receipt and revision before displaying the outcome. A prior receipt blocks redelivery. A changed submission blocks both delivery and a comment. Never present a proposal as a receipt.
+- Keep mock data local and versioned. Package only the needed fixtures in the demo. The web application must work without the benchmark harness, generated reports or downloaded model weights. If a selected clinic is unavailable, explain why and offer an explicit choice to retry or start a documents-only batch. Never switch to live CARLOS.
 
-Illustrative batch screen for a fictional clinic
+## 2. Follow progress and open a PDF
 
-> **Preview only · Training clinic** &nbsp; · &nbsp; **Cancel remaining**
+**My batches** lists the signed-in staff member's runs separately from clinical and shadow work. Show upload and processing progress separately. Every selection occupies exactly one status. Staff can review ready results while the rest continue.
+
+> **Preview only · Mock clinic** &nbsp; · &nbsp; **Cancel remaining**
 >
-> 930 selected · 30 awaiting upload · 250 queued · 4 processing · 640 ready · 6 failed
+> 930 selected · 25 awaiting upload · 5 uploading · 250 queued · 4 processing · 640 ready · 6 failed · 0 cancelled
 >
-> 28 reviewed · 3 flagged &nbsp; · &nbsp; **Next unreviewed**
+> 28 of 640 ready results reviewed · 25 agreed · 3 flagged · 612 unreviewed &nbsp; · &nbsp; **Next unreviewed**
 
-| PDF | Type | Patient | Proposed inbox action | Staff review |
+| PDF | Type | Patient | Simulated proposal | Staff review |
 | --- | --- | --- | --- | --- |
 | Fax 001.pdf | Imaging | Confirmed | Assign unread to Dr. Roy, copy Dr. Chen | Agree |
 | Fax 002.pdf | Consultation | Confirmed | Retain with comment, send unread to MRP for review | Flagged |
 | Fax 003.pdf | Lab | Conflicting DOB | Retain for staff, no provider delivery | Unreviewed |
 | Fax 004.pdf | Possible junk | Not applicable | Retain for staff | Unreviewed |
 
-Click a PDF name to open the full document in the protected viewer beside the proposal. Support opening in a new tab, zoom, page navigation, evidence links and previous or next document. Preserve the batch filters, order and place on return. Use existing rendered pages and access checks. Do not serve an untrusted PDF inline from the application origin. For unreadable files explain why the viewer is unavailable and let staff retry or replace the file.
+**Ready** means the analysis is available. A ready proposal can still recommend holding the fax. Show separate totals for proposed assignments, holds with provider review, staff-only holds and documents without a routing decision. Show reasons for incomplete checks. Never count failures or cancellations as holds. A batch finishes only when every selection is ready, failed or cancelled. Summarize outstanding failures and cancellations even when processing has stopped.
 
-Show the proposed patient match and evidence, masked health number, type, title, date, provider, copies, reason for a hold and exact proposed comment if applicable. Show unread provider delivery separately from retention in intake. A completed assignment proposes no comment. No proposal attaches a PDF to a chart or acknowledges it.
+- Click a ready filename to open the entire PDF as protected rendered pages beside the proposal. Support a new tab, zoom, page navigation and links from evidence to the relevant page. Keep the uploader running during in-page review. Show a reason for unavailable previews. Never serve an untrusted original inline from the application origin.
+- Show masked identity evidence, the match basis, type, title, date, recipient and copies. Explain the addressee or MRP choice. Show the exact suggested comment only when intake would retain the document with a comment. Distinguish provider delivery from closing intake. No proposal attaches a PDF to a chart or acknowledges it.
+- Filter by processing status, type, proposed action, matching problem, possible junk or review status. Keep the selection order, filters and scroll position on return. Background refresh must preserve the current document, focus and unsaved edits.
+- **Agree** and **Flag issue** save feedback against the exact result. A flag takes a reason and optional correction. **Skip** leaves it unreviewed and advances without looping. Opening a PDF never marks it reviewed. Confirm saves before advancing. On failure or a stale tab, keep the draft and offer reload or retry. Keep revisions and count only the latest saved assessment per result.
+- Show reviewed coverage and agreement among reviewed results. Neither measure establishes accuracy on unreviewed files. Feedback cannot change predictions, train the model or authorize a write.
 
-Filter by processing state, document type, proposed action, missing match, possible junk or staff review. Use **Agree**, **Flag issue** with a reason and optional correction, or **Skip** to leave a file unreviewed. Opening a PDF never marks it reviewed. Keep feedback separate from the original prediction. Show agreement among reviewed proposals and the number still unchecked. Reviewing only selected files cannot establish overall accuracy.
+## 3. Interruptions, cancellation and recovery
 
-## 3. Stop and return
-
-| Staff action | Result |
+| Event | Required behavior |
 | --- | --- |
-| Close the browser | Accepted PDFs continue processing. On return, show missing uploads and allow reselection. The browser cannot resume reading unsubmitted local files by itself. |
-| Cancel a pending file or cancel remaining | Show the affected count. Stop new transfers and queued work. Discard unfinished results. Preserve completed previews and feedback. Show cancelled items separately. |
-| Retry failed files | Resubmit only the selected failures. Keep previous attempts traceable. Replacement content gets a new identity and review. |
-| Archive batch | Hide a finished or cancelled batch from the active list. Apply the site's retention and cleanup policy to originals, page images, extracted fields and feedback. |
+| Browser closes or session expires | Accepted files continue. After sign-in, show the last confirmed status. Return abandoned transfers to **Awaiting upload** after reconciliation. Ask for reselection of missing files and verify their contents. Never imply that the server can read files left on the device. |
+| Request times out, polling stops or the worker stops reporting | Show the last confirmed update and a visible interruption. Resolve uncertain requests from the server before retrying. Provide a refresh or recovery action. Never count a redirect, stale screen or aborted request as success. |
+| Cancel one unfinished file or **Cancel remaining** | Confirm the affected scope. Stop sending new files in that scope. Show cancellation as pending until acknowledged. Preserve completed results and feedback. Show actual counts if a file finished during confirmation. |
+| **Retry failed** | Show the reason and whether the file needs reselection. Retry only selected failures in an open batch with the same bytes and settings. Retain attempt history. Changed content, changed settings or a cancelled batch require a new preview. |
+| **Archive** | Once no work remains, move the batch to history. Show any unresolved failures or unreviewed results before archiving. Display retention and expiry separately. Archiving neither deletes records nor approves anything. |
 
-There is no **Apply**, **Approve all** or conversion to a live queue. Reviewing, cancelling and archiving affect local preview records only.
+## 4. Implementation boundaries
 
-## 4. Implementation plan
+**Storage and access.** Add batch, item, attempt and feedback records to the existing SQLite ledger. Keep batch payloads separate from clinical documents, immutable clinical predictions and shadow observations. Reuse the worker, policy and viewer components. Existing worklist queries, duplicate searches, simulator eligibility, direct document routes and dispatch must never see batch rows. Use dedicated batch routes with staff, owner and site checks for every request, including page images. Use CSRF protection for changes and private, uncached responses. No bulk approval, promotion to a live queue or EMR access.
 
-1. **Upload and queue.** Add a batch and one item per selection in SQLite. Bind them to the signed-in owner and site. Snapshot the processing settings and directory context. Use a small pool of single-PDF requests with progress and retries. Keep the existing 25 MiB and 100-page per-file limits. Validate server-side, reserve available storage and isolate individual failures. Use a stable item key and digest so a lost response cannot enqueue a second copy. Flag identical selections within the batch. Exclude batch records from normal duplicate queries in both directions.
-2. **Analyze and cancel.** Reuse the worker, ledger and shared policy. Enforce upload provenance and preview mode server-side. Pass only read methods from the training directory to matching. Never reserve or dispatch an effect. Interleave batch jobs with other work. In one transaction, fence cancelled items against new uploads and claims, advance unfinished work to closed with a cancellation reason and invalidate leases. Recheck item state and version on upload completion and worker success or failure. If completion committed first, retain it. Otherwise discard temporary output even if OCR finishes later.
-3. **Review.** Reuse the paginated worklist, progress polling, evidence viewer and immutable predictions. Store each assessment against the exact prediction with its reviewer and time. Recheck ownership and site permissions on every batch, item, page and action. Audit by opaque references. Keep filenames and patient details out of URLs, logs and notifications.
+**Upload and resume.**
 
-## 5. Acceptance checks
+1. On Start, show preparation progress. Compute SHA-256 in the browser one file at a time. Register a stable batch key, ordered item keys, sizes and digests before transferring PDFs. Show unreadable selections as individual failures. If interrupted before registration, explain that the selection must be made again.
+2. Limit parallel single-PDF requests. Keep the existing 25 MiB and 100-page limits. Recompute the digest and validate content and limits on the server. Reject changed bytes for an existing item, even with the same name and size. Keep distinct identical selections visible and flagged for review within the batch.
+3. Reserve storage atomically across uploads and workers, accounting for originals, temporary data, rendered pages and space needed by ordinary jobs. Enforce the reservation during processing. On exhaustion, stop accepting affected work and show how to recover. Release unused space on completion, failure, cancellation or expiry.
+4. Acknowledge acceptance only after durable storage and queue registration. Return structured status and the matching key and revision for every mutation. Repeating the same request returns its committed result without repeating the change. Reject stale revisions on new requests.
 
-- Select the 930 synthetic image-only PDFs in a browser. Account for all 1,101 pages, open results during processing and verify that the page, proposal and evidence belong to the selected PDF.
-- Mix in corrupt, password-protected, oversized and duplicate PDFs. Simulate a lost response, exhausted storage, a worker restart and a browser refresh. Every selection retains an explainable status and retries create no duplicate jobs.
-- Cancel before starting, during transfer, during OCR and as a result commits. Reopen the batch and verify counts, saved reviews, absence of late results and cleanup of temporary files.
-- Test unavailable lookup, conflicting identity, MRP fallback and explicit copies. Verify no live CARLOS calls, simulated effects, shadow observations or interference with later clinical duplicate checks.
-- Verify another account cannot open the batch or its page images. Test keyboard navigation, switching filters and returning to the same row after review.
+**Processing.** Pin the policy, model choice, categories and clinic version. Use the shared decoder, assessment, resolution and comment functions. Preserve the needed display evidence before resolution consumes the identifiers. Distinguish intentional rules-only processing and skipped checks from unavailable dependencies. If a required step fails or a pinned version becomes unavailable, show the reason, withhold the affected proposal and offer recovery. Never publish a partial packet as complete.
+
+**Worker and cancellation.** Schedule batch work fairly alongside normal jobs without delaying reconciliation. Use short transactions and the existing lease and version pattern. Cancel in one transaction by closing admission for the affected scope and invalidating unfinished attempts. Recheck scope, attempt, state and version on upload acceptance and worker claims. Require the current unexpired worker lease on both success and failure. If completion committed first, keep it. Otherwise discard late output even if OCR finishes later. A fresh retry gets a new attempt. Bound retries and surface exhausted work.
+
+**Recovery and privacy.** Stage files privately under opaque paths per attempt. Publish result references only after verifying all pages. Reconcile expired leases, abandoned transfers, orphaned files and storage reservations after a crash. Missing or damaged stored evidence blocks review and raises a visible error. Audit access, cancellations and changes by opaque reference. Keep filenames and patient details out of URLs, logs and notifications. Apply [site retention and backup rules](operations.md) to protected batch data and feedback. Keep required audit history and existing immutability protections intact.
+
+## 5. Release checks
+
+Use additive migrations. Enable batch intake only with compatible web and worker versions. On rollback, disable admission, preserve pending results and prevent old workers from claiming batch jobs. Verify the [website acceptance scenarios](acceptance.md#manual-pdf-batch-preview) before enabling this feature.

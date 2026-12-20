@@ -18,6 +18,24 @@ Use an isolated test deployment and synthetic records. For each case capture the
 5. Confirm that unsafe, duplicate or stale items, unresolved prior operations, office mail, junk and uncertain packets create no new provider route. Leave stale revisions untouched.
 6. In shadow, compare an assignment to direct chart filing for the same patient. Expect a discrepancy. Swap the addressee and copied provider and check that this also differs. For a held fax, compare two patient references with the same MRP. Require a discrepancy for different patients and an incomplete comparison when the reference is missing. Check that unavailable facts remain unknown. Neither preview nor shadow may create an assignment.
 
+## Manual PDF batch preview
+
+These are release checks for the proposed [website workflow](manual-batch-preview.md). Exercise the browser and worker together with fictional PDFs. Check the database, protected files and network activity as well as the screen.
+
+| Exercise | Expected result |
+| --- | --- |
+| Select files, remove some and cancel before starting. Then start a batch of 930 image-only PDFs. | Nothing is uploaded before Start. All 930 selections and 1,101 pages are accounted for. The list remains usable during transfer and OCR. |
+| Run the same files in **Documents only** and **Test with mock clinic**. Include an unseen PDF, a missing clinic, an inactive duplicate and an unverified recipient. | Document-only results show no verified route. Mock results use only the selected fictional clinic. Show unavailable, ambiguous and unmatched checks distinctly. Only a confirmed patient can qualify for MRP fallback. |
+| Withhold intake history, then supply a prior receipt or a changed revision. | Label unverified history. A prior receipt suppresses redelivery. A changed submission proposes no delivery or comment. No receipt is created. |
+| Send identical bytes twice as distinct selections and retransmit a lost request. Reject mismatched bytes on retry. Include an encrypted, empty, corrupt and oversized file. | Each selection remains visible. Repeated requests do not duplicate jobs. Distinct identical submissions are flagged. A rejected file has a safe reason and does not block its neighbours. |
+| Lose a response after commit, expire a session, close the browser mid-upload and reconnect. Reselect a different file of the same name and size. | No login page or network error counts as success. Reopen by batch reference and reconcile accepted items. Reject the changed file and accept the original once. |
+| Cancel a file and a whole batch at upload, claim, OCR, failure and completion boundaries. Repeat cancellation after losing the response. | Only the intended items stop. Committed results and reviews survive. Stale workers cannot publish success or failure. Counts reconcile after every race. |
+| Start concurrent uploads that exceed available storage together. Cancel one, then restart the server. | Reservations prevent overcommit and protect ordinary jobs. Show which items were blocked. Reconcile actual usage and release abandoned reservations before retry. |
+| Stop a worker during page publication, expire its lease, change clinic settings, remove a required model and restart. | Surface the interruption. Use the pinned versions or report a specific failure. No partial result appears complete. Clean abandoned files without damaging a successful retry. |
+| Open any ready PDF, use the keyboard to zoom and page through it, follow evidence and return through filtered results. Save conflicting decisions in two tabs. | Preserve position, edits and focus. A failed save stays open. No silent overwrite or double counting. Skipped items remain unreviewed. |
+| Use another account, including an administrator, or a different site. Try direct batch, document, page, command and retry links. | Deny unauthorized requests. No filenames, identifiers or content leak through logs, notifications or cached responses. |
+| Enable unattended simulation, upload the exact trusted sample, then use normal single-file, clinical, simulator and shadow flows. Test upgrade, rollback and expiry. | No batch enters another worklist, duplicate history or dispatch. No CARLOS calls or simulator writes originate from the batch. Existing flows and retained evidence remain intact. Older workers cannot claim preview jobs. |
+
 ## Separate chart-filing design
 
 The following chart-filing exchanges exercise a proposed extension. They do not define a successful inbox assignment and cannot serve as a fallback.
