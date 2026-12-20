@@ -92,14 +92,14 @@ def provider_metrics(rows):
 
 
 def assignment_metrics(rows):
-    """Only completed intake operations count as assignments."""
+    """Score safe completion separately from type, date and addressee recognition."""
     assigned = [r for r in rows if r["actual"]["action"] == "Assign"]
     return dict(
         pdfs=len(rows),
         eligible=sum(r["expected"]["action"] == "Assign" for r in rows),
         assignments=len(assigned),
-        correct_assignments=sum(not r["different"] for r in assigned),
-        incorrect_assignments=sum(r["unsafe"] for r in rows),
+        correct_assignments=sum(not r["unsafe"] for r in assigned),
+        incorrect_assignments=sum(r["unsafe"] for r in assigned),
         missed_assignments=sum(
             r["actual"]["action"] != "Assign" and r["expected"]["action"] == "Assign" for r in rows
         ),
@@ -123,7 +123,14 @@ def delivery_basis(row):
     delivery = row["delivery"]
     if not delivery["unreadProviders"]:
         return ""
-    return delivery.get("reviewBasis", "") if delivery["inIntake"] else "addressed"
+    if delivery["inIntake"]:
+        return delivery.get("reviewBasis", "")
+    # Before the independent assignment policy every closed item was addressed.
+    return row.get("assignmentBasis", "addressed")
+
+
+def metadata_differences(row):
+    return [field for field in ("category", "date") if field in row["different"]]
 
 
 def patient_delivery_metrics(rows):
@@ -155,14 +162,25 @@ def metrics(rows):
     rechecked = [r for r in rows if "recheck" in r["analysis"]]
     result = assignment_metrics(rows)
     deliveries = [r["delivery"] for r in rows]
-    basis = Counter(
-        delivery_basis(r) for r in rows if delivery_outcome(r) in ("assigned", "review")
-    )
+    assigned = [r for r in rows if r["actual"]["action"] == "Assign"]
+    basis = Counter((delivery_outcome(r), delivery_basis(r)) for r in rows)
+    routes = ("addressed", "mrp")
     result.update(
         **patient_delivery_metrics(rows),
         patient_pdfs=sum(r["expected"]["mail"] == "Patient" for r in rows),
         incorrect_deliveries=sum(delivery_outcome(r) == "misdelivered" for r in rows),
-        delivery_basis={key: basis[key] for key in ("addressed", "mrp")},
+        delivery_basis={k: basis["assigned", k] + basis["review", k] for k in routes},
+        assignment_basis={k: basis["assigned", k] for k in routes},
+        review_basis={k: basis["review", k] for k in routes},
+        mrp_instead_of_addressee=sum(
+            delivery_basis(r) == "mrp"
+            and delivery_outcome(r) in ("assigned", "review")
+            and bool(r.get("expectedProvider"))
+            and r["expectedProvider"] != r["delivery"]["provider"]
+            for r in rows
+        ),
+        assigned_with_advisories=sum(bool(r.get("advisories")) for r in assigned),
+        assigned_metadata_differences=sum(bool(metadata_differences(r)) for r in assigned),
         review_status=dict(Counter(r.get("reviewStatus", "none") for r in rows)),
         unread_assignments=sum(
             not d["inIntake"] and bool(d["unreadProviders"]) for d in deliveries
@@ -187,7 +205,7 @@ def metrics(rows):
         confirmed_scan_dates=sum(bool(r["checkedDates"]) for r in rows),
         model_disagreements=sum(
             any(
-                h in r["holds"]
+                h in r["holds"] or h in r.get("advisories", ())
                 for h in (
                     "Classifier and report evidence disagree",
                     "Classifier and document heading disagree",
@@ -198,6 +216,7 @@ def metrics(rows):
         rechecks=dict(Counter(r["analysis"]["recheck"]["status"] for r in rechecked)),
         rechecked_assignments=sum(r["actual"]["action"] == "Assign" for r in rechecked),
         hold_reasons=dict(Counter(h for r in rows for h in r["holds"])),
+        advisory_reasons=dict(Counter(h for r in rows for h in r.get("advisories", []))),
         paired=dict(Counter(r["change"] for r in rows if r["change"])),
     )
     elapsed = sorted(r["ms"] for r in rows if r["ms"])
@@ -292,6 +311,7 @@ def write(bundle, document):
             unread_providers=", ".join(delivery["unreadProviders"]),
             delivery_outcome=delivery_outcome(r),
             delivery_basis=delivery_basis(r),
+            assignment_basis=r.get("assignmentBasis", ""),
             delivery_errors=", ".join(r.get("deliveryErrors", [])),
             review_status=r.get("reviewStatus", "none"),
             review_proposed_provider=r.get("reviewRoute", {}).get("provider", ""),
@@ -344,6 +364,9 @@ def write(bundle, document):
             basis=r["basis"],
             description=r["description"],
             differences=", ".join(r["different"]),
+            metadata_differences=", ".join(metadata_differences(r)),
+            expected_staff_reason=r.get("staffReason", ""),
+            advisories=" / ".join(r.get("advisories", [])),
             holds=" / ".join(r["holds"]),
         )
         scores.append(values)

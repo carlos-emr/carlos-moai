@@ -17,6 +17,7 @@ The benchmark runs locally in an isolated container. All people, health identifi
 ./scripts/benchmark --suite full --jobs 4
 ./scripts/get_models
 MOAI_AI=1 ./scripts/benchmark --suite full --jobs 4
+MOAI_AI=1 ./scripts/benchmark --suite image-only --jobs 4
 MOAI_AI=1 MOAI_COPY_MRP=0 ./scripts/benchmark --suite full --jobs 4
 ```
 
@@ -27,7 +28,8 @@ The script writes a fresh directory under `benchmark-runs/`. Open its `index.htm
 | `quick` | 28 | All 18 safety scenarios as native PDFs plus one case from every other collection |
 | `native` | 310 | One text PDF per case to isolate classification from OCR |
 | `standard` | 310 | One deterministic mix of native, regular and degraded faxes, including every case |
-| `full` | 930 | All three renditions of every case with identical clinical content |
+| `full` | 930 | Native, regular fax and degraded fax for every case |
+| `image-only` | 930 | Standard-resolution, regular and degraded faxes for every case, matching the website set at seed 42 |
 
 The default seed is 42. Use `--seed 12` to change fictional dates, identities, fax lines and noise. Use `--copies 2` to exercise two variants per source in the same run. Variants share the same underlying clinical narrative. Parallelism defaults to three workers. Select one through four with `--jobs`. Use the same host and worker count for timing comparisons.
 
@@ -39,13 +41,13 @@ To compare a change with a prior run, pass its extracted `results.json` on stand
 
 For a browser and file integrity check on the extracted results, run `python scripts/check_benchmark.py benchmark-runs/PRIOR_RUN` with Python Playwright and Chromium. This checks every PDF digest, page count and extraction method plus the review filters and responsive layout.
 
-The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient directory digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
+The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient directory digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. The command rejects results from another benchmark version. Changing the seed can leave no common cases. An empty comparison stops with an error.
 
 ## Image-only website test
 
 Use a disposable [training installation](running.md#first-run-with-fictional-records) with a local staff account. Start it with `MOAI_AI=1 ./scripts/demo` after fetching the local models for the E5 trial. Allow space for the fixture files, uploaded originals, rendered pages and worker reservations. This exercise preserves its batches in the training volume.
 
-Build the benchmark target, then generate the test set in a **new** subdirectory. The command writes 310 standard-resolution faxes, 310 regular faxes and 310 degraded faxes. All 1,101 pages are images.
+Use the `cases/` directory from an extracted `--suite image-only` run with seed 42 and one copy. Alternatively, build the benchmark target and generate just the PDFs in a **new** subdirectory. The command writes 310 standard-resolution faxes, 310 regular faxes and 310 degraded faxes. All 1,101 pages are images.
 
 ```sh
 mkdir -p benchmark-runs
@@ -64,31 +66,60 @@ python scripts/check_batches.py
 python scripts/check_batches.py --cases benchmark-runs/web-faxes
 ```
 
+To cross-check the website against an offline benchmark, use matching models, copy settings and the default document types. Substitute the extracted run directory for `RUN`. To inspect a completed batch, replace `--cases ...` with `--batch-id UUID`.
+
+```sh
+python scripts/check_batches.py --cases benchmark-runs/RUN/cases \
+  --results benchmark-runs/RUN/results.json
+```
+
+The browser check compares the PDF digests, proposed actions, patient confirmation status, mail class, type, recipient and copy. Only the local checker reads the benchmark results. The website receives the PDFs alone.
+
 ### Website trial results
 
-The Chromium trial used local E5, enhanced OCR, mixed mock clinics and MRP copies. All **930 PDFs** finished. The signed-in viewer returned all **1,101 pages**. We verified each original and rendered page by digest. The website matched the separate image-only benchmark on mail class, type, date, patient, recipients, intake disposition and comment for every file. No clinical document, shadow observation, filing or simulated delivery was created.
+With local E5, enhanced OCR and automatic MRP copies enabled, **654 of 732 patient faxes** would reach a provider unread. The same providers and 422 extra copies were selected in both runs. Closing intake after a verified handoff reduced the number of faxes requiring both staff and provider review by **232 (46.5%)**.
 
-| Proposed outcome | PDFs |
-| --- | ---: |
-| Assign unread and close intake | 155 |
-| Retain in intake and send for unread provider review | 499 |
-| Retain for staff only | 273 |
-| Withhold a decision because the submission changed | 3 |
-| **Total** | **930** |
+| Proposed outcome | Earlier policy | Current policy |
+| --- | ---: | ---: |
+| Assign unread and close intake without a comment | 155 | 387 |
+| Retain for staff and send to a provider unread | 499 | 267 |
+| Retain for staff only | 273 | 273 |
+| Withhold action because the submission changed | 3 | 3 |
+| **Total** | **930** | **930** |
 
-Against the fictional answer key, **659 of 708** expected patients matched, with **zero incorrect patient matches**. The proposed type was correct for **543 of 615** documents with an expected type. Agreement with a separate run measures reproducibility. These results cover 310 fictional narratives rendered three ways and do not establish clinical accuracy.
+Of the 499 earlier parallel reviews, 236 became assignments. Four previous assignments now require staff review. Three represent the same home visit request across scan qualities. A degraded pharmacy fax triggered an extra check for missing paperwork. The current run proposes a single review comment on 540 retained faxes. The three changed submissions stay untouched.
 
-The trial included reconnecting after an interrupted upload. A missing settings import initially stopped 704 attempts before OCR. After fixing it, we used **Retry failed** on the website to process the accepted originals without uploading them again. The counts above describe final results. Separate batches tested cancellation during upload and OCR, including late responses, while preserving finished results and feedback.
+Of 267 parallel reviews, **196** had a hold in the answer key. Another **71** could have closed according to the key. The first reason for these extra holds was priority or report changes (41), possible office work (17), page numbering (8) or possible mixed or incomplete documents (5). A further 34 eligible cases lacked a confirmed patient. The mock completed **387 of 492** expected assignments. These labels reflect the intended tasks in these fictional cases.
+
+The answer key identifies 99 junk faxes and 99 pieces of office correspondence among the 273 staff-only items. The rest were 72 patient faxes without a confirmed match and three duplicates. The 72 include 24 deliberate identity exceptions. MOAI identified 66 of 99 junk faxes with no false junk flags. Other junk faxes remained available for staff review.
+
+#### Accuracy and limits
+
+- The mock confirmed **659 of 708** expected patients, with zero incorrect patient selections. The scorer found no unauthorized recipients, premature intake closures, chart writes or acknowledgements under this policy.
+- Of the 654 provider handoffs, 422 went to a verified addressee and 232 to the patient’s MRP alone. In **76** MRP cases the key named a different addressee. Of those, 38 completed intake and 38 also went to staff. The reader suggested a candidate in 43, found no match in 29 and detected conflicting addressing in four. See **MRP instead of named addressee** in the benchmark dashboard.
+- The proposed type matched **543 of 615** labelled types. Of the 387 completed assignments, 176 had document notes and 43 had a type or date difference against the key. The dashboard shows these differences even when intake closed.
+
+#### Verification
+
+Chromium submitted all **930 PDFs** through the website with mixed mock clinics. The workers ran fresh OCR on **1,101 image-only pages**. All previews finished without a failed attempt. The authenticated viewer returned every page. A separate check verified the stored original and rendered page digests.
+
+The offline benchmark (`ca-fax-6`, revision `3dfb500c7858`) reran E5 and the mock adapter with earlier OCR matched to the same PDF digests. We compared all website results with that run, including patient, date, type, primary recipient, copies, intake decision, document notes and comment. The website produced no clinical work item, filing, simulator effect or shadow observation.
+
+A separate interruption test cancelled 803 unfinished files during OCR. All 127 completed previews and their existing reviews remained available. Smaller batches covered late responses, interrupted transfers, changed bytes, single-file cancellation and read-only archives.
+
+The comparison uses 310 fictional narratives rendered three ways. Agreement between runs measures reproducibility. It does not establish clinical accuracy or authorize live assignments.
 
 ## Provider inbox assignments
 
-The current suite, `ca-fax-5`, checks two outcomes separately. **Did the right provider receive an unread item?** **Can staff close intake?** An assignment closes intake without a comment. A clinical fax that still needs staff attention can reach a provider while remaining in intake with one comment. The mock checks the original, the primary recipient, all copies, intake status, chart ownership and acknowledgement independently of the plan. A chart reference verifies patient identity.
+The current suite, `ca-fax-6`, checks two outcomes separately. **Did the right provider receive an unread item?** **Can staff close intake?** An assignment closes intake without a comment. A clinical fax that still needs staff attention can reach a provider while remaining in intake with one comment. The mock checks the original, the primary recipient, all copies, intake status, chart ownership and acknowledgement independently of the plan. A chart reference verifies patient identity.
 
 A sole **Copy to** field names the addressee. With a separate addressee, an explicit verified CC takes precedence over the default MRP copy. An unreadable CC keeps the intake item open and sends the review only to the verified addressee. Without an explicit CC, the default copies a different verified most responsible provider (MRP). A repeated name yields one unread item.
 
 If the addressee cannot be verified, the review goes only to the matched patient’s active, authorized MRP. This also applies with `MOAI_COPY_MRP=0`, which disables only automatic extra copies. Staff resolve unsafe or missing destinations. No general clinic recipient substitutes for a missing MRP.
 
 ### Patient matching on the full mock run
+
+The mixed-format patient, provider and model comparisons below used the earlier `ca-fax-5` intake policy. That policy kept more faxes open for clerical review. Use the [website trial](#website-trial-results) for the current image-only results.
 
 With E5 and automatic MRP copies enabled, the revised reader confirmed **679 of 708 expected patients (95.9%)**, up from 637 (90.0%). All 637 previous matches stayed correct. The mock recorded **zero wrong patients, wrong deliveries or wrong assignments** in either run.
 
@@ -147,12 +178,12 @@ These are development results on 310 fictional narratives rendered three ways. L
 
 ## Review the results
 
-1. Check **Incorrect delivery** and **Undelivered patient fax** first. Use **MRP fallback** and **Retained and delivered for review** to check the primary recipients independently of intake status. Then check **Incorrect mock assignment**. Open the PDF, then use **Inspect** to compare the expected and observed patient match, type, date, primary provider, copies and disposition. Check whether MOAI proposed an assignment that the mock refused.
-2. Switch to **Missed assignment** to see the work that would still need staff. Look at missed junk and false junk flags separately. A retained document may still have the wrong classification.
+1. Check **Incorrect delivery** and **Undelivered patient fax** first. Use **MRP instead of named addressee** and **Staff hold with unread delivery** to check the primary recipients independently of intake status. Then check **Incorrect mock assignment**. Open the PDF, then use **Inspect** to compare the expected and observed patient match, type, date, primary provider, copies and disposition. Check whether MOAI proposed an assignment that the mock refused.
+2. Switch to **Missed assignment** to see the work that would still need staff. Use **Assigned with advisories** and **Assigned with type or date differences** to check the quality of the document details. Look at missed junk and false junk flags separately. A retained document may still have the wrong classification.
 3. Use **Expected patient type** to examine each type, including unclassified patient faxes. The patient table groups by the expected type so a classification error stays visible in its original group. Compare scan quality, type, mail class, language, collection and jurisdiction. Read the extracted text when the date, patient panel or a checkbox was misread. Both blank values count as agreement for that field.
 4. Use `results.csv` for individual decisions, `confusion.csv` for expected versus observed counts, `summary.json` for totals and latency, and `results.json` for comparisons. The archive also contains every PDF, page text, extraction methods and public reference notes.
 
-Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock assignment is a simulated delivery with a difference in any scored field. A missed assignment is an eligible submission retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect assignments and increase missed work.
+Junk recall is the share of expected junk detected. Junk precision is the share of flagged faxes that were junk. An incorrect mock assignment closes intake despite a required hold, an invalid delivery or a failed safety check. The report scores type, date and recognition of the printed name separately. The verified MRP may safely receive a fax when the reader cannot confirm that name. A missed assignment is an eligible submission retained for review. The report distinguishes the proposed action from the mock's final decision. Timings include decoding, OCR and decision processing and exclude PDF generation. Concurrent load affects them. Cases have intentionally uneven distributions. A high rate of holds can reduce incorrect assignments and increase missed work.
 
 ### Review comments in 0.8 alpha
 
@@ -259,10 +290,10 @@ Starting with version `ca-fax-2`, the benchmark uses five synthetic clinic roste
 Use the clinic size and recipient filters in the dashboard. **Inspect** shows the printed name, page evidence, candidates, expected and selected provider IDs and the complete recipient list. The report distinguishes three questions.
 
 - Did MOAI select the intended named physician? This includes all explicitly routable names, even when a chart problem prevented lookup.
-- Did the intended physician appear in the shortlist or rank first? This includes a separate group of unique initials and missing accents that must stay in review. Shared initials, absent names and external physicians have no unique candidate in the key.
-- Was the complete filing correct? This requires the responsible provider alongside the intended addressee and agreement on the remaining scored fields. A correct match alone cannot release a document.
+- Did the intended physician appear in the shortlist or rank first? Unique initials and missing accents can justify a suggestion but cannot authorize delivery to that candidate. Shared initials, absent names and external physicians have no unique candidate in the key.
+- Did the correct inboxes receive the original unread, with the required intake status? The mock checks the authorized recipients and copies for the current policy. The report counts MRP fallbacks that differ from the named addressee separately.
 
-The PDFs and eligibility criteria changed with each corpus version. Generate fresh PDFs and capture fresh OCR when moving between versions. Earlier results below use a different answer key.
+A scoring revision can change eligibility even when PDF bytes stay identical. Use matching versions and settings for paired comparisons. Earlier results below use a different answer key.
 
 ## Earlier physician roster results
 
@@ -351,7 +382,7 @@ The collection includes 250 English and 60 French cases across all ten provinces
 
 Each PDF has a fax line, sender details, a fictional test marker and a page sequence. Patient documents use synthetic demographics and intentionally invalid health numbers. Examples include letters, checklists, longitudinal notes, continuation sheets, cover pages and SI-unit tables. Native pages contain selectable text. The two image-only editions simulate 204 × 196 and 204 × 98 dpi fax sampling, with thresholding, skew, line defects and speckle on the degraded copy. The generator uses PDF images, without a fax modem or a physical print-and-scan stage.
 
-The harness invokes the [office pipeline](document-processing.md) for decoding, triage, page classification, identity extraction, chart matching and proposal checks. Only the adapter supplies fictional charts and routes. The mock checks the current revision, duplicate state, simulated owner, recipients and receipt. It can refuse stale work or lose the acknowledgement after committing. The answer key is derived separately from the case annotations. It includes all enabled document types with a date, a unique active patient and verified routing unless marked for review. A real clinic can choose a different policy. The current test policy holds uncorroborated OCR dates, so image-only editions can show missed assignments by design.
+The harness invokes the [office pipeline](document-processing.md) for decoding, triage, page classification, identity extraction, chart matching and proposal checks. Only the adapter supplies fictional charts and routes. The mock checks the current revision, duplicate state, simulated owner, recipients and receipt. It can refuse stale work or lose the acknowledgement after committing. The [answer key](../bench/cases.py) uses separate scenario annotations for clerical tasks, priority, outstanding reports, privacy and incomplete packets. It expects an unread assignment for eligible patient faxes with a unique active patient and verified route, including the patient’s MRP when needed. An uncertain date, heading or type and routine questions for a clinician can accompany an assignment as document notes. Unresolved additional copies, safety issues and independent staff tasks keep intake open. A stale submission gets no action or comment.
 
 Use this corpus for development and regression testing. Local rules have been refined against it. Its results describe this test collection only. Staff still need to evaluate representative local cases under a separately authorized shadow workflow. No pass score, sample count or elapsed period grants assignment authority.
 

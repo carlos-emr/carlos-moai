@@ -99,6 +99,11 @@ class Access(TestCase):
             {"holds": ["Check the original"]},
             {"action": "Hold"},
             {"date": "2026-02-31"},
+            # A preview may route without these fields. Adding preview evidence
+            # to the trusted training plan must never relax the dispatch gate.
+            {"date": "", "assignmentBasis": "addressed", "matchBasis": "name+dob"},
+            {"title": "", "assignmentBasis": "addressed", "matchBasis": "name+dob"},
+            {"category": "", "type": "", "assignmentBasis": "addressed", "matchBasis": "name+dob"},
             {"type": "unmapped"},
             {"recipients": []},
             {"chart": ""},

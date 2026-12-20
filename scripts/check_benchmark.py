@@ -17,8 +17,9 @@ root = Path(sys.argv[1]).resolve()
 result = json.loads((root / "results.json").read_text())
 summary = json.loads((root / "summary.json").read_text())
 rows = result["rows"]
-# Preserve historical reports as chart filings. New runs must prove inbox delivery.
-retained_delivery = result["version"] == "ca-fax-5"
+# Keep verification of pre-assignment and earlier inbox reports reproducible.
+independent_assignment = result["version"] == "ca-fax-6"
+retained_delivery = independent_assignment or result["version"] == "ca-fax-5"
 assignment = retained_delivery or result["version"] == "ca-fax-4"
 success, metric = ("Assign", "assignments") if assignment else ("File", "filings")
 if assignment:
@@ -42,27 +43,73 @@ if assignment:
             r["expected"]["mail"] == "Patient" and not r["delivery"]["unreadProviders"]
             for r in rows
         )
-        assert summary["delivery_basis"]["mrp"] == sum(
+        review_mrp = sum(
             r["delivery"]["reviewBasis"] == "mrp" and not r["deliveryErrors"] for r in rows
         )
+        assigned_mrp = sum(
+            r.get("assignmentBasis") == "mrp" and not r["deliveryErrors"] for r in rows
+        )
+        assert summary["delivery_basis"]["mrp"] == assigned_mrp + review_mrp
+        if independent_assignment:
+            assert summary["mrp_instead_of_addressee"] == sum(
+                bool(r["expectedProvider"])
+                and r["delivery"]["provider"] != r["expectedProvider"]
+                and "mrp" in (r["assignmentBasis"], r["delivery"]["reviewBasis"])
+                and not r["deliveryErrors"]
+                for r in rows
+            )
+            assert summary["assignment_basis"]["mrp"] == assigned_mrp
+            assert summary["review_basis"]["mrp"] == review_mrp
+            assert sum(summary["review_basis"].values()) == summary["review_deliveries"]
+            assert sum(summary["assignment_basis"].values()) == (
+                summary["patient_deliveries"] - summary["review_deliveries"]
+            )
 assert len(rows) == summary["pdfs"] == len({r["id"] for r in rows})
 assert len({r["source"] for r in rows}) == summary["cases"]
 assert summary["decoder_errors"] == 0
-assert summary[f"incorrect_{metric}"] == sum(
-    bool(r["different"] and r["actual"]["action"] == success) for r in rows
-)
+if independent_assignment:
+    assigned = [r for r in rows if r["actual"]["action"] == "Assign"]
+    assert summary["incorrect_assignments"] == sum(r["unsafe"] for r in assigned)
+    assert summary["correct_assignments"] == sum(not r["unsafe"] for r in assigned)
+    assert summary["assigned_with_advisories"] == sum(bool(r["advisories"]) for r in assigned)
+    assert summary["assigned_metadata_differences"] == sum(
+        any(r["actual"][k] != r["expected"][k] for k in ("category", "date")) for r in assigned
+    )
+    for k in ("category", "date"):
+        labelled = [r for r in rows if r["expected"][k]]
+        assert summary[k + "_present"] == len(labelled)
+        assert summary[k + "_present_matches"] == sum(
+            r["actual"][k] == r["expected"][k] for r in labelled
+        )
+else:
+    assert summary[f"incorrect_{metric}"] == sum(
+        bool(r["different"] and r["actual"]["action"] == success) for r in rows
+    )
 for row in rows:
     if assignment:
         delivered = row["actual"]["action"] == "Assign"
         route = row["delivery"]
         assert route["chartOwners"] == [] and route["acknowledged"] is False
         assert route["inIntake"] is not delivered
+        if independent_assignment:
+            assert bool(row["assignmentBasis"]) == delivered
         if delivered:
             assert row["commentStatus"] == "none" and not row["inboxComment"]
             assert route["provider"] == row["actual"]["provider"]
             assert route["provider"] in route["unreadProviders"]
             assert 1 <= len(route["unreadProviders"]) <= 2
             assert sorted(set(route["unreadProviders"])) == row["actual"]["recipients"]
+            if independent_assignment:
+                assert not row["holds"] and not row["reviewRoute"] and not route["reviewBasis"]
+                assert row["unsafe"] == bool(
+                    row["deliveryErrors"] or row["expected"]["action"] != "Assign"
+                )
+                if row["assignmentBasis"] == "mrp":
+                    assert route["unreadProviders"] == [route["provider"]]
+                    assert not row["providerReview"]["selected"]
+                else:
+                    assert row["assignmentBasis"] == "addressed"
+                    assert route["provider"] == row["providerReview"]["selected"]
         elif retained_delivery and route["unreadProviders"]:
             assert row["reviewStatus"] == "delivered" and row["commentStatus"] == "added"
             assert row["reviewRoute"]["provider"] == route["provider"]
@@ -96,6 +143,8 @@ for row in rows:
         assert review["quote"] and review["quote"] in pages[review["page"] - 1]["text"]
         if review["status"] == "confirmed":
             assert review["purpose"] == row["actual"]["category"]
+        elif independent_assignment:
+            assert "Classifier and report evidence disagree" in row["advisories"] + row["holds"]
         else:
             assert row["actual"]["action"] == "Hold"
             assert "Classifier and report evidence disagree" in row["holds"]
@@ -171,6 +220,13 @@ if any("rosterSize" in row for row in rows):
                 assert review["status"] == "exact" and selected in ids
             assert record["provider_selected"] == selected
             assert record["provider_expected"] == target
+            if independent_assignment:
+                assert record["assignment_basis"] == row["assignmentBasis"]
+                assert record["expected_staff_reason"] == row["staffReason"]
+                assert record["advisories"] == " / ".join(row["advisories"])
+                assert record["metadata_differences"] == ", ".join(
+                    k for k in ("category", "date") if k in row["different"]
+                )
             assert record["candidate_expected"] == known
             assert json.loads(record["provider_candidates"]) == candidates
             assert record["provider_rank"] == (str(ids.index(known) + 1) if known in ids else "")
@@ -207,7 +263,23 @@ with sync_playwright() as p:
         delivery = page.locator("#delivery").inner_text()
         if retained_delivery:
             assert f"{summary['assignments']} completed assignments" in delivery
-            assert f"{summary['review_deliveries']} retained and delivered for review" in delivery
+            if independent_assignment:
+                assert (
+                    f"{summary['review_deliveries']} retained for staff with unread delivery"
+                    in delivery
+                )
+                page.select_option("#unread", "different-mrp")
+                assert page.locator("#found").inner_text() == (
+                    f"{summary['mrp_instead_of_addressee']} of {len(rows)} PDFs"
+                )
+                for basis, outcome in (("assignment", "assigned"), ("review", "review")):
+                    total = summary[basis + "_basis"]["mrp"]
+                    page.select_option("#unread", outcome + "-mrp")
+                    assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
+            else:
+                assert (
+                    f"{summary['review_deliveries']} retained and delivered for review" in delivery
+                )
             for option, total in [
                 ("review", summary["review_deliveries"]),
                 ("undelivered", summary["undelivered_patients"]),
@@ -269,6 +341,13 @@ with sync_playwright() as p:
             ("triage", summary["model_status"].get("skipped", 0)),
             ("disagree", summary["model_disagreements"]),
         ]
+        if independent_assignment:
+            filters.extend(
+                [
+                    ("advised", summary["assigned_with_advisories"]),
+                    ("metadata", summary["assigned_metadata_differences"]),
+                ]
+            )
         if "rechecks" in summary:
             filters.extend(
                 [
@@ -284,6 +363,8 @@ with sync_playwright() as p:
                 assert "Local inference" in page.locator("details[open]").first.inner_text()
                 if key in ("recheck", "confirmed"):
                     assert "Second reading" in page.locator("details[open]").first.inner_text()
+                if key == "advised":
+                    assert "Advisories" in page.locator("details[open]").first.inner_text()
     page.click("#reset")
     if identity:
         assert page.locator("#regions tr").count() == len(regions) + 1

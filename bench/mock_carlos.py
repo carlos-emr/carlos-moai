@@ -71,20 +71,30 @@ class MockCarlos:
             return [], ""
         return self.roster, self.charts[chart]["providerNo"]
 
-    def _verified_route(self, plan, *, allow_mrp=False):
+    def _verified_route(self, plan, *, retained=False):
         """Recheck the named clinician and any copy against current active providers."""
         review = plan.get("providerReview", {})
         verified = providers.review(review.get("mentions", []), self.roster)
         provider = verified["selected"]
         if (
             review.get("selected") != provider
+            or review.get("status") != verified["status"]
             or verified.get("reviewOnly") != review.get("reviewOnly")
             or verified.get("explicitCopy") != review.get("explicitCopy")
             or verified.get("copy") != review.get("copy")
         ):
             return None
         primary = self.charts[plan["chart"]].get("providerNo")
-        if allow_mrp and not plan.get("provider") and not plan.get("recipients"):
+        if not retained and plan.get("assignmentBasis") == "mrp":
+            if (
+                not providers.allows_mrp(verified)
+                or primary not in self.providers
+                or plan.get("provider") != primary
+                or plan.get("recipients") != [primary]
+            ):
+                return None
+            return dict(provider=primary, recipients=[primary], basis="mrp")
+        if retained and not plan.get("provider") and not plan.get("recipients"):
             if address := verified.get("reviewOnly"):
                 if address not in self.providers:
                     return None
@@ -123,7 +133,7 @@ class MockCarlos:
             and plan.get("identityStatus") != "conflict"
             and "Incomplete or conflicting patient information across pages" not in plan["holds"]
             and "Identical content seen in another submission" not in plan["holds"]
-            and self._verified_route(plan, allow_mrp=True) == plan["reviewRoute"]
+            and self._verified_route(plan, retained=True) == plan["reviewRoute"]
         )
 
     def add_review_comment(self, version, text, *, plan=None):
@@ -180,21 +190,26 @@ class MockCarlos:
             and not self.review_note
             and not plan.get("reviewRoute")
             and not self.received_before
-            and ready_to_assign(plan)
-            and plan["type"] in self.list_types()
-            and CATEGORIES.get(plan["category"], {}).get("native") == plan["type"]
+            and self.complete_domain
+            and ready_to_assign(plan, inbox_only=True)
+            and (
+                not plan["category"]
+                or (
+                    plan["category"] in self.list_types()
+                    and CATEGORIES[plan["category"]]["native"] == plan["type"]
+                )
+            )
             # Emulate the server's permissions. Only the scorer knows the
             # intended recipient, so a wrong but valid route remains visible.
             and plan["chart"] in self.charts
             and plan["provider"] in self.providers
-            and sum(
-                p["patientStatus"] == "AC"
-                for p in self.patients
-                if p["demographicNo"] == plan["chart"]
-            )
-            == 1
+            and identity.match(self.subject, self.patients) == plan["chart"]
+            and plan["matchBasis"] == identity.basis(self.subject)
         )
-        if not valid or not self._verified_route(plan):
+        if not valid:
+            return None
+        verified = self._verified_route(plan)
+        if not verified or verified["basis"] != plan["assignmentBasis"]:
             return None
         self.provider = plan["provider"]
         self.unread_providers = plan["recipients"].copy()

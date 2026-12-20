@@ -30,7 +30,7 @@ OCR engines and model providers sit behind skills. Keep identity confirmation, r
 
 | Built-in task | Inputs and result | Allowed live behavior |
 | --- | --- | --- |
-| `assign-provider-inbox` | Verified patient, original, named provider and optional authorized copy → unread delivery | Simulation and mock only in the pilot. No chart link or clinical acknowledgement. |
+| `assign-provider-inbox` | Verified patient and original, verified addressee with optional authorized copy or verified MRP alone → unread delivery | Simulation and mock only in the pilot. No chart link or clinical acknowledgement. |
 | `file-document` | Verified source, identity, description and routing → `file` | Assisted or explicitly authorized unattended filing. Pending and incoming are variants of the same task. |
 | `import-document` | Proven new external original and destination → `import` | Assisted only. Mutually exclusive with filing the same original. |
 | `register-patient` | Reviewed intake, duplicate search and assignment → `register` | Assisted only. Never inferred from an unmatched fax. |
@@ -54,7 +54,7 @@ Use the existing site configuration for the first two and the application regist
 | Review component | Present a task's permitted fields and return proposed edits to the common review screen. | A follow-up shows the assignee, message, due date and priority. |
 | Shadow evaluator | Compare a sealed proposal with independent evidence for that action and explain differences. | A matching chart with a different assignee records a recipient discrepancy. |
 
-**Vocabulary.** At setup, initialize the site's categories from the adapter defaults and save clinic changes in the existing settings revision. The host supplies `source.categories` with the selected keys, labels and guidance. Only the adapter needs native values. The set of categories the classifier can recognize may be larger than the set with a filing workflow. A category without a matching profile stays with staff.
+**Vocabulary.** At setup, initialize the site's categories from the adapter defaults and save clinic changes in the existing settings revision. The host supplies `source.categories` with the selected keys, labels and guidance. Only the adapter needs native values. A category without a matching filing profile cannot authorize chart filing. An inbox task can operate with uncertain document details when its own profile permits that scope.
 
 **Selection.** The source defines the shared steps for reading, checking and classifying a packet. In the example, `pages`, `packet` and `report` run once. The host uses the category to choose one profile, then continues to patient lookup. Reject duplicate keys and overlapping profiles. Missing, ambiguous or conflicting evidence goes to manual review. A source or category change invalidates the old proposal and repeats selection. Never accept a workflow instruction from a document.
 

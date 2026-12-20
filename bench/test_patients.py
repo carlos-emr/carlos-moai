@@ -28,10 +28,11 @@ class PatientFixtures(unittest.TestCase):
             record = dict(self.rows["safe01"], category=category)
             with self.subTest(category=category):
                 self.assertEqual(expected(record)["action"], "Assign")
+                # Legacy hold labels, optional metadata and a missing direct
+                # addressee are independent of an unread clinical handoff.
+                for change in ({"hold": True}, {"date": False}, {"provider": ""}):
+                    self.assertEqual(expected({**record, **change})["action"], "Assign")
                 for change in (
-                    {"hold": True},
-                    {"date": False},
-                    {"provider": ""},
                     {"primary": ""},
                     {"mail": "Office"},
                     {"mail": "Junk"},
@@ -39,8 +40,9 @@ class PatientFixtures(unittest.TestCase):
                     {"scenario": "duplicate"},
                 ):
                     self.assertEqual(expected({**record, **change})["action"], "Hold")
-        self.assertEqual(expected(dict(record, category=None))["action"], "Hold")
-        self.assertEqual(expected(dict(record, category="unmapped"))["action"], "Hold")
+        self.assertEqual(expected(dict(record, category=None))["action"], "Assign")
+        self.assertEqual(expected(dict(record, provider=""))["recipients"], [record["primary"]])
+        self.assertEqual(expected(dict(record, provider="", primary=""))["action"], "Hold")
 
     def test_directory_is_shared_and_isolated(self):
         numbers = Counter()

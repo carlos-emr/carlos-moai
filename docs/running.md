@@ -25,7 +25,7 @@ Choose a local supervisor username, optional email and a strong password. No pre
 
 ### Preview multiple PDFs
 
-Open **Worklist → Upload PDFs** on localhost or HTTPS. Choose **Documents only** for extraction and classification, or **Test with mock clinic** for fictional directory checks. Download the examples from this page and select Maple Grove to see the four outcomes. Use **Mixed benchmark clinics** for the [full image-only trial](benchmark.md#image-only-website-test).
+Open **Worklist → Upload PDFs** on localhost or HTTPS. Choose **Documents only** for extraction and classification, or **Test with mock clinic** for fictional directory checks. Download the four examples from this page and select Maple Grove to try them. Use **Mixed benchmark clinics** for the [full image-only trial](benchmark.md#image-only-website-test).
 
 Click a ready filename to inspect its pages in a new tab. **Skip** leaves the result unreviewed. **Agree** or **Flag issue** records local feedback. The staff member who started the batch can return through **My batches**, reselect missing originals, retry recoverable failures, or cancel one file or all remaining work. Cancelling preserves finished results. Archive makes reviews read-only. Batch previews have no live lookup, dispatch or promotion path.
 
@@ -35,13 +35,17 @@ Use `MOAI_BATCH_UPLOADS=0` to pause new uploads. Set `MOAI_BATCH_RETENTION_DAYS`
 
 Use the verified addressee as the primary destination. When **Copy to** is the only named destination, that clinician is the addressee. An explicit CC alongside the addressee overrides the default copy policy. If the two names resolve to different clinicians, send one unread copy to the verified CC. If they resolve to the same clinician, deliver only once. Never add a third recipient.
 
-Without a separate CC field, the default `MOAI_COPY_MRP=1` copies the patient’s verified most responsible provider (MRP) if different from the addressee. Deduplicate by provider number. If any required destination cannot be verified, keep the original in intake for review.
+Without a separate CC field, the default `MOAI_COPY_MRP=1` copies the patient’s verified most responsible provider (MRP) if different from the addressee. Deduplicate by provider number.
 
-Set `MOAI_COPY_MRP=0` at startup to disable the default MRP copy. This leaves explicit CCs and the clinical review fallback in effect. Use the same value for the web and worker processes. In the training fixture, `A17` is the addressee and `Q04` is the additional clinician. The local office check creates no inbox copy. The simulator and mock exercise delivery only. The connected app cannot write to CARLOS.
+**MRP fallback** applies when the fax lacks a verified addressee, including an ambiguous name or spelling suggestion. Use only the uniquely matched patient’s active, authorized MRP. Conflicting instructions or an unresolved required copy still need staff.
+
+Set `MOAI_COPY_MRP=0` at startup to disable the default copy. Explicit CCs and the MRP fallback remain in effect. Use the same value for the web and worker processes. In the training fixture, `A17` is the addressee and `Q04` is the additional clinician. The local office check creates no inbox copy. The connected app cannot write to CARLOS.
 
 ### Clinical holds
 
-The mock also tests unread provider review while the original remains in intake with one comment. Use the verified addressee and verified copies. An unresolved CC leaves intake open and sends the review only to the verified addressee. When no addressee can be verified, use only the matched patient’s own active, authorized MRP, even with `MOAI_COPY_MRP=0`. This delivery leaves the staff hold open.
+In the mock, the provider reviews the unread assignment. Verified delivery closes intake without a comment, including when the MRP is the sole destination. The preview shows uncertain document type, title or observation date as advisories. These alone require no extra staff review.
+
+A separate office task, missing content, conflicting instructions or escalation keeps intake open with one comment. The provider can still receive an unread copy for review when safe. An unresolved CC limits that delivery to the verified addressee. Provider delivery alone never clears the staff task.
 
 If the patient is unconfirmed, the required provider is unavailable or delivery is unsafe, escalate to staff. Do not substitute a clinic-wide covering clinician or office account. Office mail, junk and uncertain packets stay with staff. Preview, shadow and the connected CARLOS pilot do not deliver these items.
 

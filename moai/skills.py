@@ -479,12 +479,28 @@ def propose(pages, categories, *, trusted=False, candidates=(), recipients=(), p
     return plan(describe(pages, categories, trusted), candidates, recipients, provider=provider)
 
 
-def ready_to_assign(plan):
-    """A patient match is evidence. Only a provider inbox can be the destination."""
+def ready_to_assign(plan, *, inbox_only=False):
+    """Only an unread inbox operation can opt out of requiring chart metadata.
+
+    The trusted training document and ledger retain their full payload checks.
+    The mock additionally rechecks the patient, role and roster at delivery.
+    """
     if not isinstance(plan, dict):
         return False
     recipients = plan.get("recipients")
-    required = ("category", "type", "title", "chart", "date", "provider")
+    required = ("chart", "provider")
+    if not all(isinstance(plan.get(k), str) for k in ("category", "type", "title", "date")):
+        return False
+    if inbox_only:
+        basis = plan.get("assignmentBasis")
+        if basis not in ("addressed", "mrp") or not plan.get("matchBasis"):
+            return False
+        if basis == "mrp" and recipients != [plan.get("provider")]:
+            return False
+        if bool(plan["category"].strip()) != bool(plan["type"].strip()):
+            return False
+    else:
+        required += ("category", "type", "title", "date")
     return bool(
         plan.get("mail") == "Patient"
         and plan.get("action") == "Assign"
@@ -495,7 +511,7 @@ def ready_to_assign(plan):
         and not plan.get("inboxComment")
         and all(isinstance(plan.get(k), str) and plan[k].strip() for k in required)
         and plan["category"].strip().casefold() not in ("office", "junk", "uncertain", "unknown")
-        and dates.normalized(plan["date"]) == plan["date"]
+        and (not plan["date"] or dates.normalized(plan["date"]) == plan["date"])
         and isinstance(recipients, list)
         and 1 <= len(recipients) <= 2
         and all(isinstance(r, str) and r.strip() and r not in ("0", "-1") for r in recipients)
@@ -504,7 +520,8 @@ def ready_to_assign(plan):
     )
 
 
-def plan(facts, candidates, recipients, *, provider):
+def plan(facts, candidates, recipients, *, provider, assignment_basis=""):
+    facts.pop("assignmentBasis", None)
     if facts.get("basis") == "triage" or facts["mail"] != "Patient":
         facts.pop("subject")
         facts.update(chart="", provider="", recipients=[], queue="Retained", action="Hold")
@@ -521,7 +538,10 @@ def plan(facts, candidates, recipients, *, provider):
         queue="Provider inbox",
         action="Hold" if facts["holds"] else "Assign",
     )
-    if not ready_to_assign(facts):
+    if assignment_basis and facts["action"] == "Assign":
+        facts["assignmentBasis"] = assignment_basis
+    if not ready_to_assign(facts, inbox_only=bool(assignment_basis)):
+        facts.pop("assignmentBasis", None)
         if not facts["holds"]:
             facts["holds"].append("Check the inbox assignment details")
         facts.update(action="Hold", queue="Retained")

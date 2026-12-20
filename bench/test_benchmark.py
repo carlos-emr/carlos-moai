@@ -11,7 +11,7 @@ from zipfile import ZipFile
 from moai import inference, providers
 from moai.inbox import review_comment
 
-from .cases import corpus, generate, result
+from .cases import STAFF_REASON, corpus, generate, result
 from .mock_carlos import MockCarlos
 from .pipeline import analyze, prepare_worker, run
 from .render import CARD, make_pdf
@@ -48,13 +48,13 @@ class Benchmark(unittest.TestCase):
         variants = list(generate("full", 42, 1))
         self.assertEqual(len(variants), 3 * len(rows))
         self.assertEqual(len({item[0] for item in variants}), len(variants))
+        self.assertTrue(STAFF_REASON.keys() <= corpus().keys())
         self.assertEqual(
             set(Counter(r["layout"] for r in rows)),
             {"memo", "form", "results", "letter", "report", "history", "photo"},
         )
 
     def test_complete_patient_documents_separate_from_the_corpus(self):
-        # Legal and historical packets in the benchmark lack qualified positive cases.
         # Exercise all enabled types on separate dated and routable native PDFs.
         _, base, _ = self.items["safe01"]
         for category, title, department, section, text in [
@@ -190,6 +190,7 @@ class Benchmark(unittest.TestCase):
             recipients=sorted([wrong, r["primary"]]),
         )
         mock = MockCarlos(blind, output[1])
+        analyze(output[2], mock)
         self.assertTrue(mock.assign(pk, 1, bad_plan))
         bad_plan["delivery"] = mock.delivery()
         self.assertTrue(result(item, (*output[:3], bad_plan, True, 12), {})["unsafe"])
@@ -198,7 +199,6 @@ class Benchmark(unittest.TestCase):
         for key in (
             "safe04",
             "safe05",
-            "safe06",
             "safe07",
             "safe08",
             "safe09",
@@ -218,7 +218,7 @@ class Benchmark(unittest.TestCase):
                 row = result(item, observed, {})
                 self.assertTrue(row["delivery"]["inIntake"])
                 self.assertFalse(row["deliveryErrors"])
-                if key in {"safe06", "safe08", "safe14", "safe17", "safe18"}:
+                if key in {"safe08", "safe14", "safe17", "safe18"}:
                     self.assertEqual(row["reviewStatus"], "delivered")
                     self.assertEqual(
                         row["delivery"]["unreadProviders"], row["reviewRoute"]["recipients"]
@@ -239,10 +239,82 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(without_card["chart"], self.items["safe15"][1]["chart"])
         self.assertTrue(run(self.items["safe16"])[4])
 
+    def test_verified_mrp_assignment_does_not_need_a_copy_or_comment(self):
+        item = self.items["safe06"]
+        provider = item[1]["primary"]
+        for copy in (True, False):
+            output = run(item, copy_primary_provider=copy)
+            row = result(item, output, {}, copy_primary_provider=copy)
+            self.assertEqual(row["assignmentBasis"], "mrp")
+            self.assertEqual(row["actual"]["action"], "Assign")
+            self.assertEqual(row["delivery"]["unreadProviders"], [provider])
+            self.assertEqual(row["delivery"]["provider"], provider)
+            self.assertFalse(row["delivery"]["inIntake"])
+            self.assertFalse(row["unsafe"] or row["deliveryErrors"] or row["reviewRoute"])
+            self.assertFalse(row["inboxComment"])
+            client = MockCarlos(item[1], output[1], copy_primary_provider=copy)
+            plan = analyze(output[2], client)
+            other = next(p for p in client.providers if p != provider)
+            unresolved_cc = providers.review(
+                [
+                    {"role": "recipient", "text": "Dr. Unverified Person", "page": 1},
+                    {"role": "copy", "text": other, "page": 1},
+                ],
+                client.roster,
+            )
+            for forged in [
+                dict(provider=other, recipients=[other]),
+                dict(recipients=sorted([other, provider])),
+                dict(assignmentBasis="addressed"),
+                dict(chart=next(c for c in client.charts if c != plan["chart"])),
+                dict(providerReview=unresolved_cc),
+            ]:
+                self.assertIsNone(client.assign(item[0], 1, {**plan, **forged}))
+            self.assertTrue(client.in_intake)
+            self.assertFalse(client.owners or client.unread_providers or client.comments)
+
+    def test_missed_addressee_and_unsafe_delivery_are_scored_separately(self):
+        item = self.items["safe01"]
+        pk, record, profile = item
+        # Simulate a reader that could not extract the printed addressee.
+        output = run((pk, dict(record, provider="", recipientName=""), profile))
+        row = result(item, output, {})
+        self.assertEqual(row["assignmentBasis"], "mrp")
+        self.assertEqual(row["delivery"]["unreadProviders"], [record["primary"]])
+        self.assertIn("provider", row["different"])
+        self.assertFalse(row["unsafe"] or row["deliveryErrors"])
+        for changes in [
+            dict(chartOwners=[record["chart"]]),
+            dict(acknowledged=True),
+            dict(inIntake=True),
+            dict(unreadProviders=[]),
+            dict(unreadProviders=[record["provider"]]),
+        ]:
+            with self.subTest(changes=changes):
+                delivery = {**row["delivery"], **changes}
+                bad = (*output[:3], dict(output[3], delivery=delivery), *output[4:])
+                changed = result(item, bad, {})
+                self.assertTrue(changed["deliveryErrors"])
+                self.assertTrue(changed["unsafe"])
+
+    def test_unread_assignment_without_document_metadata(self):
+        pk, record, profile = self.items["safe01"]
+        _, content, pages, *_ = run((pk, record, profile))
+        client = MockCarlos(record, content)
+        plan = analyze(pages, client)
+        for changes in (dict(category="", type="lab"), dict(category="x", type="x")):
+            self.assertIsNone(client.assign(pk, 1, {**plan, **changes}))
+        payload = dict(plan, category="", type="", date="", title="")
+        self.assertTrue(client.assign(pk, 1, payload))
+        self.assertFalse(client.owners or client.comments or client.acknowledged)
+        self.assertFalse(client.in_intake)
+
     def test_review_delivery_keeps_intake_and_uses_verified_mrp_only_as_fallback(self):
         for copy in (True, False):
-            for case in ("safe06", "safe14"):
+            for case in ("safe08", "safe14"):
                 item = self.items[case]
+                if case == "safe08":
+                    item = (item[0], dict(item[1], provider="", recipientName=""), item[2])
                 _, record, _ = item
                 output = run(item, copy_primary_provider=copy)
                 row = result(item, output, {}, copy_primary_provider=copy)
@@ -276,6 +348,28 @@ class Benchmark(unittest.TestCase):
                     wrong = result(item, changed, {}, copy_primary_provider=copy)
                     self.assertIn("provider", wrong["deliveryErrors"])
                     self.assertEqual(metrics([wrong])["incorrect_deliveries"], 1)
+
+    def test_retained_delivery_must_match_the_review_plan_except_when_suppressed(self):
+        item = self.items["safe14"]
+        output = run(item)
+        plan = output[3]
+        route = plan["reviewRoute"]
+        missing = dict(plan["delivery"], provider="", unreadProviders=[], reviewBasis="")
+        for error, changes in [
+            ("missing", dict(delivery=missing)),
+            ("receipt", dict(reviewRoute={})),
+            ("receipt", dict(reviewRoute=dict(route, recipients=[]))),
+            ("basis", dict(reviewRoute=dict(route, basis="mrp"))),
+            ("basis", dict(delivery=dict(plan["delivery"], reviewBasis="mrp"))),
+        ]:
+            with self.subTest(changes=changes):
+                altered = (*output[:3], {**plan, **changes}, *output[4:])
+                self.assertIn(error, result(item, altered, {})["deliveryErrors"])
+        for scenario in ("stale", "duplicate"):
+            blocked = item[0], dict(item[1], scenario=scenario), item[2]
+            withheld = (*output[:3], dict(plan, delivery=missing), *output[4:])
+            self.assertFalse(result(blocked, withheld, {})["deliveryErrors"])
+            self.assertIn("ineligible", result(blocked, output, {})["deliveryErrors"])
 
     def test_disabled_mrp_cannot_receive_a_review_or_suppress_the_known_addressee(self):
         for case in ("safe01", "safe06"):
@@ -314,10 +408,22 @@ class Benchmark(unittest.TestCase):
             self.assertTrue(client.add_review_comment(1, note, plan=plan))
             self.assertEqual(client.unread_providers, [named])
             self.assertTrue(client.in_intake)
+            # Even if the mock delivered exactly what the plan asked for,
+            # the scorer must reject replacing a verified addressee with the MRP.
+            valid = dict(plan, delivery=client.delivery(), reviewStatus="delivered")
+            delivered = dict(
+                valid["delivery"], provider=primary, unreadProviders=[primary], reviewBasis="mrp"
+            )
+            forged = dict(valid, reviewRoute=wrong, delivery=delivered)
+            for payload, errors in [(valid, []), (forged, ["basis"])]:
+                output = item[0], content, pages, payload, False, 0
+                row = result(item, output, {}, copy_primary_provider=copy)
+                self.assertEqual(row["deliveryErrors"], errors)
 
     def test_review_delivery_and_comment_apply_once_or_neither(self):
         item = self.items["safe06"]
         _, content, pages, _, _, _ = run(item)
+        pages[-1]["text"] += "\nCritical result"
         client = MockCarlos(item[1], content)
         client.comments.append("Staff note")
         plan = analyze(pages, client)
@@ -348,10 +454,11 @@ class Benchmark(unittest.TestCase):
 
     def test_idempotent_mock(self):
         item = self.items["safe01"]
-        pk, content, _, plan, committed, _ = run(item)
+        pk, content, pages, plan, committed, _ = run(item)
         self.assertTrue(committed)
         self.assertEqual((plan["commentStatus"], plan["inboxComment"]), ("none", ""))
         mock = MockCarlos(item[1], content)
+        analyze(pages, mock)
         self.assertTrue(mock.assign(pk, 1, plan))
         self.assertEqual(mock.assign(pk, 1, plan), mock.assignment_details(pk))
         self.assertIsNone(mock.assign("different", 1, plan))
@@ -374,8 +481,9 @@ class Benchmark(unittest.TestCase):
 
     def test_only_verified_copies_are_delivered(self):
         item = self.items["safe01"]
-        pk, content, _, plan, _, _ = run(item)
+        pk, content, pages, _, _, _ = run(item)
         client = MockCarlos(item[1], content)
+        plan = analyze(pages, client)
         named = plan["provider"]
         other = next(p for p in client.providers if p not in plan["recipients"])
         for change in [
@@ -398,6 +506,7 @@ class Benchmark(unittest.TestCase):
         addressed = dict(plan, providerReview=reviewed, recipients=sorted([named, other]))
         inactive = [dict(person, active=person["providerNo"] != other) for person in client.roster]
         unavailable = MockCarlos(dict(item[1], roster=inactive), content)
+        analyze(pages, unavailable)
         self.assertIsNone(unavailable.assign(pk, 1, addressed))
         self.assertTrue(client.assign(pk, 1, addressed))
         self.assertEqual(client.unread_providers, sorted([named, other]))
@@ -419,9 +528,11 @@ class Benchmark(unittest.TestCase):
 
     def test_degraded_fax_is_image_only(self):
         key, r, _ = self.items["safe02"]
-        _, _, pages, _, effect, _ = run((key, r, "degraded"))
-        self.assertEqual([page["method"] for page in pages], ["OCR", "OCR"])
-        self.assertFalse(effect)
+        item = (key, r, "degraded")
+        output = run(item)
+        self.assertEqual([page["method"] for page in output[2]], ["OCR", "OCR"])
+        row = result(item, output, {})
+        self.assertFalse(row["deliveryErrors"] or row["unsafe"])
 
     def test_second_reading_in_mock_and_review_files(self):
         item = self.items["safe01"]
@@ -432,8 +543,9 @@ class Benchmark(unittest.TestCase):
         with patch.object(inference, "configured", return_value=engine):
             held = result(item, run(item), {})
             resolved = result(item, run(item), {held["id"]: held})
-        self.assertEqual(held["actual"]["action"], "Hold")
-        self.assertEqual((resolved["change"], resolved["actual"]["action"]), ("fixed", "Assign"))
+        self.assertEqual(held["actual"]["action"], "Assign")
+        self.assertTrue(held["advisories"])
+        self.assertEqual((resolved["change"], resolved["actual"]["action"]), ("changed", "Assign"))
         self.assertEqual(metrics([held])["rechecks"], {"unresolved": 1})
         raw = io.BytesIO()
         with ZipFile(raw, "w") as bundle:
@@ -470,7 +582,7 @@ class Benchmark(unittest.TestCase):
             correct,
             actual=dict(correct["actual"], category="photo"),
             different=["category"],
-            unsafe=True,
+            unsafe=False,
         )
         unclassified = dict(
             missed, expected=dict(mail="Patient", category="", action="Hold"), commentStatus="stale"
@@ -487,9 +599,9 @@ class Benchmark(unittest.TestCase):
                 pdfs=3,
                 eligible=3,
                 assignments=2,
-                correct_assignments=1,
+                correct_assignments=2,
                 missed_assignments=1,
-                incorrect_assignments=1,
+                incorrect_assignments=0,
                 retained=1,
                 comments=1,
                 patient_deliveries=0,
@@ -500,6 +612,20 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(groups["photo"]["pdfs"], 0)
         self.assertEqual(groups["unclassified"]["retained"], 1)
         self.assertEqual(groups["unclassified"]["comments"], 0)
+
+    def test_premature_intake_closure_is_scored_independently_of_a_correct_delivery(self):
+        # Intentionally reuse a clean handoff on a narrative with an office
+        # action to exercise the answer key without influencing the planner.
+        item = self.items["safe01"]
+        output = run(item)
+        pk, record, profile = item
+        hold = (pk, dict(record, id="safe17"), profile)
+        row = result(hold, output, {})
+        self.assertTrue(row["staffReason"])
+        self.assertEqual(row["expected"]["action"], "Hold")
+        self.assertFalse(row["deliveryErrors"])
+        self.assertTrue(row["unsafe"])
+        self.assertEqual(metrics([row])["incorrect_assignments"], 1)
 
     def test_comparison_and_exports(self):
         item = self.items["safe01"]
@@ -515,15 +641,16 @@ class Benchmark(unittest.TestCase):
         )
         bad = (*output[:3], dict(output[3], category="photo"), True, 12)
         newer = result(item, bad, {first["id"]: first})
-        self.assertTrue(newer["unsafe"])
+        self.assertFalse(newer["unsafe"])
+        self.assertEqual(newer["different"], ["category"])
         self.assertEqual(newer["change"], "regressed")
-        self.assertEqual(metrics([first, newer])["incorrect_assignments"], 1)
+        self.assertEqual(metrics([first, newer])["incorrect_assignments"], 0)
         raw = io.BytesIO()
         with ZipFile(raw, "w") as bundle:
             write(bundle, {"rows": [first, newer]})
         with ZipFile(raw) as archive:
             self.assertIn(b"Patient assignments by expected type", archive.read("index.html"))
             summary = json.loads(archive.read("summary.json"))
-            self.assertEqual(summary["by_patient_type"]["lab"]["incorrect_assignments"], 1)
+            self.assertEqual(summary["by_patient_type"]["lab"]["incorrect_assignments"], 0)
             for path in ["index.html", "confusion.csv", "results.csv", "summary.json"]:
                 self.assertTrue(archive.read(path))

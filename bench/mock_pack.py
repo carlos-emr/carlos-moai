@@ -10,7 +10,6 @@ binds each batch to the exact installed synthetic directory and receipt history.
 
 import argparse
 import hashlib
-import io
 import json
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -18,28 +17,12 @@ from pathlib import Path
 
 from .cases import ROOT, generate
 from .patients import directory
-from .render import HEIGHT, WIDTH, Image, ImageReader, canvas, make_pdf, pdfium
+from .render import FAX_PROFILES, make_pdf
 from .rosters import CLINIC_SIZES, clinic
 
 DEST = ROOT.parent / "examples/mock-clinic"
 SEED = 42
 SAMPLES = {"img09": "imaging", "hos23": "hospital", "off27": "packet", "ad23": "flyer"}
-
-
-def standard_fax(original):
-    """Standard-mode, bi-level 204 x 98 dpi fax, including every page of the original."""
-    out = io.BytesIO()
-    target = canvas(out)
-    with pdfium.PdfDocument(original) as pdf:
-        for page in pdf:
-            image = page.render(scale=204 / 72).to_pil().convert("L")
-            image = image.resize((1728, 1078), Image.Resampling.LANCZOS)
-            mask = image.point([0 if k < 165 else 255 for k in range(256)])
-            target.drawImage(ImageReader(mask), 0, 0, WIDTH, HEIGHT)
-            target.showPage()
-            page.close()
-    target.save()
-    return out.getvalue()
 
 
 def write(filename, content, dest=DEST):
@@ -50,27 +33,18 @@ def write(filename, content, dest=DEST):
     )
 
 
-def fax_variants(record, native):
-    return {
-        "standard-fax": standard_fax(native),
-        "fax": make_pdf(record, "fax"),
-        "degraded": make_pdf(record, "degraded"),
-    }
-
-
 def export_faxes(item, *, dest):
     name, record, _ = item
     stem = name.removesuffix("-native")
-    scans = fax_variants(record, make_pdf(record, "native"))
-    for profile, data in scans.items():
-        write(f"{stem}-{profile}.pdf", data, dest)
-    return len(scans)
+    for profile in FAX_PROFILES:
+        write(f"{stem}-{profile}.pdf", make_pdf(record, profile), dest)
+    return len(FAX_PROFILES)
 
 
 def render(item):
     _, record, _ = item
     native = make_pdf(record, "native")
-    scans = [native, *fax_variants(record, native).values()]
+    scans = [native, *(make_pdf(record, mode) for mode in FAX_PROFILES)]
     if sample := SAMPLES.get(record["id"]):
         if sample == "packet":
             native = make_pdf(dict(record, scenario="mixed-patients"), "native")

@@ -90,6 +90,7 @@ class BatchAnalysis(TestCase):
         self.assertEqual(proposal["category"], "radiology")
         self.assertEqual(proposal["outcome"], "assign")
         self.assertEqual(proposal["recipient"], "Dr. Linda Choi")
+        self.assertEqual(proposal["basisLabel"], "Verified addressee")
         self.assertEqual(proposal["copy"], "Dr. Jordan Peters")
         self.assertEqual(no_copy["copy"], "")
         self.assertEqual(proposal["reviewComment"], "")
@@ -105,13 +106,34 @@ class BatchAnalysis(TestCase):
         self.assertEqual(proposal["health"], "SK •••• " + record["hin"][-4:])
         self.assertIn(proposal["date"], [e["text"] for e in proposal["evidence"]])
 
-    def test_review_conflict_and_junk_examples(self):
-        review = self.analyze("hospital.pdf", "15")
+    def test_uncertain_heading_and_mrp_fallback_do_not_require_staff_review(self):
+        for copy_mrp in (False, True):
+            with self.subTest(copy_mrp=copy_mrp), self.settings(COPY_MRP=copy_mrp):
+                proposal = self.analyze("hospital.pdf", "15")
+                self.assertEqual(proposal["outcome"], "assign")
+                self.assertEqual(proposal["basisLabel"], "Patient’s MRP")
+                self.assertEqual(proposal["recipient"], "Dr. Sarah MacDonald")
+                self.assertEqual(proposal["recipients"], [proposal["provider"]])
+                self.assertEqual(proposal["copy"], "")
+                self.assertFalse(proposal["reviewComment"])
+                self.assertFalse(proposal["reviewRoute"])
+                self.assertFalse(proposal["holds"])
+                self.assertTrue(proposal["advisories"])
+                self.assertEqual(proposal["action"], "Assign")
+
+    def test_missing_attachment_still_requires_staff_follow_up(self):
+        pages, _ = self.samples["hospital.pdf"]
+        last = {**pages[-1], "text": pages[-1]["text"] + "\nMissing attachment"}
+        review = preview.analyze(
+            [*pages[:-1], last], sha256(b"new").hexdigest(), preview.snapshot("15")
+        )
         self.assertEqual(review["outcome"], "review")
         self.assertEqual(review["basisLabel"], "Patient’s MRP")
         self.assertEqual(review["recipient"], "Dr. Sarah MacDonald")
-        self.assertTrue(review["reviewComment"])
+        self.assertIn("attachments", review["reviewComment"])
         self.assertEqual(review["action"], "Hold")
+
+    def test_conflict_and_junk_examples(self):
         conflict = self.analyze("packet.pdf")
         self.assertEqual(conflict["lookup"], "Conflicting patient details")
         junk = self.analyze("flyer.pdf")

@@ -114,7 +114,7 @@ def model_version():
         raise AnalysisError("Batch preview requires local E5 or rules-only processing.")
     ocr = "enhanced" if os.environ.get("MOAI_OCR_MODELS") else "standard"
     mode, pages = inference.excerpt_settings()
-    return f"{__version__}/{engine}/{ocr}/{mode}/{pages}"
+    return f"{__version__}/inbox-v2/{engine}/{ocr}/{mode}/{pages}"
 
 
 class MockDirectory:
@@ -274,7 +274,13 @@ def analyze(pages, digest, config, *, duplicate=False):
         "reviewRoute": route,
         "recipient": directory.display(provider) if provider else "",
         "copy": ", ".join(directory.display(p) for p in recipients if p != provider),
-        "basisLabel": ("Patient’s MRP" if route.get("basis") == "mrp" else "Verified addressee")
+        "assignmentBasis": plan.get("assignmentBasis", "") if outcome == "assign" else "",
+        "advisories": plan.get("advisories", []),
+        "basisLabel": (
+            "Patient’s MRP"
+            if (plan.get("assignmentBasis") or route.get("basis")) == "mrp"
+            else "Verified addressee"
+        )
         if provider
         else "",
         "reviewComment": review_comment(plan) if outcome != "unchecked" else "",

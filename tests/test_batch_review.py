@@ -47,9 +47,11 @@ class BatchReview(TestCase):
             "conditional": True,
             "outcome": "review",
             "recipient": "Dr. Roy",
-            "basisLabel": "Patient’s MRP",
+            "basisLabel": "Verified addressee",
             "copy": "Dr. Chen",
-            "reviewComment": "Check observation date",
+            "reviewComment": "Check for missing pages.",
+            "holds": ["Missing or unreadable page sequence"],
+            "advisories": ["Check observation date"],
             "evidence": [{"page": 2, "field": "Title", "text": "Lab", "method": "OCR"}],
             "analysis": {
                 "status": "ok",
@@ -94,9 +96,14 @@ class BatchReview(TestCase):
             "Inbox history not checked",
             "ON •••• 1234",
             "Matched on name, date of birth",
+            "Check for missing pages.",
+            "Provider + staff review",
+            "Reasons for staff review",
+            "Missing or unreadable page sequence",
+            "Document notes",
             "Check observation date",
             "Dr. Roy",
-            "Patient’s MRP",
+            "Verified addressee",
             "Dr. Chen",
             'data-page="2"',
             self.image,
@@ -112,6 +119,33 @@ class BatchReview(TestCase):
         self.row.refresh_from_db()
         self.assertEqual(self.row.review, "")
         self.assertFalse(self.row.feedback.exists())
+
+    def test_unread_assignment_displays_advisories_separately_from_staff_review(self):
+        self.row.result = dict(
+            self.result,
+            outcome="assign",
+            basisLabel="Patient’s MRP",
+            copy="",
+            date="",
+            type="",
+            holds=[],
+            reviewComment="",
+            advisories=["Check observation date", "Uncertain <type>"],
+        )
+        self.row.save()
+        response = self.client.get(self.url)
+        for text in (
+            "Patient’s MRP",
+            "intake would close without a comment",
+            "Unclassified",
+            "Unknown",
+            "Document notes",
+            "Check observation date",
+            "Uncertain &lt;type&gt;",
+        ):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "Suggested inbox comment")
+        self.assertNotContains(response, "Reasons for staff review")
 
     def test_filters_and_forward_only_skip_preserve_list_position(self):
         def add(position, **attrs):

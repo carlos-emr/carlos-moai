@@ -9,19 +9,23 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 **Automatic mode sends an eligible document to the provider’s inbox for review.** The clinic authorizes a profile in advance. MOAI verifies the patient, assigns the original unread to the approved recipients and creates an office check locally. Assignment makes no change to the patient’s chart. Clinical review and acknowledgement remain with the care team. The office check cannot sign a result or mark a provider's inbox item read.
 
-All nine CARLOS patient types and enabled clinic types can qualify. A completed coverage decision and an insurer’s form requesting a signature may identify the same patient and type. Only the completed decision can leave intake if the other checks pass. Leave the form in intake with a review comment. A completed transfer receives no comment.
+All nine CARLOS patient types and enabled clinic types can qualify. A routine clinical question goes to the verified clinician, even if the document type or observation date is uncertain. A separate signature and return requirement keeps intake open for staff. A completed transfer receives no comment.
 
-The simulator and mock exercise intake transfers. Only the mock exercises provider review while retaining the original in intake. Live CARLOS access remains read-only.
+The mock exercises this policy and the website previews it. The trusted simulator keeps its fixture, approval and complete metadata checks. Only the mock exercises provider delivery while retaining the original in intake. Live CARLOS access remains read-only.
 
 ### A successful run
 
 A fax is addressed to clinician A and explicitly copies clinician B. The chart lists clinician C as most responsible provider (MRP). MOAI confirms the patient and verifies A and B. The receipt shows unread delivery to A and B, unchanged chart ownership and the original document intact. The explicit CC takes precedence over the default MRP copy. Clinician C receives nothing. The office check stays in MOAI.
 
-If B is ambiguous and A is verified, keep the original in intake for staff and send the unread review only to A. If A cannot be verified, send the review only to C after confirming the patient and their MRP. Never substitute a CC for an unresolved addressee.
+If B is ambiguous and A is verified, keep the original in intake for staff and send the unread review only to A. Never substitute a CC for an unresolved addressee. Conflicting instructions or an unresolved copy prevent completion.
+
+Now consider a routine fax without a named destination. With the patient and C verified, assign it unread to C alone. Intake closes after verified delivery. This also applies to an ambiguous addressee or spelling suggestion when there is no separate copy instruction.
 
 ## 1. What the clinic authorizes
 
 **AUTO-01 · Scope.** An authorized supervisor chooses which deployment, site, source, document family, category and routing policy may operate unattended. Each selection starts disabled. Bind the decision to the exact [document profile, clinic policy and workflow](modules.md), processing and action handler versions, EMR and adapter build, mappings and evidence rules. A shared policy cannot transfer an activation from one category to another. Record the approving actor, time and scope. The clinic may select an end date, limit the rollout or leave it open within the current grant.
+
+An inbox profile can include unclassified patient documents. If the grant covers only specific categories, the fax must qualify for one of them. Never guess a category to satisfy a grant.
 
 The clinic decides how much evidence to review. MOAI imposes no minimum document count, shadow duration, accuracy score, prescribed benchmark, reviewer count or staged rollout. Metrics help the supervisor judge the evidence. They never turn assignment on or certify safety. See [Shadow review](shadow-dashboard.md) for what can be measured.
 
@@ -42,12 +46,14 @@ The clinic decides how much evidence to review. MOAI imposes no minimum document
 | Source | Stable item and revision, intact original, one eligible membership, known ownership and disposition. No conflicting claim, refile, suspected duplicate or unresolved effect. | Hold and investigate the item history |
 | Packet | Complete readable pages, one patient and one coherent document, no contradictory text or conflicting destinations | Quarantine unsafe files or request manual review |
 | Patient | `confirmed` under PAT-01–03, one active chart, sufficient exact identifiers, all supplied identifiers consistent and no competing record | Hold for identity review |
-| Description | One active type, factual title and unambiguous observation date supported by the original | Review disputed fields |
-| Routing | A verified named clinician and at most one verified copy under the [copy rules](running.md#provider-copies). Preserve existing routes. | Retain intake and check the clinical review route separately |
+| Staff work | No outstanding administrative action, missing content or required escalation | Retain intake with the specific task and check provider delivery separately |
+| Routing | A verified addressee with at most one authorized copy, or only the patient’s verified MRP under the [fallback rules](running.md#provider-copies). Preserve existing routes. | Retain intake and check the clinical review route separately |
 | Execution | Current profile authorization, active grant, healthy storage and audit, valid lease, any clinic-selected limits and all required adapter guarantees | Prevent dispatch and show the reason |
 | Native commit | Atomic population check, stable source and chart facts, active mappings, permission, conditional write, replay protection and verifiable result | Review a proven refusal or reconcile an uncertain effect |
 
-**AUTO-03 · Evidence.** Compare identity and metadata against visible content and current chart facts. Verify structured input provenance. Treat hidden text, tags and model output as untrusted until corroborated. Expose unreadable, missing or conflicting evidence. Never invent a character or infer a missing date. If a clinic chooses to use confidence estimates, document their meaning and calibration. A score alone cannot authorize an assignment. The decision path also supports deterministic rules without a confidence setting.
+**AUTO-03 · Evidence.** Compare identity and metadata against visible content and current chart facts. Verify structured input provenance. Treat hidden text, tags and model output as untrusted until corroborated. Show uncertain type, title and service date as advisories. Leave missing values unresolved. Keep patient identity conflicts, failed processing and missing packet content as blockers. An advisory confers no authority outside the selected profile.
+
+If a clinic chooses to use confidence estimates, document their meaning and calibration. A score alone cannot authorize an assignment. The decision path also supports deterministic rules without a confidence setting.
 
 **Review needed.** Follow [DOC-08](functional-spec.md#3-read-the-document) for one comment on the retained item. A clinical hold still needs [unread provider review](running.md#clinical-holds). Use the verified addressee and authorized copies, or only the matched patient’s verified MRP if no addressee can be verified. Escalate to staff if the patient, destination or safety of delivery cannot be confirmed. Keep clinical escalation procedures active. Neither a comment nor delivery acknowledges a report or replaces urgent review.
 

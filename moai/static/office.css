@@ -83,6 +83,9 @@ tbody tr:hover{background:#f9fcfb}
 .notice,.hold{font-size:14px;line-height:1.5;background:var(--soft);color:#245b50;margin:0 0 18px;border-radius:8px;padding:12px 16px}
 .hold{background:#fdf4e4;color:#815320;margin:10px 0}
 .review-note{color:#815320}
+.advisories{font-size:14px;background:#f0f5fa;color:#38546c;margin-top:14px;border-radius:8px;padding:12px 16px}
+.advisories small{color:inherit}
+.advisories ul{margin:6px 0 0;padding-left:18px}
 .error{background:#feece9;color:#992c1f}
 dialog,.login section{width:min(435px,94vw);background:white;color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:28px;box-shadow:0 18px 56px #14353312}
 dialog{max-height:90vh;overflow:auto}

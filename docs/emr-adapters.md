@@ -42,7 +42,7 @@ These are logical operations. A binding can use several native calls to implemen
 | `readPatient` | Chart reference → authorized identity facts, eligibility, current MRP, version or observation time | No verified chart choice |
 | `listProviders` | Site and continuation → permitted active recipients and stable references | Require native handoff for unverified recipients |
 | `listTypes` | Site → active native document types and constraints | Use a reviewed mapping for preview and staff verification |
-| Provider inbox assignment | Current source, patient match, named provider and optional copy → receipt for the original bytes, unchanged chart ownership, exact unread additions and verified intake disposition | Keep the original in intake for staff |
+| Provider inbox assignment | Current source, patient match, verified addressee and optional copy or verified MRP alone → receipt for the original bytes, unchanged chart ownership, exact unread additions and verified intake disposition | Keep the original in intake for staff |
 | Clinical review during an intake hold | Verified patient and safe destinations under [ROUTE-04](functional-spec.md#6-assign-to-the-provider-inbox) → unread delivery with the intake item retained and one staff comment. Mock only. | Escalate to staff without releasing intake |
 | `fileStored` | Current stored item and approved plan → receipt for the same document | Staff updates the original natively |
 | `fileIncoming` | Current incoming item and approved plan → one stored document and source disposition | Staff files natively |

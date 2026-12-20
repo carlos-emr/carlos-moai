@@ -21,6 +21,7 @@ from .rosters import CLINIC_SIZES, provider_fields
 WIDTH, HEIGHT = 612, 792
 SIZES = (WIDTH, HEIGHT)
 PROFILES = ("native", "fax", "degraded")
+FAX_PROFILES = ("standard-fax", "fax", "degraded")
 CARD = dict(
     ON="OHIP",
     QC="RAMQ",
@@ -363,6 +364,8 @@ def make_pdf(r, profile):
     output.save()
     if profile == "native":
         return stream.getvalue()
+    if profile not in FAX_PROFILES:
+        raise ValueError("Unknown fax profile")
     scanned = io.BytesIO()
     dest = canvas(scanned)
     pdf = pdfium.PdfDocument(stream.getvalue())
@@ -370,7 +373,8 @@ def make_pdf(r, profile):
     for n, page in enumerate(pdf):
         rng = random.Random(seed + n)
         img = page.render(scale=204 / 72).to_pil().convert("L")
-        img = img.resize((1728, 1078 if profile == "degraded" else 2156), Image.Resampling.LANCZOS)
+        # Standard and degraded modes use 204 × 98 dpi. Regular faxes use 204 × 196.
+        img = img.resize((1728, 2156 if profile == "fax" else 1078), Image.Resampling.LANCZOS)
         if profile == "degraded":
             img = img.rotate(
                 rng.choice((-1.1, -0.65, 0.8, 1.25)), Image.Resampling.BILINEAR, fillcolor=255

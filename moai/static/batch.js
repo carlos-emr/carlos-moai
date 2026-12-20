@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-only
   const secure = !!window.crypto?.subtle && !!crypto.randomUUID;
   const states = {awaiting:"Awaiting upload", uploading:"Uploading", queued:"Queued",
     processing:"Processing", ready:"Ready", failed:"Failed", cancelled:"Cancelled"};
-  const actions = {assign:"Assign unread", review:"Retain · Provider review", hold:"Retain · Staff only", unchecked:"No decision"};
+  const actions = {assign:"Assign unread", review:"Provider + staff review", hold:"Retain · Staff only", unchecked:"No decision"};
   const files = new Map();
   const sending = new Set();
   const filters = [...byId("batch-filters").querySelectorAll("select")];

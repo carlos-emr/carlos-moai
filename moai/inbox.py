@@ -20,8 +20,6 @@ _CHECKS = (
     ("Identical content seen in another submission", "Check for a duplicate before routing."),
     ("No confirmed chart match", "Confirm the patient before routing."),
     ("Confirm chart uniqueness with authorized staff", "Confirm there is only one matching chart."),
-    ("No verified recipient list", "Confirm the intended recipient."),
-    ("Confirm the intended recipient", "Confirm the intended recipient."),
     ("Check for an outstanding report or result", "Check for an outstanding result."),
     (
         "Review request separately from a completed report",
@@ -31,6 +29,8 @@ _CHECKS = (
         "Check for a request or issue needing staff action",
         "Check whether staff action is needed.",
     ),
+    ("No verified recipient list", "Confirm the intended recipient."),
+    ("Confirm the intended recipient", "Confirm the intended recipient."),
     ("Confirm the observation date", "Verify the observation date."),
     ("Confirm the date extracted by OCR", "Verify the date on the original."),
     ("No confirmed completed report structure", "Check whether the report is complete."),

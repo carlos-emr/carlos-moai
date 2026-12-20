@@ -28,10 +28,10 @@ For CARLOS, prefill **Document types** with all [nine patient chart types](../de
 
 | Starter | Default behavior |
 | --- | --- |
-| Provider inbox | Verify the patient, type, title, date, named provider and permitted copy. Preserve the original and chart ownership. Hold unknown categories and unresolved recipients. |
+| Provider inbox | Verify the patient and the [approved recipients or MRP fallback](functional-spec.md#6-assign-to-the-provider-inbox). Preserve the original and chart ownership. Show uncertain document details as advisories. Keep intake open for separate staff work or unresolved safety checks. |
 | Separate referral filing design | Confirm a clinic-specific mapping before filing. Never assume a referral request is a completed `consult`. **Propose follow-up** starts off. Add the step only when selected, with a confirmed assignee and template. Only a verified filing can lead to a separately approved task. |
 
-Confirm the native document type, routing choices and exception owner. Preview the result and show which steps staff must complete in the EMR. Never guess a provider or enable an unavailable action. The [chart-filing example](../examples/document-profiles.json) shows two profiles sharing a workflow with the [follow-up option selected](../examples/document-workflow.json). Never substitute chart filing for unavailable inbox assignment.
+Confirm routing choices, the exception owner and any native type required by the action. Preview the result and show which steps staff must complete in the EMR. Never guess a provider or enable an unavailable action. The [chart-filing example](../examples/document-profiles.json) shows two profiles sharing a workflow with the [follow-up option selected](../examples/document-workflow.json). Never substitute chart filing for unavailable inbox assignment.
 
 **Advanced → Workflows** edits the same draft. Clinics can use either starter without opening the editor. Starter updates never overwrite local choices or activate a new revision.
 

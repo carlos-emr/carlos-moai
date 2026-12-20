@@ -54,7 +54,8 @@ def mentions(text, page):
         for label in labels:
             before, after = line[: label.start_char].strip(), line[label.end_char :]
             if label.text.casefold() in {"from", "to", "attention", "attn"} and (
-                (before and not before.endswith("|")) or not after.lstrip().startswith(":")
+                (before and not before.endswith("|") and not PANEL_END.search(before))
+                or not after.lstrip().startswith(":")
             ):
                 continue
             if (
@@ -80,7 +81,7 @@ def extract(pages, cover):
     for page, data in enumerate(pages, 1):
         is_cover = cover(data["text"])
         for field in mentions(data["text"], page):
-            if is_cover:
+            if is_cover and field["role"] != "continuation":
                 if field["role"] not in DESTINATIONS or not TITLE.match(field["text"]):
                     continue
                 field["role"] = "cover recipient"
@@ -153,23 +154,37 @@ def _destinations(evidence):
     """Return the addressee and optional labelled copy, or None on conflicting evidence."""
     recipients = {m["text"] for m in evidence if m["role"] == "recipient"}
     copies = {m["text"] for m in evidence if m["role"] == "copy"}
-    if not recipients and not copies:
-        return ()
-    if len(recipients) > 1 or len(copies) > 1:
+    covers = {m["text"] for m in evidence if m["role"] == "cover recipient"}
+    if any(m["role"] == "continuation" for m in evidence):
         return None
-    # On some reports the only destination field is "Copy to". A cover
-    # or an unlabelled continuation cannot add or change a recipient.
-    for field in evidence:
-        if field["role"] == "continuation":
-            return None
-        if field["role"] == "cover recipient" and field["text"] not in (recipients or copies):
-            return None
+    if len(recipients) > 1 or len(copies) > 1 or len(covers) > 1:
+        return None
+    # One cover alone cannot authorize a route. A conflict still needs staff,
+    # even when there is no addressee in the body of the document.
+    if (recipients or copies) and covers - (recipients or copies):
+        return None
     return (*recipients, *copies)
 
 
 def has_destination(evidence):
     values = _destinations(evidence)
     return bool(values) and all(values)
+
+
+def allows_mrp(review):
+    """Use the patient's own MRP only when there is no verified direct destination.
+
+    An unresolved *additional* copy or contradictory addressing requires staff.
+    A lone Copy to field is itself the addressee.
+    """
+    fields = _destinations(review["mentions"])
+    return (
+        fields is not None
+        and len(fields) <= 1
+        and review["status"] in ("unmatched", "suggested", "ambiguous")
+        and not review.get("selected")
+        and not review.get("reviewOnly")
+    )
 
 
 def review(evidence, roster):

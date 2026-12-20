@@ -56,7 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-only
           <h2>{% if fields.simulated %}Simulated proposal{% else %}Document assessment{% endif %}</h2>
           <span class="pill {% if fields.outcome == 'assign' %}match{% elif fields.outcome != 'unchecked' %}partial{% endif %}">
             {% if fields.outcome == "assign" %}Assign unread
-            {% elif fields.outcome == "review" %}Provider review
+            {% elif fields.outcome == "review" %}Provider + staff review
             {% elif fields.outcome == "hold" %}Staff review
             {% else %}No routing decision{% endif %}
           </span>
@@ -69,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         {% if fields.outcome == "assign" %}
           <p>The provider would receive an unread copy and intake would close without a comment.</p>
         {% elif fields.outcome == "review" %}
-          <p>Intake would stay open. The provider would also receive an unread copy for review.</p>
+          <p>The provider would receive an unread copy. Intake would stay open for staff to follow up.</p>
         {% elif fields.outcome == "hold" %}
           <p>The document would stay in intake for staff. No provider would receive it.</p>
         {% endif %}
@@ -90,9 +90,10 @@ SPDX-License-Identifier: AGPL-3.0-only
           {% if fields.addressee %}<dt>Addressee on PDF</dt><dd>{{ fields.addressee }}</dd>{% endif %}
         </dl>
         {% if fields.holds %}
-        <h3>Reasons for review</h3>
+        <h3>{% if fields.outcome == "unchecked" %}Outstanding checks{% else %}Reasons for staff review{% endif %}</h3>
         <ul class="reasons">{% for hold in fields.holds %}<li>{{ hold }}</li>{% endfor %}</ul>
         {% endif %}
+        {% include 'advisories.html' %}
       </section>
       <section class="panel pad" aria-labelledby="feedback-title">
         <h2 id="feedback-title">Your review</h2>

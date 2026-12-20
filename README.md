@@ -21,11 +21,11 @@ For a [batch preview](docs/manual-batch-preview.md), open **Worklist → Upload 
 
 **Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. The [processing pipeline](docs/document-processing.md) checks every page for safety, sorts the mail and combines deterministic checks with an optional local multilingual classifier. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. The simulator and mock CARLOS exercise inbox assignment. No live CARLOS write path is enabled.
 
-**MOAI assigns an eligible document unread to the named clinician’s inbox.** It verifies the patient and preserves the original. It never attaches the document to the chart, marks it read or acknowledges it. Every enabled patient document type can qualify, including a mapped local type.
+**Clinical review happens in the provider’s inbox.** The mock assigns an eligible fax unread to its verified addressee. If the addressee is missing or ambiguous, it uses only the confirmed patient’s verified most responsible provider (MRP). Verified delivery closes intake without a comment. The original stays intact, with no chart attachment, read status change or clinical acknowledgement.
 
-One explicit, verified CC can receive a copy. Without a separate CC, MOAI copies the patient’s verified most responsible provider (MRP) if different. Clinics can [turn off the default MRP copy](docs/running.md#provider-copies).
+One explicit, verified CC can receive a copy. Without a separate CC, MOAI copies the patient’s MRP if different from the verified addressee. Clinics can [turn off the default MRP copy](docs/running.md#provider-copies) while keeping the MRP fallback.
 
-A completed assignment leaves intake without a comment. When staff review is needed, the original stays in intake with one brief comment. **A clinical hold also needs provider review.** After verifying the patient and safe destinations, send the document unread to the verified addressee and any authorized copy. If no addressee can be verified, send it only to that patient’s verified MRP. Escalate to staff when safe delivery is impossible.
+MOAI flags uncertainty about the document type, title or observation date in **Document notes**. Routine clinical requests can go straight to the provider. A separate office task, missing content, escalation or unresolved safety issue keeps the fax in intake with one brief comment. When safe, the provider still receives it unread while staff resolve the issue.
 
 Only the [mock CARLOS benchmark](docs/benchmark.md) exercises provider delivery while retaining the intake item. Preview and shadow make no writes. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
 
@@ -36,7 +36,7 @@ Only the [mock CARLOS benchmark](docs/benchmark.md) exercises provider delivery 
 MOAI_AI=1 ./scripts/benchmark --suite full
 ```
 
-The model download is separate from inference. The worker and benchmark run offline. Omit `MOAI_AI=1` to run the rules and Tesseract baseline. See [local inference setup](docs/running.md#local-inference).
+Use `--suite image-only` to test all 930 PDFs as scans, or run the [image-only website test](docs/benchmark.md#image-only-website-test). The model download is separate from inference. The worker and benchmark run offline. Omit `MOAI_AI=1` to run the rules and Tesseract baseline. See [local inference setup](docs/running.md#local-inference).
 
 Review **310 original cases** in three forms each, for **930 PDFs**. The five mock clinics each have 15 to 100 fictional physicians and hundreds of linked patient charts. The faxes include Ontario and BC health numbers, incomplete demographics, similar names and separate signers. The [benchmark guide](docs/benchmark.md) describes the mock CARLOS adapter, report filters, scan variants and comparisons. No login, network connection to CARLOS or model key is needed. The [running guide](docs/running.md) covers configuration and automated tests.
 

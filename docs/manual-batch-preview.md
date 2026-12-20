@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 From **Worklist → Upload PDFs**, staff can try hundreds of PDFs, inspect results and cancel unfinished work. **My batches** reopens the signed-in staff member’s batches. **Preview only · No changes to CARLOS** applies throughout. The alpha uses fictional documents only. **Add document** continues to handle single submissions.
 
-For a quick trial, download all four fictional examples on the upload page. Choose **Test with mock clinic → Maple Grove** and start the preview. The imaging report demonstrates assignment with a copy. The hospital report demonstrates review by the patient’s MRP. The packet has conflicting patient details and the flyer is possible junk. For a larger trial, see [the image-only website test](benchmark.md#image-only-website-test).
+For a quick trial, download all four fictional examples on the upload page. Choose **Test with mock clinic → Maple Grove** and start the preview. The imaging report demonstrates assignment with a copy. The hospital report demonstrates assignment to the patient’s MRP alone. The packet has conflicting patient details and the flyer is possible junk. For a larger trial, see [the image-only website test](benchmark.md#image-only-website-test).
 
 ## 1. Choose files and checks
 
@@ -42,11 +42,14 @@ The bundled read-only directory includes clinics with 15, 25, 40, 60 and 100 fic
 | PDF | Type | Patient | Simulated proposal | Staff review |
 | --- | --- | --- | --- | --- |
 | Fax 001.pdf | Imaging | Confirmed | Assign unread to Dr. Roy, copy Dr. Chen | Agree |
-| Fax 002.pdf | Consultation | Confirmed | Retain with comment, send unread to MRP for review | Flagged |
+| Fax 002.pdf | Unclassified | Confirmed | Assign unread to the patient’s MRP only | Flagged |
 | Fax 003.pdf | Lab | Conflicting DOB | Retain for staff, no provider delivery | Unreviewed |
 | Fax 004.pdf | Possible junk | Not applicable | Retain for staff | Unreviewed |
+| Fax 005.pdf | Consultation | Confirmed | Retain for missing pages, send unread to Dr. Roy for review | Unreviewed |
 
 **Ready** means the analysis is available. A ready proposal can still recommend holding the fax. Show separate totals for proposed assignments, holds with provider review, staff-only holds and documents without a routing decision. Show reasons for incomplete checks. Never count failures or cancellations as holds. A batch finishes only when every selection is ready, failed or cancelled. Summarize outstanding failures and cancellations even when processing has stopped.
+
+**Read the proposal and document notes separately.** A provider reviews each unread assignment, including an assignment to the patient’s MRP. **Document notes** can flag an uncertain type, title or service date. **Provider + staff review** means a specific task or safety issue keeps intake open while the provider also receives an unread copy. Agreeing with a proposal only records feedback.
 
 - Click a ready filename to open the entire PDF as protected rendered pages beside the proposal. Support a new tab, zoom, page navigation and links from evidence to the relevant page. Keep the uploader running during in-page review. Show a reason for unavailable previews. Never serve an untrusted original inline from the application origin.
 - Mask health numbers in the summary and redact long identifiers in excerpts. Show the extracted name, birth date, match basis, type, title, date, recipient and copies. Protected page images show the original content. Explain the addressee or MRP choice. Show the exact suggested comment only when intake would retain the document with a comment. Distinguish provider delivery from closing intake. No proposal attaches a PDF to a chart or acknowledges it.

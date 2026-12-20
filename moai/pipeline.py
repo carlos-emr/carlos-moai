@@ -1,21 +1,23 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Shared read-only assessment, followed by centralized filing eligibility checks."""
+"""Shared read-only assessment, followed by patient and inbox eligibility checks."""
 
 import re
 
 from . import dates, identity, inference, mail, providers, purpose, recheck, skills
 
 PRIORITY = re.compile(
-    r"\b(?:urgent\w*|stat|critical|recall|incomplete assessment|corrected|amended|cancelled|addendum|preliminary|preliminaire|corrige\w*|critique|annule\w*|exception notice|rejected|specimen unsuitable|clotted sample|panic value)\b"
+    r"\b(?:before (?:the )?next (?:dose|medication round)|avant la prochaine (?:dose|prise)|"
+    r"urgent\w*|stat|critical|recall|incomplete assessment|corrected|amended|cancelled|addendum|preliminary|preliminaire|corrige\w*|critique|annule\w*|exception notice|rejected|specimen unsuitable|clotted sample|panic value)\b"
 )
 PAGE = re.compile(r"(?i)\bpage\s+(\d+)\s*(?:/|of|sur)\s*(\d+)\b")
 PENDING = re.compile(
     r"\b(?:(?:results?|report|interpretation|diagnosis|status)[\s:.-]+"
     r"(?:(?:is|are|still|currently)\s+)*(?:pending|(?:to|will) follow|not (?:yet )?available)|"
     r"awaiting (?:final )?(?:results?|report|interpretation)|"
-    r"(?:resultats?|rapport|interpretation|diagnostic|statut)[\s:.-]+"
+    r"(?:has |have )?not yet (?:issued|added|provided|received) (?:an? |the )?(?:interpretation|report|results?)|"
+    r"(?:resultats?|rapport|interpretation|diagnostic|statut|examen)[\s:.-]+"
     r"(?:(?:final|finaux|est|sont)\s+)*(?:en attente|a venir|non disponible\w*))\b"
 )
 
@@ -31,7 +33,13 @@ def inspect_packet(pages):
             holds.append("Blank or unreadable page")
         if "MOAI/1" in p["text"]:
             holds.append("Verify embedded metadata against the original")
-        if PRIORITY.search(re.sub(r"\[\s*\]\s*urgent\b", "", body)):
+        if PRIORITY.search(
+            re.sub(
+                r"\[\s*\]\s*urgent\b|\bcritical view of safety\b|\bcorrected visual acuity\b",
+                "",
+                body,
+            )
+        ):
             holds.append("Check priority or changed report")
         if PENDING.search(body):
             holds.append("Check for an outstanding report or result")
@@ -147,7 +155,37 @@ def assess(pages, categories, model=None):
         and not recheck.confirm(facts, pages, model)
     ):
         facts["holds"].append("Classifier and report evidence disagree")
+    if analysis.get("recheck", {}).get("status") == "failed":
+        facts["holds"].append("Local classification unavailable. Check the original")
     return facts
+
+
+# The existing second reading uses the full evidence list. Only after it runs
+# can we separate suggestions for the clinician from work owned by reception.
+# Unknown checks stay blocking. A note never supplies a missing routing fact.
+ADVISORY_REASONS = {
+    "Confirm the date extracted by OCR",
+    "Confirm the observation date",
+    "Confirm the document heading",
+    "Confirm the model suggestion against the document",
+    "Classifier and document heading disagree",
+    "Classifier and report evidence disagree",
+    "Multiple possible types",
+    "Unclassified document",
+    "No confirmed completed report structure",
+    "Review request separately from a completed report",
+    purpose.CLINICAL_REQUEST,
+}
+
+
+def active_route(roster, recipients):
+    active = [
+        p["providerNo"] for p in roster if p.get("active", True) and p.get("status", "1") == "1"
+    ]
+    return bool(recipients) and all(
+        isinstance(r, str) and r.strip() and r not in ("0", "-1") and active.count(r) == 1
+        for r in recipients
+    )
 
 
 def review_route(plan, directory, roster, primary):
@@ -171,13 +209,7 @@ def review_route(plan, directory, roster, primary):
     # Without a confirmed addressee only this patient's verified MRP can receive it.
     # Never use a candidate, signer, office account or a clinic-wide substitute.
     recipients = plan["recipients"] if selected and plan["recipients"] else [provider]
-    active = [
-        p["providerNo"] for p in roster if p.get("active", True) and p.get("status", "1") == "1"
-    ]
-    if not all(
-        isinstance(r, str) and r.strip() and r not in ("0", "-1") and active.count(r) == 1
-        for r in recipients
-    ):
+    if not active_route(roster, recipients):
         return None
     return dict(provider=provider, recipients=recipients, basis="addressed" if selected else "mrp")
 
@@ -186,9 +218,12 @@ def resolve(facts, directory=None):
     """Compare independent directory facts. The policy is shared by every driver."""
     mentions = facts.pop("providerMentions", [])
     facts.pop("reviewRoute", None)
+    facts["advisories"] = []
+    assignment_basis = ""
     facts.pop("route", None)  # Earlier pending assessments lack verified role evidence.
     roster, primary = None, ""
     people = []
+    chart = ""
     recipient = ""
     recipients = []
     if facts["mail"] == "Patient" and directory is not None:
@@ -216,10 +251,37 @@ def resolve(facts, directory=None):
                 copy = primary
             else:
                 copy = recipient
-            if copy and copy in {p["providerNo"] for p in roster}:
+            if active_route(roster, [recipient, copy]):
                 recipients = sorted({recipient, copy})
-    facts["holds"] = list(dict.fromkeys(facts["holds"]))
-    plan = skills.plan(facts, people, recipients, provider=recipient)
+                assignment_basis = "addressed"
+
+        reasons = list(dict.fromkeys(facts["holds"]))
+        facts["holds"] = [reason for reason in reasons if reason not in ADVISORY_REASONS]
+        facts["advisories"] = [reason for reason in reasons if reason in ADVISORY_REASONS]
+
+        if (
+            chart
+            and roster
+            and directory.complete_domain
+            and not directory.received_before
+            and providers.allows_mrp(review)
+            and active_route(roster, [primary])
+        ):
+            # The MRP is an independent, verified destination. A suggested
+            # name cannot become a recipient or a copy.
+            if "Confirm the intended recipient" in facts["holds"]:
+                facts["holds"].remove("Confirm the intended recipient")
+            if not facts["holds"]:
+                recipient, recipients = primary, [primary]
+                assignment_basis = "mrp"
+
+    plan = skills.plan(
+        facts, people, recipients, provider=recipient, assignment_basis=assignment_basis
+    )
     if route := review_route(plan, directory, roster, primary):
         plan["reviewRoute"] = route
+        if route["basis"] == "mrp" and providers.allows_mrp(plan["providerReview"]):
+            # Only the outstanding staff task requires a hold. The patient's
+            # MRP already covers delivery, even without a named addressee.
+            plan["holds"] = [h for h in plan["holds"] if h != "No verified recipient list"]
     return plan

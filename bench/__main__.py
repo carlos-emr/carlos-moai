@@ -25,7 +25,7 @@ from .pipeline import prepare_worker, run
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--suite", choices=("quick", "standard", "full", "native"), default="standard"
+        "--suite", choices=("quick", "standard", "full", "native", "image-only"), default="standard"
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--copies", type=int, choices=range(1, 11), default=1)

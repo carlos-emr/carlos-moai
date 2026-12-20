@@ -6,7 +6,8 @@
 Set MOAI_TEST_USER, MOAI_TEST_PASSWORD, optional MOAI_PORT and CHROMIUM.
 The default test uses the bundled fictional PDFs. Use --cases DIR for the full
 image-only fixture set. Add --batch-id UUID to inspect an existing full run
-without submitting files or saving feedback.
+without submitting files or saving feedback. With --results, compare completed
+web previews to a separate offline benchmark on the same PDF digests.
 """
 
 import argparse
@@ -120,10 +121,15 @@ def review(page):
     ]
     files = {r["name"]: r for r in current["items"]}
     report, letter = files["imaging.pdf"], files["hospital.pdf"]
-    assert report["outcome"] == "assign" and letter["outcome"] == "review"
+    assert report["outcome"] == letter["outcome"] == "assign"
+    assert letter["recipient"] == "Dr. Sarah MacDonald" and not letter["copy"]
     assert files["flyer.pdf"]["mail"] == "Junk"
     assert files["packet.pdf"]["lookup"] == "Conflicting patient details"
     viewer = open_pdf(page, letter)
+    expect(viewer.get_by_text("Patient’s MRP", exact=True)).to_be_visible()
+    expect(viewer.get_by_text("Suggested inbox comment", exact=True)).to_have_count(0)
+    expect(viewer.get_by_text("Reasons for staff review", exact=True)).to_have_count(0)
+    expect(viewer.locator(".advisories li").first).to_be_visible()
     viewer.get_by_role("button", name="Zoom in", exact=True).click()
     viewer.get_by_role("button", name="Zoom out", exact=True).click()
     viewer.get_by_role("button", name="Next page", exact=True).click()
@@ -227,7 +233,42 @@ def resume(page):
     )
 
 
-def full(page, directory, batch_id, timeout):
+def compare_results(items, clinic_data, path):
+    """Compare only fields visible on the website. Keep answer keys off the server."""
+    run = json.loads(path.read_bytes())
+    assert run["suite"] == "image-only" and len(run["rows"]) == len(items)
+    predictions = {row["sha256"]: row for row in run["rows"]}
+    assert predictions.keys() == {item["sha256"] for item in items}
+    names = {
+        (int(size), person["providerNo"]): f"Dr. {person['firstName']} {person['lastName']}"
+        for size, kind, person in clinic_data
+        if kind == "provider"
+    }
+    categories = json.loads((ROOT / "defaults/carlos/document-types.json").read_bytes())
+    for item in items:
+        row = predictions[item["sha256"]]
+        actual, receipt = row["actual"], row["delivery"]
+        primary = receipt["provider"]
+        copies = [p for p in receipt["unreadProviders"] if p != primary]
+        outcome = "review" if primary else "hold"
+        if row["scenario"] == "stale":
+            outcome = "unchecked"
+        elif not receipt["inIntake"]:
+            outcome = "assign"
+        visible = {
+            "mail": actual["mail"],
+            "type": categories[actual["category"]]["type"] if actual["category"] else "",
+            "recipient": names[row["rosterSize"], primary] if primary else "",
+            "copy": ", ".join(names[row["rosterSize"], p] for p in copies),
+            "outcome": outcome,
+        }
+        for field, expected in visible.items():
+            assert item[field] == expected, (row["id"], field)
+        assert (item["lookup"] == "Confirmed") == bool(actual["chart"]), row["id"]
+    print("PASS all web outcomes, match statuses, mail, types, recipients and copies agree")
+
+
+def full(page, directory, batch_id, timeout, results=None):
     clinic_data = json.loads((ROOT / "examples/mock-clinic/fictional.json").read_bytes())
     known = {record[0] for _, kind, record in clinic_data if kind == "intake"}
     originals = {}
@@ -271,6 +312,8 @@ def full(page, directory, batch_id, timeout):
         assert received == originals
     assert all(r["clinic"] and r["clinic"] != "Clinic unknown" for r in items)
     assert any(r["outcome"] == "assign" for r in items)
+    if results:
+        compare_results(items, clinic_data, results)
     # Exercise the same authenticated image route as the viewer for every page.
     # Dispose each response immediately so the browser never holds the entire run.
     prefix = f"{BASE}/batches/{UUID(current['batch']['id'])}/review/"
@@ -293,8 +336,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path, help="Directory of 930 fictional image-only PDFs")
     parser.add_argument("--batch-id", type=UUID, help="Inspect an existing full batch only")
+    parser.add_argument(
+        "--results", type=Path, help="Compare previews with image-only results.json"
+    )
     parser.add_argument("--timeout", type=int, default=5400, help="Full run timeout in seconds")
     args = parser.parse_args()
+    if args.results and not (args.cases or args.batch_id):
+        parser.error("--results requires --cases or --batch-id")
     with sync_playwright() as p:
         browser = p.chromium.launch(
             executable_path=os.environ.get("CHROMIUM"), args=["--disable-dev-shm-usage"]
@@ -309,7 +357,7 @@ def main():
         page.get_by_text("Simulator · Synthetic data", exact=True).wait_for()
         page.get_by_role("link", name="Upload PDFs", exact=True).click()
         if args.cases or args.batch_id:
-            full(page, args.cases, args.batch_id, args.timeout)
+            full(page, args.cases, args.batch_id, args.timeout, args.results)
         else:
             review(page)
             cancel(page)

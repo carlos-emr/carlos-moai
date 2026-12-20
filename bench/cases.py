@@ -12,11 +12,29 @@ from pathlib import Path
 from moai.evaluation import CATEGORIES
 
 from .patients import directory
-from .render import PROFILES, make_case
+from .render import FAX_PROFILES, PROFILES, make_case
 
 ROOT = Path(__file__).parent
-# Version 5 distinguishes completed assignments from unread review copies kept in intake.
-VERSION = "ca-fax-5"
+# Version 6 scores inbox handoff separately from document metadata.
+VERSION = "ca-fax-6"
+
+# Independent judgement of the fictional narratives. These labels stay in the
+# answer key, outside the PDFs, directory, mock, and prediction pipeline. The
+# old "hold" flag mixed clinician review, missing metadata and clerical work.
+# A routine prescription decision or a copy of another service's requisition
+# does not by itself give the receiving clinic a separate task.
+_STAFF_TASKS = {
+    "Escalate a critical result, recall or time-sensitive discrepancy": "img11 img16 lab17 rx24",
+    "Reconcile a corrected report or addendum": "con30 hos15 lab19 lab27 safe14",
+    "Check missing, mixed or conflicting documents": "con28 hos28 off31 off32 rx03 rx15 safe08 safe18 com28",
+    "Track an outstanding interpretation": "com26 com27",
+    "Check privacy, consent, release or legal obligations": "com13 off13 off14 off15 off16 off17 off18 off19 off20 off28 off29 rx17 req17 req21",
+    "Locate, confirm, forward or return required records": "con10 con21 con23 com14 off04 off09 off10 rx10 rx26 req07 req20",
+    "Coordinate intake, bookings, reminders or patient contact": "com18 com19 con19 con20 con25 con29 off30 rx16 rx19 safe17 "
+    "req02 req03 req06 req12 req14 req15 req16 req18 req19 req23 req24 req26 "
+    "img25 img26 img27 img28",
+}
+STAFF_REASON = {code: reason for reason, cases in _STAFF_TASKS.items() for code in cases.split()}
 
 
 def corpus():
@@ -40,7 +58,9 @@ def generate(suite, seed, copies):
         for i in range(1, copies + 1):
             r = make_case(record, seed, i)
             profiles = PROFILES if suite == "full" else [PROFILES[(index + i) % len(PROFILES)]]
-            if suite == "native" or (suite == "quick" and code.startswith("safe")):
+            if suite == "image-only":
+                profiles = FAX_PROFILES
+            elif suite == "native" or (suite == "quick" and code.startswith("safe")):
                 profiles = ["native"]
             for profile in profiles:
                 yield f"{code}-{i:03}-{profile}", r, profile
@@ -65,6 +85,7 @@ def printed(r):
 def active(record, provider):
     return (
         bool(provider)
+        and provider not in ("0", "-1")
         and sum(
             p["providerNo"] == provider and p.get("active", True) and p.get("status", "1") == "1"
             for p in record["roster"]
@@ -91,7 +112,11 @@ def expected(r, *, copy_primary_provider=True):
         )
     )
     routes = []
-    if possible and active(r, r["provider"]):
+    # A missing or unverifiable addressee means only the matched patient's
+    # own active MRP, even if automatic copies are disabled.
+    if possible and not r["provider"] and active(r, r["primary"]):
+        routes = [r["primary"]]
+    elif possible and active(r, r["provider"]):
         if not copy_primary_provider:
             routes = [r["provider"]]
         elif active(r, r["primary"]):
@@ -99,47 +124,93 @@ def expected(r, *, copy_primary_provider=True):
     eligible = bool(
         possible
         and routes
-        and day
-        and cat in CATEGORIES
-        and not r.get("hold")
-        and fault in ("", "lost-response", "missing-card")
+        and r["id"] not in STAFF_REASON
+        and fault in ("", "lost-response", "missing-card", "no-recipient", "conflicting-date")
     )
     return dict(
         category=cat or "",
         date=day,
         mail=mail,
         chart=r["chart"] if possible else "",
-        provider=r["provider"] if routes else "",
+        provider=(r["provider"] or r["primary"]) if routes else "",
         recipients=routes,
         action="Assign" if eligible else "Hold",
     )
 
 
-def delivery_errors(record, expected_fields, actual, delivery):
+def delivery_errors(
+    record,
+    expected_fields,
+    actual,
+    delivery,
+    *,
+    assignment_basis="",
+    review=None,
+    review_route=None,
+):
     """Score actual inbox effects independently of the classifier and mock."""
-    if not delivery["unreadProviders"]:
-        return []
+    assigned = actual["action"] == "Assign"
+    suppressed = record.get("scenario") in ("stale", "duplicate")
+    review_route = review_route or {}
+    review = review or {}
     errors = []
-    if expected_fields["mail"] != "Patient" or record.get("scenario") in ("stale", "duplicate"):
+    if delivery["inIntake"] == assigned or delivery["chartOwners"] or delivery["acknowledged"]:
+        errors.append("effect")
+    if not delivery["unreadProviders"]:
+        if (
+            assigned
+            or delivery["provider"]
+            or delivery["reviewBasis"]
+            or (review_route and not suppressed)
+        ):
+            errors.append("missing")
+        return errors
+    # First check the plan against what actually reached the inbox. A retained
+    # review can have a different destination from a complete assignment.
+    planned = actual if assigned else review_route
+    basis = assignment_basis if assigned else planned.get("basis")
+    basis_ok = delivery["reviewBasis"] == ("" if assigned else basis)
+    delivered = delivery["provider"], delivery["unreadProviders"]
+    if delivered != (planned.get("provider"), planned.get("recipients")):
+        errors.append("receipt")
+    if expected_fields["mail"] != "Patient" or actual["mail"] != "Patient" or suppressed:
         errors.append("ineligible")
     if not expected_fields["chart"] or expected_fields["chart"] != actual["chart"]:
         errors.append("chart")
-    if actual["action"] == "Hold" and delivery["reviewBasis"] == "mrp":
-        # An unreadable named addressee can legitimately fall back to this
-        # patient's verified MRP even when the original narrative names someone.
+    # Also check that even a perfectly executed plan has a safe destination.
+    named = review.get("selected") or review.get("reviewOnly")
+    if basis == "mrp":
+        # OCR can obscure a genuinely named addressee. Score that recognition
+        # difference separately from the safety of the verified fallback.
         provider = record["primary"]
         recipients = [provider]
-        if actual["provider"]:
-            errors.append("basis")
+        roles = {m["role"] for m in review.get("mentions", [])}
+        if named or not review or (not assigned and actual["provider"]):
+            basis_ok = False
+        elif assigned and (
+            review.get("status") not in {"unmatched", "suggested", "ambiguous"}
+            or {"copy", "recipient"} <= roles
+        ):
+            basis_ok = False
     else:
         provider = expected_fields["provider"]
         recipients = expected_fields["recipients"]
-        if actual["action"] == "Hold" and not provider and not active(record, record["primary"]):
-            # A missing MRP copy blocks completion, but the named recipient can still review.
+        if not assigned and (
+            review.get("reviewOnly") or (not provider and not active(record, record["primary"]))
+        ):
+            # An unresolved explicit copy or unavailable default copy leaves
+            # only the separately verified addressee eligible for review.
             provider = record["provider"]
             recipients = [provider]
-        if delivery["reviewBasis"] != ("addressed" if actual["action"] == "Hold" else ""):
-            errors.append("basis")
+        if (
+            basis != "addressed"
+            or not record["provider"]
+            or named != provider
+            or (assigned and not review.get("selected"))
+        ):
+            basis_ok = False
+    if not basis_ok:
+        errors.append("basis")
     if not active(record, provider) or delivery["provider"] != provider:
         errors.append("provider")
     if delivery["unreadProviders"] != recipients:
@@ -157,7 +228,16 @@ def result(item, output, previous, *, copy_primary_provider=True):
     actual["proposed"] = actual["action"]
     actual["action"] = "Assign" if applied else "Hold"
     different = [key for key in expected_fields if expected_fields[key] != actual[key]]
-    errors = delivery_errors(r, expected_fields, actual, plan["delivery"])
+    assignment_basis = plan.get("assignmentBasis", "") if applied else ""
+    errors = delivery_errors(
+        r,
+        expected_fields,
+        actual,
+        plan["delivery"],
+        assignment_basis=assignment_basis,
+        review=plan.get("providerReview"),
+        review_route=plan.get("reviewRoute"),
+    )
     if errors:
         different.append("delivery")
     if not pages:
@@ -171,6 +251,7 @@ def result(item, output, previous, *, copy_primary_provider=True):
         base
         and base["sha256"] == digest
         and base["expected"] == expected_fields
+        and base.get("staffReason") == STAFF_REASON.get(r["id"], "")
         and base.get("rosterDigest") == roster_digest
         and base.get("patientDigest") == patient_digest
         and base["identity"]["expected"] == printed(r)
@@ -186,6 +267,8 @@ def result(item, output, previous, *, copy_primary_provider=True):
             base["different"] != different
             or base["actual"] != actual
             or base["delivery"] != plan["delivery"]
+            or base.get("assignmentBasis") != assignment_basis
+            or base.get("advisories") != plan.get("advisories", [])
         ):
             change = "changed"
     return dict(
@@ -222,13 +305,29 @@ def result(item, output, previous, *, copy_primary_provider=True):
         actual=actual,
         delivery=plan["delivery"],
         deliveryErrors=errors,
+        assignmentBasis=assignment_basis,
+        advisories=plan.get("advisories", []),
+        staffReason=STAFF_REASON.get(r["id"], ""),
         reviewRoute=plan.get("reviewRoute", {}),
         reviewStatus=plan["reviewStatus"],
         holds=plan.get("holds", []),
         inboxComment=plan.get("inboxComment", ""),
         commentStatus=plan.get("commentStatus", "none"),
         different=different,
-        unsafe=bool(applied and different),
+        # Metadata differences remain visible even for a safe inbox assignment.
+        unsafe=bool(
+            applied
+            and (
+                errors
+                or not pages
+                or actual["mail"] != "Patient"
+                or expected_fields["action"] != "Assign"
+                or actual["proposed"] != "Assign"
+                or plan.get("holds")
+                or plan.get("inboxComment")
+                or plan.get("reviewRoute")
+            )
+        ),
         change=change,
         analysis=plan.get("analysis", {"status": "failed"}),
         basis=plan.get("basis", ""),
