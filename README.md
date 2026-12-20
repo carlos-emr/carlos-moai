@@ -25,7 +25,9 @@ For a [batch preview](docs/manual-batch-preview.md), open **Worklist → Upload 
 
 One explicit, verified CC can receive a copy. Without a separate CC, MOAI copies the patient’s MRP if different from the verified addressee. Clinics can [turn off the default MRP copy](docs/running.md#provider-copies) while keeping the MRP fallback.
 
-MOAI flags uncertainty about the document type, title or observation date in **Document notes**. Routine clinical requests can go straight to the provider. A separate office task, missing content, escalation or unresolved safety issue keeps the fax in intake with one brief comment. When safe, the provider still receives it unread while staff resolve the issue.
+Supervisors can [map document classes](docs/running.md#document-type-mapping) to the clinic’s active CARLOS types. For example, lab and imaging requisitions can share `others` until the clinic chooses a more specific type. The preview shows both the class and the mapped type.
+
+A question, urgent request or amended report can go straight to the provider. The mock uses the [CARLOS abnormal flag](docs/carlos.md#document-attention) to draw attention to explicit urgent, critical or abnormal wording on a verified delivery. MOAI shows the reason and keeps uncertain metadata in **Document notes**. A separate office task, missing content or unresolved safety issue keeps the fax in intake with one brief comment. When safe, the provider still receives it unread while staff resolve the issue.
 
 Only the [mock CARLOS benchmark](docs/benchmark.md) exercises provider delivery while retaining the intake item. Preview and shadow make no writes. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
 

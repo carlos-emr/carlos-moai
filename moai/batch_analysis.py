@@ -14,7 +14,7 @@ from django.conf import settings
 
 from . import __version__, identity, inference, pipeline
 from .inbox import review_comment
-from .models import Category
+from .models import Category, Policy
 
 ROOT = Path(__file__).resolve().parent.parent / "examples" / "mock-clinic"
 SAMPLES = {
@@ -96,6 +96,7 @@ def snapshot(clinic="documents"):
         "label": CLINICS.get(clinic, "Documents only"),
         "version": PACK_HASH[:10] if clinic != "documents" else "",
         "copy_mrp": settings.COPY_MRP,
+        "type_map": Policy.mappings(),
         "categories": {
             c.key: {"label": c.label, "native": c.native, "terms": c.terms}
             for c in Category.objects.filter(enabled=True)
@@ -114,7 +115,7 @@ def model_version():
         raise AnalysisError("Batch preview requires local E5 or rules-only processing.")
     ocr = "enhanced" if os.environ.get("MOAI_OCR_MODELS") else "standard"
     mode, pages = inference.excerpt_settings()
-    return f"{__version__}/inbox-v2/{engine}/{ocr}/{mode}/{pages}"
+    return f"{__version__}/inbox-v3/{engine}/{ocr}/{mode}/{pages}"
 
 
 class MockDirectory:
@@ -198,7 +199,7 @@ def analyze(pages, digest, config, *, duplicate=False):
     directory, label, known, changed = _directory(digest, config)
     model_version()
     model = inference.configured() if os.environ.get("MOAI_E5_MODELS") else None
-    facts = pipeline.assess(pages, config["categories"], model)
+    facts = pipeline.assess(pages, config["categories"], model, type_map=config.get("type_map"))
     analysis = facts["analysis"]
     if analysis["status"] == "failed" or analysis.get("recheck", {}).get("status") == "failed":
         raise AnalysisError("Local classification failed. Check the worker and retry.")
@@ -254,6 +255,10 @@ def analyze(pages, digest, config, *, duplicate=False):
         "mail": plan["mail"],
         "category": plan["category"],
         "type": plan["type"],
+        "documentClass": plan.get("documentClass", ""),
+        "classLabel": plan.get("classLabel", ""),
+        "attention": plan.get("attention", ""),
+        "markAbnormal": plan["markAbnormal"] and outcome in ("assign", "review"),
         "title": _mask(plan["title"]),
         "date": plan["date"],
         "chart": plan["chart"],

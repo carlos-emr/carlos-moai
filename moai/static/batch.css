@@ -71,7 +71,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 #outcomes strong { color:var(--ink); font-size:29px; font-variant-numeric:tabular-nums; letter-spacing:-.03em; font-weight:620; line-height:1.2 }
 #outcomes > div:first-child strong { color:var(--green) }
 .batch-page .between.batch-review { margin:0; font-size:14px }
-#batch-filters { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; scroll-margin-top:12px }
+#batch-filters { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; scroll-margin-top:12px }
 #batch-filters label { margin-top:0 }
 #batch-filters select { text-overflow:ellipsis }
 .batch-hint { margin:15px 0 12px; font-size:13px }
@@ -102,7 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 @media(max-width:1100px){
   .batch-table td,.batch-table th { padding-inline:10px }
   .batch-page .pad { padding:18px }
-  #batch-filters { gap:8px }
+  #batch-filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
   #batch-filters select { padding-inline:7px; font-size:13px }
 }
 @media(max-width:780px) {
@@ -135,7 +135,7 @@ SPDX-License-Identifier: AGPL-3.0-only
   .batch-table td:first-child a,.batch-table td:first-child > span { display:block }
   .batch-table td::before { display:block; font-size:12px; color:var(--muted); margin-bottom:2px; font-weight:600 }
   .batch-table td:nth-child(2)::before { content:"Processing" }
-  .batch-table td:nth-child(3)::before { content:"Type" }
+  .batch-table td:nth-child(3)::before { content:"MOAI class" }
   .batch-table td:nth-child(4)::before { content:"Patient" }
   .batch-table td:nth-child(5)::before { content:"Proposal" }
   .batch-table td:nth-child(6) { grid-column:span 2 }

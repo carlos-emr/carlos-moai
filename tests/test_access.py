@@ -10,8 +10,8 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
 
-from moai import ledger, workflow
-from moai.models import Category, Document, Filing, SimulatedEffect, Work
+from moai import batch_analysis, document_types, ledger, workflow
+from moai.models import Category, Document, Filing, Policy, SimulatedEffect, Work
 
 
 class Access(TestCase):
@@ -168,6 +168,51 @@ class Access(TestCase):
         doc = self.sample()
         with self.assertRaises(ledger.Conflict):
             ledger.reserve(doc, self.user, session_expiry=timezone.now() - timedelta(seconds=1))
+
+    def test_mapping_update_freezes_old_documents_and_invalidates_approval(self):
+        doc = self.sample()
+        ledger.reserve(doc, self.user)
+        before = batch_analysis.snapshot()
+        category = Category.objects.create(
+            key="orders", label="Orders", native="Req", guidance="Lab and imaging orders"
+        )
+        epoch = ledger.binding().control_epoch
+        form = {
+            **{kind: "auto:" for kind in document_types.CLASSES},
+            "command": "mappings",
+            "epoch": epoch,
+            "fallback": "others",
+            "referral": "-",
+            "requisition": "orders",
+            "imaging_request": "orders",
+        }
+        self.assertContains(self.client.get("/setup/"), "Document type mapping")
+        self.client.post("/setup/", dict(form, requisition="unknown"))
+        self.assertEqual(Policy.mappings(), {})
+        self.assertEqual(ledger.binding().control_epoch, epoch)
+        self.assertEqual(self.client.post("/setup/", form).status_code, 302)
+        current = batch_analysis.snapshot()
+        self.assertEqual(
+            current["type_map"],
+            dict(fallback="others", referral="", requisition="orders", imaging_request="orders"),
+        )
+        self.assertEqual(doc.snapshot["type_map"], {})
+        self.assertEqual(before["type_map"], {})
+        self.assertTrue(ledger.binding().stopped)
+        self.assertFalse(ledger.next_dispatch())
+        stale = self.client.post("/setup/", dict(form, fallback="-"), follow=True)
+        self.assertContains(stale, "Settings have changed. Refresh first.")
+        self.assertEqual(current["type_map"], Policy.mappings())
+        ledger.controls("assisted", self.user)
+        self.assertEqual(current["type_map"], Policy.mappings())
+        category.enabled = False
+        category.save()
+        self.assertContains(self.client.get("/setup/"), "previous target is disabled")
+        invalid = dict(form, epoch=ledger.binding().control_epoch, fallback="-")
+        self.client.post("/setup/", invalid)
+        self.assertEqual(current["type_map"], Policy.mappings())
+        self.assertNotIn("orders", batch_analysis.snapshot()["categories"])
+        self.assertEqual(current["categories"]["orders"]["native"], "Req")
 
     def test_type_changed_after_approval(self):
         doc = self.sample()

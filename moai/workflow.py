@@ -21,7 +21,7 @@ from . import identity as patient_identity
 from . import inference, ledger, pipeline, skills
 from .adapters import simulator
 from .inbox import review_comment
-from .models import Category, Document, Observation, Prediction, Review, Work
+from .models import Category, Document, Observation, Policy, Prediction, Review, Work
 
 Conflict = ledger.Conflict
 MODES = ("preview", "shadow")
@@ -84,6 +84,7 @@ def enqueue(
             doc.snapshot = {
                 **(metadata or {}),
                 "epoch": auth.control_epoch,
+                "type_map": Policy.mappings(),
                 "categories": {
                     c.key: {"label": c.label, "native": c.native, "terms": c.terms}
                     for c in Category.objects.filter(enabled=True)
@@ -150,7 +151,12 @@ def extract(doc, path):
             recipients=simulator.recipients(),
         )
     else:
-        facts = pipeline.assess(pages, doc.snapshot["categories"], inference.configured())
+        facts = pipeline.assess(
+            pages,
+            doc.snapshot["categories"],
+            inference.configured(),
+            type_map=doc.snapshot.get("type_map"),
+        )
         # A shadow reviewer gets the same pre-seal step for every imported
         # document, so the presence of a button cannot reveal a patient hint.
         directory_step = (

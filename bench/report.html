@@ -41,6 +41,9 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <p id="delivery"></p>
 <p id="destinations"></p>
 <small id="advice"></small>
+<h2>Document classes and inbox flags</h2>
+<p id="classes"></p><p id="attention"></p>
+<small>A class identifies the request or document. The clinic chooses its CARLOS type. An explicit urgency, critical result or abnormal label can set the abnormal flag on verified unread delivery. This is an attention signal only.</small>
 <div class="line"><h2>Performance by group</h2><select aria-label="Group results by" id="group"><option value="profile">Scan quality</option><option value="category">Expected document type</option><option value="mail">Expected mail class</option><option value="group">Collection</option><option value="language">Language</option><option value="province">Province or territory</option></select></div>
 <div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Patient match</th><th>Provider</th><th>Recipients</th><th>Assign / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
 <small>Each percentage measures exact field agreement, including expected blanks. The mock receipt determines intake status. A permitted MRP fallback can differ from the printed destination. Timings exclude PDF generation.</small>
@@ -71,9 +74,10 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <p id="comments" hidden></p>
 <p id="readings" hidden></p>
 <div class="filters">
-<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="advised">Assigned with advisories</option><option value="metadata">Assigned with type or date differences</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock assignment</option><option value="miss">Missed assignment</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Field difference</option><option value="exact">All fields match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="attention">Attention detected</option><option value="abnormal">Flagged in inbox</option><option value="flagDiff">Attention or flag difference</option><option value="classDiff">Class difference</option><option value="mapped">Class mapped to others</option><option value="advised">Assigned with advisories</option><option value="metadata">Assigned with type or date differences</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock assignment</option><option value="miss">Missed assignment</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Field difference</option><option value="exact">All fields match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
 <select aria-label="Unread provider delivery" id="unread"><option value="">All delivery outcomes</option><option value="assigned">Delivered on assignment</option><option value="review">Staff hold with unread delivery</option><option value="undelivered">Undelivered patient fax</option><option value="misdelivered">Incorrect delivery</option><option value="mrp">All MRP fallbacks</option><option value="different-mrp">MRP instead of named addressee</option><option value="assigned-mrp">Assigned to MRP</option><option value="review-mrp">Staff hold with MRP delivery</option></select>
-<select aria-label="Expected patient type" id="patientType"><option value="">All document types</option></select>
+<select aria-label="MOAI class" id="documentClass" hidden><option value="">All MOAI classes</option></select>
+<select aria-label="Expected patient type" id="patientType"><option value="">All expected CARLOS types</option></select>
 <select aria-label="Quality" id="quality"><option value="">All scan qualities</option></select>
 <select aria-label="Collection" id="collection"><option value="">All collections</option></select>
 <select aria-label="Patient region" id="region" hidden><option value="">All regions</option><option value="ON">Ontario</option><option value="BC">British Columbia</option><option value="other">Other regions</option></select>
@@ -125,6 +129,8 @@ $('patientFilings').innerHTML=Object.entries(run.patientTypes).map(([key,s])=>{
 $('delivery').textContent=stats.assignments+' completed assignments · '+stats.review_deliveries+' retained for staff with unread delivery · '+stats.undelivered_patients+' undelivered patient faxes · '+stats.incorrect_deliveries+' incorrect deliveries · '+stats.unread_copies+' unread copies · '+stats.chart_writes+' chart writes · '+stats.acknowledgements+' acknowledgements'
 $('destinations').textContent='Of the correctly routed faxes, '+stats.assignment_basis.addressed+' went directly to the named recipient and '+stats.assignment_basis.mrp+' to the patient’s most responsible provider (MRP). Staff holds also delivered '+stats.review_basis.addressed+' to the named recipient and '+stats.review_basis.mrp+' to the MRP. In '+stats.mrp_instead_of_addressee+' cases the MRP differed from the named addressee in the answer key. Each fax counts once, regardless of copies.'
 $('advice').textContent='Of '+stats.assignments+' completed assignments, '+stats.assigned_with_advisories+' carried advisories and '+stats.assigned_metadata_differences+' had a type or date difference against the answer key. Advisories alone do not keep intake open.'
+$('classes').textContent=stats.class_correct+' of '+stats.class_expected+' independently labelled classes matched · '+stats.mapped_to_others+' specific classes mapped to others'
+$('attention').textContent=stats.attention_detected+' attention signals detected · '+stats.attention_expected+' expected · '+stats.attention_differences+' detection differences · '+stats.abnormal_flags+' inbox flags · '+stats.abnormal_differences+' flag differences'
 const rechecked=rows.filter(r=>r.analysis.recheck)
 const confirmed=r=>r.analysis.recheck?.status==='confirmed'
 if(stats.inbox_comments){
@@ -218,12 +224,20 @@ let page=0
 const hasAdvice=r=>r.actual.action==='Assign'&&r.advisories?.length
 const metadata=r=>r.actual.action==='Assign'&&r.different.some(k=>k==='category'||k==='date')
 const disagreement=r=>[...r.holds,...(r.advisories||[])].some(s=>s==='Classifier and report evidence disagree'||s==='Classifier and document heading disagree')
-const issue={all:r=>true,advised:hasAdvice,metadata,recheck:r=>r.analysis.recheck,confirmed,disagree:disagreement,triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='Assign'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
-function fields(s){return esc(s.category||'Unclassified')+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
+const issue={all:r=>true,attention:r=>Boolean(r.attention),abnormal:r=>r.delivery.abnormal,
+ flagDiff:r=>r.different.includes('attention')||r.different.includes('abnormal'),
+ classDiff:r=>r.different.includes('documentClass'),
+ mapped:r=>r.documentClass&&r.documentClass!=='others'&&r.actual.category==='others',
+ advised:hasAdvice,metadata,recheck:r=>r.analysis.recheck,confirmed,disagree:disagreement,triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='Assign'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
+function fields(s,kind){
+ const label=kind&&kind!==s.category?esc(kind)+'<small>CARLOS · '+esc(s.category||'Unmapped')+'</small>':esc(s.category||'Unclassified')
+ return label+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
 function detail(r){
  let body='<details><summary>Inspect</summary><div class="info">'
  const d=r.delivery
  body+='<p><b>'+(d.inIntake?'Retained in intake':'Intake completed')+'</b></p>'
+ if(r.documentClass||r.expectedClass)body+='<p><b>MOAI class</b> · '+esc(r.documentClass||'Unclassified')+' · Expected '+esc(r.expectedClass||'No class annotated')+' · CARLOS type '+esc(r.actual.category||'Unclassified')+'</p>'
+ if(r.attention||r.expectedAttention||d.abnormal)body+='<p><b>Attention</b> · '+esc(r.attention||'None')+' · Expected '+esc(r.expectedAttention||'None')+' · Inbox abnormal flag '+(d.abnormal?'set':'not set')+'</p>'
  if(r.staffReason)body+='<p><b>Expected staff task</b> · '+esc(r.staffReason)+'</p>'
  if(r.holds.length)body+='<p><b>Reasons to keep intake open</b> · '+esc(r.holds.join(' · '))+'</p>'
  if(r.advisories?.length)body+='<p><b>Advisories</b> · '+esc(r.advisories.join(' · '))+'</p>'
@@ -265,22 +279,25 @@ function render(){
    (r.deliveryBasis==='mrp'&&['assigned','review'].includes(r.deliveryOutcome)&&
     (unread==='mrp'||unread===r.deliveryOutcome+'-mrp'||
      (unread==='different-mrp'&&r.expectedProvider&&r.expectedProvider!==r.delivery.provider))))&&
+  (!$('documentClass').value||r.documentClass===$('documentClass').value)&&
   (!type||(r.expected.mail==='Patient'&&(r.expected.category||'unclassified')===type))&&
   (!$('quality').value||$('quality').value===r.profile)&&(!$('collection').value||$('collection').value===r.group)&&
   (!search||[r.id,r.province,r.title,r.language,r.scenario,r.expected.category,r.actual.category,r.expected.mail,r.actual.mail,
    r.providerCase,r.recipientName,r.expectedProvider,r.expectedCandidate,r.providerReview?.selected,
    r.identity?.expected.name,r.identity?.actual.name,r.identity?.expected.hin,r.identity?.actual.hin,
-   r.expected.chart,r.actual.chart,...(r.reviewCharts||[]),r.inboxComment,r.commentStatus,r.delivery.provider,...r.delivery.unreadProviders,r.reviewStatus,r.deliveryBasis,r.staffReason,...r.holds,...(r.advisories||[]),
+   r.expected.chart,r.actual.chart,...(r.reviewCharts||[]),r.inboxComment,r.commentStatus,r.delivery.provider,...r.delivery.unreadProviders,r.reviewStatus,r.deliveryBasis,r.staffReason,r.documentClass,r.attention,...r.holds,...(r.advisories||[]),
    ...(r.providerReview?.candidates||[]).map(c=>c.name+' '+c.providerNo)].join(' ').toLowerCase().includes(search)))
  const pages=Math.max(1,Math.ceil(filtered.length/25))
  $('found').textContent=filtered.length+' of '+count+' PDFs'
- $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual)+'<small class="'+(r.deliveryOutcome==='misdelivered'?'bad':'')+'">'+esc([deliveryLabels[r.deliveryOutcome],basisLabels[r.deliveryBasis]].filter(Boolean).join(' · '))+'</small></td><td><span class="'+(r.different.length?'warn':'')+'">'+outcome(r)+'</span><small>'+esc(r.different.join(', '))+'</small>'+(identityDiff(r.identity)?'<small class="bad">Identity differs</small>':'')+'<small>'+esc([hasAdvice(r)?'Advisories':'',r.change].filter(Boolean).join(' · '))+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
+ $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual,r.documentClass)+'<small class="'+(r.deliveryOutcome==='misdelivered'?'bad':'')+'">'+esc([deliveryLabels[r.deliveryOutcome],basisLabels[r.deliveryBasis]].filter(Boolean).join(' · '))+'</small></td><td><span class="'+(r.different.length?'warn':'')+'">'+outcome(r)+'</span><small>'+esc(r.different.join(', '))+'</small>'+(identityDiff(r.identity)?'<small class="bad">Identity differs</small>':'')+'<small>'+esc([hasAdvice(r)?'Advisories':'',r.change].filter(Boolean).join(' · '))+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
  $('page').textContent=(page+1)+' of '+pages
  $('next').disabled=page+1>=pages
  $('prev').disabled=page===0
 }
 for (const [id,field] of [['collection','group'],['quality','profile']]) for (const v of unique(rows,field)) $(id).add(new Option(v,v))
-const filters=['patientType','quality','collection','identity','region','issue','routing','size','unread']
+for(const value of unique(rows,'documentClass').filter(Boolean)) $('documentClass').add(new Option(value.replaceAll('_',' '),value))
+$('documentClass').hidden=$('documentClass').options.length===1
+const filters=['documentClass','patientType','quality','collection','identity','region','issue','routing','size','unread']
 for (const id of ['find',...filters]) $(id).oninput=()=>{page=0;render()}
 $('group').onchange=groups
 $('reset').onclick=()=>{$('find').value='';for(let k of filters)$(k).selectedIndex=0;page=0;render()}

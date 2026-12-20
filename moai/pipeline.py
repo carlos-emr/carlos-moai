@@ -5,12 +5,19 @@
 
 import re
 
-from . import dates, identity, inference, mail, providers, purpose, recheck, skills
-
-PRIORITY = re.compile(
-    r"\b(?:before (?:the )?next (?:dose|medication round)|avant la prochaine (?:dose|prise)|"
-    r"urgent\w*|stat|critical|recall|incomplete assessment|corrected|amended|cancelled|addendum|preliminary|preliminaire|corrige\w*|critique|annule\w*|exception notice|rejected|specimen unsuitable|clotted sample|panic value)\b"
+from . import (
+    attention,
+    dates,
+    document_types,
+    identity,
+    inference,
+    mail,
+    providers,
+    purpose,
+    recheck,
+    skills,
 )
+
 PAGE = re.compile(r"(?i)\bpage\s+(\d+)\s*(?:/|of|sur)\s*(\d+)\b")
 PENDING = re.compile(
     r"\b(?:(?:results?|report|interpretation|diagnosis|status)[\s:.-]+"
@@ -33,14 +40,6 @@ def inspect_packet(pages):
             holds.append("Blank or unreadable page")
         if "MOAI/1" in p["text"]:
             holds.append("Verify embedded metadata against the original")
-        if PRIORITY.search(
-            re.sub(
-                r"\[\s*\]\s*urgent\b|\bcritical view of safety\b|\bcorrected visual acuity\b",
-                "",
-                body,
-            )
-        ):
-            holds.append("Check priority or changed report")
         if PENDING.search(body):
             holds.append("Check for an outstanding report or result")
         if re.search(
@@ -90,9 +89,10 @@ def date_checks(facts, pages):
     facts["checkedDates"] = confirmed
 
 
-def assess(pages, categories, model=None):
+def assess(pages, categories, model=None, *, type_map=None):
     """Extract evidence without consulting an EMR, answer key or filing policy."""
     holds = inspect_packet(pages)
+    signal_kind, marker, changed = attention.detect(pages)
     route, signal = mail.triage(pages)
     if "Blank or unreadable page" in holds:
         route = "Uncertain"
@@ -100,8 +100,7 @@ def assess(pages, categories, model=None):
     # never infer that a numbered but incomplete transmission is just junk.
     fax_packet = len(pages) > 1 or re.search(r"(?i)\b(?:fax|télécopie|page)\b", pages[0]["text"])
     if route == "Junk" and (
-        "Check priority or changed report" in holds
-        or (fax_packet and "Missing or unreadable page sequence" in holds)
+        signal_kind or changed or (fax_packet and "Missing or unreadable page sequence" in holds)
     ):
         route = "Uncertain"
     if route != "Patient":
@@ -143,6 +142,14 @@ def assess(pages, categories, model=None):
     analysis = inference.predict(pages, model)
     facts = purpose.resolve(pages, categories, analysis)
     facts["holds"] = holds + facts["holds"]
+    if changed:
+        facts["holds"].append(attention.CHANGE_NOTE)
+    facts["attention"] = signal_kind
+    if marker:
+        page, phrase = marker
+        facts["evidence"].append(
+            dict(page=page, field="Attention", text=phrase, method=pages[page - 1]["method"])
+        )
     identity.extract(pages, facts, inference.cover)
     facts["providerMentions"] = providers.extract(pages, inference.cover)
     if not providers.has_destination(facts["providerMentions"]):
@@ -157,6 +164,7 @@ def assess(pages, categories, model=None):
         facts["holds"].append("Classifier and report evidence disagree")
     if analysis.get("recheck", {}).get("status") == "failed":
         facts["holds"].append("Local classification unavailable. Check the original")
+    document_types.apply(pages, facts, categories, type_map or {})
     return facts
 
 
@@ -175,6 +183,8 @@ ADVISORY_REASONS = {
     "No confirmed completed report structure",
     "Review request separately from a completed report",
     purpose.CLINICAL_REQUEST,
+    attention.CHANGE_NOTE,
+    document_types.UNMAPPED,
 }
 
 
@@ -284,4 +294,9 @@ def resolve(facts, directory=None):
             # Only the outstanding staff task requires a hold. The patient's
             # MRP already covers delivery, even without a named addressee.
             plan["holds"] = [h for h in plan["holds"] if h != "No verified recipient list"]
+    # Only a verified delivery can request setting the document flag. Omission
+    # means leave the CARLOS value alone, including an existing positive flag.
+    plan["markAbnormal"] = bool(
+        plan.get("attention") and (plan["action"] == "Assign" or plan.get("reviewRoute"))
+    )
     return plan

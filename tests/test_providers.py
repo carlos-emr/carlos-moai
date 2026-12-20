@@ -223,8 +223,11 @@ class ProviderReview(SimpleTestCase):
         client = directory()
         client.provider_directory.return_value = ROSTER, "102"
         report = REPORT.replace("Copy to D1", "To: É. Roy").replace("2026-04-15", "---")
+        urgent = analyze(packet(report + "\nCritical result"), client=client)
+        self.assertTrue(urgent["markAbnormal"])
+        self.assertEqual((urgent["action"], urgent["recipients"]), ("Assign", ["102"]))
+        self.assertFalse(review_comment(urgent))
         for issue, expected in (
-            ("Critical result", "priority"),
             ("Please call the patient.", "staff action"),
             ("Missing attachment", "attachments"),
         ):
@@ -256,7 +259,7 @@ class ProviderReview(SimpleTestCase):
         client.provider_directory.return_value = ROSTER, "23"
         letter = REPORT.replace("D1", "Dr. Kate Patel")
         for held in [
-            letter + "\nCritical result",
+            letter + "\nCritical result\nMissing attachment",
             letter + "\nPlease call the patient.",
             letter + "\nAttachment incomplete.",
         ]:
@@ -273,7 +276,9 @@ class ProviderReview(SimpleTestCase):
             )
         client.copy_primary_provider = False
         result = analyze(packet(letter + "\nUrgent"), client=client)
-        self.assertEqual(result["reviewRoute"]["recipients"], ["82"])
+        self.assertEqual(result["recipients"], ["82"])
+        self.assertTrue(result["markAbnormal"])
+        self.assertNotIn("reviewRoute", result)
         self.assertNotIn("reviewRoute", analyze(packet(letter), client=client))
         client.copy_primary_provider = True
         client.provider_directory.return_value = ROSTER, ""

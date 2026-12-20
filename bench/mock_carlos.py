@@ -43,6 +43,8 @@ class MockCarlos:
         self.provider = ""
         self.unread_providers = []
         self.acknowledged = False
+        self.abnormal = False
+        self.document_type = ""
         self.receipts = {}
         self.comments = []
         self.subject = {}
@@ -121,11 +123,32 @@ class MockCarlos:
             return None
         return dict(provider=provider, recipients=sorted(destinations), basis="addressed")
 
+    def _valid_metadata(self, plan):
+        """Only an enabled native type and a positive, supported attention signal."""
+        attention = plan.get("attention", "")
+        if attention not in ("", "urgent", "critical", "abnormal"):
+            return False
+        if plan.get("markAbnormal", False) is not bool(attention):
+            return False
+        if not plan.get("category"):
+            return not plan.get("type")
+        return plan["category"] in self.list_types() and CATEGORIES[plan["category"]][
+            "native"
+        ] == plan.get("type")
+
+    def _tag_document(self, plan):
+        # No signal can clear a flag already set in the EMR.
+        if plan.get("markAbnormal"):
+            self.abnormal = True
+        if plan.get("type"):
+            self.document_type = plan["type"]
+
     def _valid_review_route(self, plan):
         chart = plan.get("chart")
         return (
             plan.get("mail") == "Patient"
             and plan.get("holds")
+            and self._valid_metadata(plan)
             and self.complete_domain
             and not self.received_before
             and chart in self.charts
@@ -143,6 +166,8 @@ class MockCarlos:
         if plan is not None and review_comment(plan) != text:
             return False
         route = (plan or {}).get("reviewRoute", {})
+        if (plan or {}).get("markAbnormal") and not route:
+            return False
         if self.review_note:
             return (
                 self.review_revision == version
@@ -156,6 +181,7 @@ class MockCarlos:
         if route:
             if not self._valid_review_route(plan):
                 return False
+            self._tag_document(plan)
             self.review_route = deepcopy(route)
             self.provider = route["provider"]
             self.unread_providers = route["recipients"].copy()
@@ -170,6 +196,8 @@ class MockCarlos:
         return dict(
             provider=self.provider,
             reviewBasis=self.review_route.get("basis", ""),
+            abnormal=self.abnormal,
+            type=self.document_type,
             unreadProviders=self.unread_providers.copy(),
             chartOwners=self.owners.copy(),
             acknowledged=self.acknowledged,
@@ -192,13 +220,7 @@ class MockCarlos:
             and not self.received_before
             and self.complete_domain
             and ready_to_assign(plan, inbox_only=True)
-            and (
-                not plan["category"]
-                or (
-                    plan["category"] in self.list_types()
-                    and CATEGORIES[plan["category"]]["native"] == plan["type"]
-                )
-            )
+            and self._valid_metadata(plan)
             # Emulate the server's permissions. Only the scorer knows the
             # intended recipient, so a wrong but valid route remains visible.
             and plan["chart"] in self.charts
@@ -211,6 +233,7 @@ class MockCarlos:
         verified = self._verified_route(plan)
         if not verified or verified["basis"] != plan["assignmentBasis"]:
             return None
+        self._tag_document(plan)
         self.provider = plan["provider"]
         self.unread_providers = plan["recipients"].copy()
         self.in_intake = False

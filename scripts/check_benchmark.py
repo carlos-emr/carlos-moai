@@ -18,7 +18,8 @@ result = json.loads((root / "results.json").read_text())
 summary = json.loads((root / "summary.json").read_text())
 rows = result["rows"]
 # Keep verification of pre-assignment and earlier inbox reports reproducible.
-independent_assignment = result["version"] == "ca-fax-6"
+mapped_types = result["version"] == "ca-fax-7"
+independent_assignment = mapped_types or result["version"] == "ca-fax-6"
 retained_delivery = independent_assignment or result["version"] == "ca-fax-5"
 assignment = retained_delivery or result["version"] == "ca-fax-4"
 success, metric = ("Assign", "assignments") if assignment else ("File", "filings")
@@ -67,6 +68,28 @@ if assignment:
 assert len(rows) == summary["pdfs"] == len({r["id"] for r in rows})
 assert len({r["source"] for r in rows}) == summary["cases"]
 assert summary["decoder_errors"] == 0
+if mapped_types:
+    labelled = [r for r in rows if r["expectedClass"]]
+    assert len(labelled) == summary["class_expected"]
+    assert summary["class_correct"] == sum(
+        r["expectedClass"] == r["documentClass"] for r in labelled
+    )
+    assert summary["attention_expected"] == sum(bool(r["expectedAttention"]) for r in rows)
+    assert summary["attention_detected"] == sum(bool(r["attention"]) for r in rows)
+    assert summary["attention_differences"] == sum(
+        r["attention"] != r["expectedAttention"] for r in rows
+    )
+    assert summary["abnormal_flags"] == sum(r["delivery"]["abnormal"] for r in rows)
+    assert summary["abnormal_differences"] == sum(
+        r["delivery"]["abnormal"]
+        != bool(r["expectedAttention"] and r["delivery"]["unreadProviders"])
+        for r in rows
+    )
+    for r in rows:
+        receipt = r["delivery"]
+        assert receipt["abnormal"] is bool(r["attention"] and receipt["unreadProviders"])
+        assert receipt["type"] == (r["actual"]["category"] if receipt["unreadProviders"] else "")
+
 if independent_assignment:
     assigned = [r for r in rows if r["actual"]["action"] == "Assign"]
     assert summary["incorrect_assignments"] == sum(r["unsafe"] for r in assigned)
@@ -221,6 +244,11 @@ if any("rosterSize" in row for row in rows):
             assert record["provider_selected"] == selected
             assert record["provider_expected"] == target
             if independent_assignment:
+                if mapped_types:
+                    assert record["document_class"] == row["documentClass"]
+                    assert record["attention_detected"] == row["attention"]
+                    assert record["delivered_type"] == row["delivery"]["type"]
+                    assert record["abnormal"] == str(row["delivery"]["abnormal"])
                 assert record["assignment_basis"] == row["assignmentBasis"]
                 assert record["expected_staff_reason"] == row["staffReason"]
                 assert record["advisories"] == " / ".join(row["advisories"])
@@ -341,6 +369,22 @@ with sync_playwright() as p:
             ("triage", summary["model_status"].get("skipped", 0)),
             ("disagree", summary["model_disagreements"]),
         ]
+        if mapped_types:
+            filters.extend(
+                [
+                    ("attention", summary["attention_detected"]),
+                    ("abnormal", summary["abnormal_flags"]),
+                    ("mapped", summary["mapped_to_others"]),
+                    ("classDiff", summary["class_expected"] - summary["class_correct"]),
+                    (
+                        "flagDiff",
+                        sum(
+                            bool({"attention", "abnormal"}.intersection(r["different"]))
+                            for r in rows
+                        ),
+                    ),
+                ]
+            )
         if independent_assignment:
             filters.extend(
                 [
@@ -366,6 +410,11 @@ with sync_playwright() as p:
                 if key == "advised":
                     assert "Advisories" in page.locator("details[open]").first.inner_text()
     page.click("#reset")
+    if mapped_types:
+        for kind, total in Counter(r["documentClass"] for r in rows if r["documentClass"]).items():
+            page.select_option("#documentClass", kind)
+            assert page.locator("#found").inner_text() == f"{total} of {len(rows)} PDFs"
+        page.click("#reset")
     if identity:
         assert page.locator("#regions tr").count() == len(regions) + 1
         for key, stats in regions.items():

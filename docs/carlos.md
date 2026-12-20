@@ -99,6 +99,16 @@ The read-only adapter fetches `GET /providerService/providers_json` for each aut
 
 Description length is limited to 255 Unicode code points after trimming. Check before submission and compare with the stored value. The clinic's HL7 and hospital report provider-linking setting does not add the MRP to scanned eDocuments. Include every intended DOC recipient explicitly.
 
+Keep the [MOAI class and native type](running.md#document-type-mapping) separate. Multiple classes can use the same active type. Preserve the class in MOAI and verify the exact native value on delivery.
+
+### Document attention
+
+Beta 11 exposes a Boolean [`abnormal` on a document](https://github.com/carlos-emr/carlos/blob/f335a459eea843355262659ba9b8b7093e692be2/src/main/java/io/github/carlos_emr/carlos/webserv/rest/to/model/DocumentTo1.java#L67). The [inbox query](https://github.com/carlos-emr/carlos/blob/f335a459eea843355262659ba9b8b7093e692be2/src/main/java/io/github/carlos_emr/carlos/commn/dao/InboxResultsDaoImpl.java#L244-L250) uses that field to filter documents. The [document row](https://github.com/carlos-emr/carlos/blob/f335a459eea843355262659ba9b8b7093e692be2/src/main/java/io/github/carlos_emr/carlos/commn/dao/InboxResultsDaoImpl.java#L626-L672) displays a positive flag in red and starts with a blank priority. We found no separate writable urgency field for an inbox document. Tickler priority belongs to a different operation.
+
+On a verified mock delivery, set `abnormal=true` for explicit urgent, critical or abnormal wording. The flag applies to the document shared by its recipients. Show the source reason in MOAI because urgency alone does not establish an abnormal clinical result. Preserve any existing positive flag. Verify the flag and type on readback, including when a separate staff task keeps intake open. A signal alone never creates a task, changes recipients or acknowledges the document.
+
+The connected pilot stays read-only. The presence of the field on the transfer object does not provide a safe update operation for an existing document. A live implementation needs a verified conditional assignment that preserves existing state. Never re-upload the original to set a flag.
+
 ## 4. Stock document operations
 
 **CAR-04.** Supply a known stored ID only from an authorized selection, handoff or confirmed document receipt. The mixed inbox view can contain unrelated report types with overlapping numeric IDs. Never derive a stored document ID by guessing from that list. Treat an interrupted, empty or invalid stream as a failed read. Compare the content fingerprint to the planned original where available.

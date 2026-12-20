@@ -63,11 +63,11 @@ For assignment, show the original page viewer beside the matched patient, availa
 
 **DOC-08 · Review comments.** When staff have a separate task or safety issue, leave the original in its current inbox. Preserve its chart links, existing recipients, read status, staff comments and intake membership. Add one short MOAI comment to the item when the adapter can do so safely. For example, “MOAI review needed. Check for missing pages.” An item that leaves intake after successful assignment receives no comment. A clinical hold keeps its review comment even after provider delivery. Possible junk and office correspondence remain with staff. A worklist filter never moves these items.
 
-Select the most important check from fixed instructions, putting priority and packet safety first. Keep names, identifiers, fax text and clinical details out of the comment. Show all reasons in the protected review view. Preview displays a suggestion. Shadow keeps it sealed until staff record the actual outcome. Neither mode writes to the EMR. See [review comments in CARLOS](carlos-driver.md#review-comments).
+Select the most important check from fixed instructions, putting packet safety first. Keep names, identifiers, fax text and clinical details out of the comment. Show all reasons in the protected review view. Preview displays a suggestion. Shadow keeps it sealed until staff record the actual outcome. Neither mode writes to the EMR. See [review comments in CARLOS](carlos-driver.md#review-comments).
 
 ## 4. Describe the submission
 
-**CAT-01.** Start with the first substantive page after cover sheets. Expand to a few pages for sparse or generic openings. Scan the entire packet for safety, including later identity changes, contradictory reports, date conflicts and urgent text. The [local processor](document-processing.md) records which pages the classifier received. Select one primary category by the document's purpose using the source's configured vocabulary. Distinguish a request for a service from its result. Prefer a final specialist report over a transmission cover letter. Show competing choices when the evidence is ambiguous. Display **Unclassified** when the purpose is unclear. This state has no target type. An otherwise eligible patient fax can still go to a provider for clinical review.
+**CAT-01.** Start with the first substantive page after cover sheets. Expand to a few pages for sparse or generic openings. Scan the entire packet for safety, including later identity changes, contradictory reports, date conflicts and urgent text. The [local processor](document-processing.md) records which pages the classifier received. Identify one primary class from the document’s purpose, then resolve its configured target type. Distinguish a request for a service from its result. Prefer a final specialist report over a transmission cover letter. Show competing choices when the evidence is ambiguous. Display **Unclassified** when the purpose is unclear. This state has no target type. An otherwise eligible patient fax can still go to a provider for clinical review.
 
 When a ranked suggestion conflicts with a single supported routine report, allow [one focused second reading](document-processing.md#when-a-report-gets-a-second-reading). Require completion evidence on the selected page and agreement with the existing report type. Preserve the first suggestion, alternatives, second reading and quoted evidence for review. An alternative's rank alone cannot authorize filing. All other holds remain in force.
 
@@ -75,7 +75,7 @@ Use the source and applicable category to select one authorized [document profil
 
 ### CARLOS defaults
 
-New CARLOS sites start with the [nine patient document types](../defaults/carlos/document-types.json). Each key initially maps to the identically spelled CARLOS value. Use the same vocabulary for extraction, structured tags, staff choices, shadow comparisons and live plans. The [adapter](carlos.md) checks the clinic's actual types. Other adapters supply their own defaults.
+New CARLOS sites start with the [nine patient document types](../defaults/carlos/document-types.json). Each key initially maps to the identically spelled CARLOS value. Use the same native vocabulary for structured tags, staff choices, shadow comparisons and live plans. Keep finer distinctions in the MOAI class. The [adapter](carlos.md) checks the clinic's actual types. Other adapters supply their own defaults.
 
 | Category key and CARLOS type | Identifying purpose | Example office title |
 | --- | --- | --- |
@@ -91,7 +91,9 @@ New CARLOS sites start with the [nine patient document types](../defaults/carlos
 
 ### Optional clinic categories
 
-Clinics can add distinctions such as the following through configuration. Enable each explicitly with a verified mapping before writing that type. Never change the category to `others` to bypass a missing mapping.
+MOAI recognizes referrals, diagnostic orders, imaging requisitions, hospital summaries, pharmacy correspondence, appointment letters, patient correspondence, laboratory exception notices and document transmittals separately. [Map each class](running.md#document-type-mapping) to an enabled clinic type or explicitly leave it unclassified. The automatic option uses a matching active key, then the configured default, initially `others`. Several classes may share a type. An explicit mapping to a disabled target stays unresolved. Unknown or conflicting purposes never acquire the default just to fill a field.
+
+The following examples illustrate additional local categories. A new local label does not create a type in CARLOS or establish report evidence.
 
 | Example key | Identifying purpose | Example office title |
 | --- | --- | --- |
@@ -141,7 +143,9 @@ For scans, preserve the original reading and page reference. Use [local rereads 
 
 **ROUTE-03.** The provider reviews the original in their inbox. Use `Assign` with `Provider inbox` for a completed transfer, or `Hold` with `Retained` while staff action is outstanding. Each approved recipient receives an unread entry for the same original. The matched chart reference is identity evidence only. Preserve chart ownership, existing routes, staff notes and clinical status. Assignment never signs, acknowledges or marks a document reviewed. A provider may later review and file it separately.
 
-**ROUTE-04 · Clinical holds.** A callback, booking, records request, signature or return requirement, missing pages or required escalation keeps intake open. Add one staff comment under DOC-08. Verify a unique patient and a safe route for unread provider review in parallel. Apply ROUTE-02. An unresolved CC blocks the extra copy. A separately verified addressee can still receive the review alone.
+**Inbox attention.** A clinical question, urgent wording or a report change alone follows the usual assignment route. Retain the page evidence. On verified mock delivery of an urgent, critical or explicitly abnormal document, set and verify the [CARLOS abnormal flag](carlos.md#document-attention). Preserve existing flags and keep the item unread. Never infer abnormality from clinical values.
+
+**ROUTE-04 · Clinical holds.** A callback, booking, records request, signature or return requirement, missing pages or outstanding results keeps intake open. Add one staff comment under DOC-08. Verify a unique patient and a safe route for unread provider review in parallel. Apply ROUTE-02. An unresolved CC blocks the extra copy. A separately verified addressee can still receive the review alone.
 
 When patient identity, a required provider or safe delivery cannot be established, escalate to staff. Do not route unsafe packets, duplicate or stale submissions, or unresolved prior operations. Office, junk and uncertain mail receive no automatic delivery. Only the mock supports provider delivery while retaining intake. Verify that intake remains open after the delivery and that a retry creates no extra comment or route.
 

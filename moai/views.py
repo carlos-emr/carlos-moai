@@ -22,7 +22,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import __version__, forms, ledger, shadow, workflow
 from .adapters import carlos
-from .models import Category, Filing, LoginLimit, Observation, Review
+from .models import Category, Filing, LoginLimit, Observation, Policy, Review
 
 
 def context(request):
@@ -397,6 +397,24 @@ def setup(request):
             client.check()
             catalog = client.list_types()
             ledger.audit("catalog.read", request.user)
+        elif cmd == "mappings":
+            with transaction.atomic():
+                row = ledger.binding()
+                if str(row.control_epoch) != request.POST.get("epoch"):
+                    raise ledger.Conflict("Settings have changed. Refresh first.")
+                mapping = forms.MappingForm(request.POST, current=Policy.mappings())
+                if not mapping.is_valid():
+                    messages.error(request, "Select an active type or leave the class unmapped.")
+                else:
+                    Policy.objects.update_or_create(pk=1, defaults={"type_map": mapping.mapping()})
+                    row.stopped = True
+                    row.control_epoch += 1
+                    row.save(update_fields=["stopped", "control_epoch"])
+                    ledger.audit("category.change", request.user)
+                    messages.success(
+                        request, "Mappings updated for new documents. Simulation paused."
+                    )
+            return redirect("setup")
         elif cmd == "type":
             existing = request.POST.get("existing")
             if existing and existing != request.POST.get("key"):
@@ -431,6 +449,7 @@ def setup(request):
         "setup.html",
         {
             "types": Category.objects.all(),
+            "mapping": forms.MappingForm(current=Policy.mappings()),
             "epoch": row.control_epoch,
             "catalog": catalog,
             "copy_mrp": settings.COPY_MRP,

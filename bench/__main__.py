@@ -59,6 +59,8 @@ def main():
     fingerprint = hashlib.sha256()
     for source in [
         "moai/skills.py",
+        "moai/document_types.py",
+        "moai/attention.py",
         "moai/mail.py",
         "moai/dates.py",
         "moai/region_ocr.py",

@@ -15,8 +15,8 @@ from .patients import directory
 from .render import FAX_PROFILES, PROFILES, make_case
 
 ROOT = Path(__file__).parent
-# Version 6 scores inbox handoff separately from document metadata.
-VERSION = "ca-fax-6"
+# Version 7 checks classification, native type mapping and attention separately.
+VERSION = "ca-fax-7"
 
 # Independent judgement of the fictional narratives. These labels stay in the
 # answer key, outside the PDFs, directory, mock, and prediction pipeline. The
@@ -24,8 +24,6 @@ VERSION = "ca-fax-6"
 # A routine prescription decision or a copy of another service's requisition
 # does not by itself give the receiving clinic a separate task.
 _STAFF_TASKS = {
-    "Escalate a critical result, recall or time-sensitive discrepancy": "img11 img16 lab17 rx24",
-    "Reconcile a corrected report or addendum": "con30 hos15 lab19 lab27 safe14",
     "Check missing, mixed or conflicting documents": "con28 hos28 off31 off32 rx03 rx15 safe08 safe18 com28",
     "Track an outstanding interpretation": "com26 com27",
     "Check privacy, consent, release or legal obligations": "com13 off13 off14 off15 off16 off17 off18 off19 off20 off28 off29 rx17 req17 req21",
@@ -35,6 +33,22 @@ _STAFF_TASKS = {
     "img25 img26 img27 img28",
 }
 STAFF_REASON = {code: reason for reason, cases in _STAFF_TASKS.items() for code in cases.split()}
+
+
+# Independent annotations. These do not enter the PDF, the model, or the mock.
+# The sample CARLOS catalog has no dedicated requisition or referral type.
+_CLASS_GROUPS = {
+    "referral": "con19 con20 con22",
+    "imaging_request": "img25 img26 img27 img28 safe17",
+    "requisition": " ".join(f"req{n:02}" for n in range(1, 27)),
+    "transmittal": "con28 hos28 off31 off32",
+    "lab_notice": "lab17",
+    "correspondence": "com07 com15 com21 con23 con26 off29",
+    "hospital": "hos14",
+    "photo": "com27",
+}
+EXPECTED_CLASS = {code: kind for kind, codes in _CLASS_GROUPS.items() for code in codes.split()}
+EXPECTED_ATTENTION = {"img11": "critical", "rx24": "urgent"}
 
 
 def corpus():
@@ -97,6 +111,8 @@ def active(record, provider):
 def expected(r, *, copy_primary_provider=True):
     fault = r.get("scenario", "")
     cat = r["category"]
+    if r["id"] in EXPECTED_CLASS and EXPECTED_CLASS[r["id"]] != "photo":
+        cat = "others"
     mail = r.get("mail", "Patient")
     clinical = mail == "Patient"
     day = r["observed"] if r.get("date", True) and fault != "conflicting-date" and clinical else ""
@@ -238,6 +254,18 @@ def result(item, output, previous, *, copy_primary_provider=True):
         review=plan.get("providerReview"),
         review_route=plan.get("reviewRoute"),
     )
+    delivery = plan["delivery"]
+    sent = bool(delivery["unreadProviders"])
+    expected_class = EXPECTED_CLASS.get(r["id"], "")
+    attention = EXPECTED_ATTENTION.get(r["id"], "")
+    if expected_class and plan.get("documentClass") != expected_class:
+        different.append("documentClass")
+    if plan.get("attention", "") != attention:
+        different.append("attention")
+    if delivery.get("abnormal", False) is not bool(sent and attention):
+        different.append("abnormal")
+    if delivery.get("abnormal", False) is not bool(sent and plan.get("markAbnormal")):
+        errors.append("flag")
     if errors:
         different.append("delivery")
     if not pages:
@@ -251,6 +279,8 @@ def result(item, output, previous, *, copy_primary_provider=True):
         base
         and base["sha256"] == digest
         and base["expected"] == expected_fields
+        and base.get("expectedClass", "") == expected_class
+        and base.get("expectedAttention", "") == attention
         and base.get("staffReason") == STAFF_REASON.get(r["id"], "")
         and base.get("rosterDigest") == roster_digest
         and base.get("patientDigest") == patient_digest
@@ -267,6 +297,8 @@ def result(item, output, previous, *, copy_primary_provider=True):
             base["different"] != different
             or base["actual"] != actual
             or base["delivery"] != plan["delivery"]
+            or base.get("documentClass") != plan.get("documentClass", "")
+            or base.get("attention") != plan.get("attention", "")
             or base.get("assignmentBasis") != assignment_basis
             or base.get("advisories") != plan.get("advisories", [])
         ):
@@ -302,6 +334,10 @@ def result(item, output, previous, *, copy_primary_provider=True):
         pages=len(pages),
         ocr=sum(page["method"] == "OCR" for page in pages),
         expected=expected_fields,
+        expectedClass=expected_class,
+        documentClass=plan.get("documentClass", ""),
+        expectedAttention=attention,
+        attention=plan.get("attention", ""),
         actual=actual,
         delivery=plan["delivery"],
         deliveryErrors=errors,

@@ -118,6 +118,8 @@ def run(item, *, cases=None, decoded=None, copy_primary_provider=True):
             provider=expected_route.get("provider", ""),
             reviewBasis=review_route.get("basis", "") if comment_status == "added" else "",
             unreadProviders=expected_route.get("recipients", []),
+            abnormal=bool(expected_route and prediction.get("markAbnormal")),
+            type=prediction.get("type", "") if expected_route else "",
             chartOwners=[],
             acknowledged=False,
             inIntake=not assigned,

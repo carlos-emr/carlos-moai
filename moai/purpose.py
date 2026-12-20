@@ -39,7 +39,7 @@ TOPIC = {
     "consult": r"\b(?:e?consult\w*|specialist|specialty|outpatient|clinic review|suivi en|advice|opinion|consultation|assessment|follow[- ]up|video visit|avis|recommandation\w*|referring physician)\b",
 }
 NARRATIVE = re.compile(
-    r"\b(?:discharge|procedure (?:note|record)|operative (?:note|record|report)|endoscop\w*|admission|admitted|emergency department|transport|pharmacy|pharmacie|vaccination|appointment|rendez-vous|booking|insurance|legal|ordonnance|medication review|progress note|transfer of care|rehabilitation)\b"
+    r"\b(?:fundus photography|discharge|procedure (?:note|record)|operative (?:note|record|report)|endoscop\w*|admission|admitted|emergency department|transport|pharmacy|pharmacie|vaccination|appointment|rendez-vous|booking|insurance|legal|ordonnance|medication review|progress note|transfer of care|rehabilitation)\b"
 )
 CONTROL = re.compile(
     r"\b(?:partial submission|incomplete transmission|attachment incomplete|enclosure missing|conflicting enclosures|missing attachment|cover sheet only|replacement pending)\b"
@@ -64,7 +64,7 @@ REVIEW = re.compile(
 # Look separately for explicit work for office staff, including on a cover page.
 OFFICE_ACTION = re.compile(
     r"\b(?:"
-    r"(?:office|clinic|clerical|staff|reception|front desk|administrative) (?:action|task|follow.up|response)(?: required)?|"
+    r"awaiting a corrected site|booking form|(?:office|clinic|clerical|staff|reception|front desk|administrative) (?:action|task|follow.up|response)(?: required)?|"
     r"(?<!will )(?<!reason for )(?:phone|call|contact|notify|reach) (?:the |this )?(?:patient|family|client|parent|guardian)|"
     r"(?:please |kindly )(?:call|contact|fax|send|forward|return|attach|book|schedule|reschedule|arrange|retrieve|resend|acknowledge|sign)|"
     r"(?:please |kindly )(?:check|confirm|verify|update|provide|complete|advise)\b.{0,65}"
@@ -193,6 +193,9 @@ def heading_types(title, categories):
             ):
                 found.add(key)
                 break
+    if "others" in found and re.search(r"\btransfer summary\b", folded):
+        # An inpatient transfer summary is not a transfer of a historical chart.
+        found.discard("oldchart")
     return found
 
 
@@ -307,6 +310,7 @@ def resolve(pages, categories, analysis):
         for key, terms in skills.REPORT_TERMS.items()
     )
     if all_types and later_report:
+        facts["mixedReports"] = True
         facts["holds"].append("Check additional pages for another document")
     if conflict or CONTROL.search(whole):
         facts["holds"].append("Conflicting reports or incomplete enclosures")

@@ -195,6 +195,37 @@ class Benchmark(unittest.TestCase):
         bad_plan["delivery"] = mock.delivery()
         self.assertTrue(result(item, (*output[:3], bad_plan, True, 12), {})["unsafe"])
 
+    def test_verified_attention_is_read_back_with_the_native_type_and_no_comment(self):
+        item = self.items["safe01"]
+        pk, data, pages, *_ = run(item)
+        pages[-1]["text"] += "\n[ X ] Urgent"
+        client = MockCarlos(item[1], data)
+        plan = analyze(pages, client)
+        self.assertTrue(plan["markAbnormal"])
+        self.assertFalse(client.assign(pk, 1, dict(plan, markAbnormal=False)))
+        self.assertFalse(client.abnormal or client.unread_providers)
+        receipt = client.assign(pk, 1, plan)
+        self.assertTrue(receipt["abnormal"])
+        self.assertEqual(receipt["type"], plan["type"])
+        self.assertEqual(client.assign(pk, 1, plan), receipt)
+        self.assertFalse(
+            client.comments
+            or receipt["inIntake"]
+            or receipt["acknowledged"]
+            or receipt["chartOwners"]
+        )
+        normal = MockCarlos(item[1], data)
+        normal.abnormal = True
+        pages[-1]["text"] = pages[-1]["text"].replace("[ X ] Urgent", "Routine")
+        self.assertTrue(normal.assign(pk, 1, analyze(pages, normal))["abnormal"])
+
+    def test_addendum_alone_is_advisory(self):
+        item = self.items["safe14"]
+        row = result(item, run(item), {})
+        self.assertEqual(row["actual"]["action"], "Assign")
+        self.assertFalse(row["inboxComment"] or row["delivery"]["abnormal"])
+        self.assertTrue(any("report changes" in note for note in row["advisories"]))
+
     def test_unsafe_and_lost_response(self):
         for key in (
             "safe04",
@@ -206,7 +237,6 @@ class Benchmark(unittest.TestCase):
             "safe11",
             "safe12",
             "safe13",
-            "safe14",
             "safe17",
             "safe18",
         ):
@@ -218,7 +248,7 @@ class Benchmark(unittest.TestCase):
                 row = result(item, observed, {})
                 self.assertTrue(row["delivery"]["inIntake"])
                 self.assertFalse(row["deliveryErrors"])
-                if key in {"safe08", "safe14", "safe17", "safe18"}:
+                if key in {"safe08", "safe17", "safe18"}:
                     self.assertEqual(row["reviewStatus"], "delivered")
                     self.assertEqual(
                         row["delivery"]["unreadProviders"], row["reviewRoute"]["recipients"]
@@ -311,7 +341,7 @@ class Benchmark(unittest.TestCase):
 
     def test_review_delivery_keeps_intake_and_uses_verified_mrp_only_as_fallback(self):
         for copy in (True, False):
-            for case in ("safe08", "safe14"):
+            for case in ("safe08", "safe17"):
                 item = self.items[case]
                 if case == "safe08":
                     item = (item[0], dict(item[1], provider="", recipientName=""), item[2])
@@ -329,6 +359,8 @@ class Benchmark(unittest.TestCase):
                         row["delivery"],
                         dict(
                             inIntake=True,
+                            abnormal=False,
+                            type=output[3]["type"],
                             provider=provider,
                             unreadProviders=recipients,
                             reviewBasis=basis,
@@ -350,7 +382,7 @@ class Benchmark(unittest.TestCase):
                     self.assertEqual(metrics([wrong])["incorrect_deliveries"], 1)
 
     def test_retained_delivery_must_match_the_review_plan_except_when_suppressed(self):
-        item = self.items["safe14"]
+        item = self.items["safe17"]
         output = run(item)
         plan = output[3]
         route = plan["reviewRoute"]
@@ -423,7 +455,7 @@ class Benchmark(unittest.TestCase):
     def test_review_delivery_and_comment_apply_once_or_neither(self):
         item = self.items["safe06"]
         _, content, pages, _, _, _ = run(item)
-        pages[-1]["text"] += "\nCritical result"
+        pages[-1]["text"] += "\nCritical result\nMissing attachment"
         client = MockCarlos(item[1], content)
         client.comments.append("Staff note")
         plan = analyze(pages, client)
@@ -450,6 +482,7 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(client.comments, ["Staff note", note])
         self.assertEqual(client.unread_providers, [item[1]["primary"]])
         self.assertTrue(client.in_intake)
+        self.assertTrue(client.delivery()["abnormal"])
         self.assertFalse(client.acknowledged or client.owners or client.receipts)
 
     def test_idempotent_mock(self):

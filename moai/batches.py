@@ -128,10 +128,22 @@ def rows(batch):
                     and row.error != BAD_FILE
                 ),
                 review=row.review,
+                markAbnormal=bool(plan.get("markAbnormal")),
                 issue=plan.get("mail") == "Patient" and not plan.get("chart"),
                 **{
                     k: plan.get(k, "")
-                    for k in ("clinic", "lookup", "mail", "type", "outcome", "recipient", "copy")
+                    for k in (
+                        "clinic",
+                        "lookup",
+                        "mail",
+                        "type",
+                        "outcome",
+                        "recipient",
+                        "copy",
+                        "documentClass",
+                        "classLabel",
+                        "attention",
+                    )
                 },
             )
         )

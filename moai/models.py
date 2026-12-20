@@ -140,6 +140,11 @@ class Policy(models.Model):
     activation = models.UUIDField(default=uuid.uuid4)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
     updated = models.DateTimeField(auto_now=True)
+    type_map = models.JSONField(default=dict, blank=True)
+
+    @classmethod
+    def mappings(cls):
+        return cls.objects.filter(pk=1).values_list("type_map", flat=True).first() or {}
 
 
 class Batch(models.Model):

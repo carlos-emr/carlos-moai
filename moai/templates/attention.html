@@ -1,0 +1,9 @@
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
+{% if fields.attention %}
+<p class="notice error"><strong>{{ fields.attention|capfirst }} wording detected</strong><br>
+{% if fields.markAbnormal %}The CARLOS document would be marked abnormal for inbox attention. This flag does not confirm an abnormal clinical result.
+{% else %}No verified delivery. No inbox flag would be set.{% endif %}</p>
+{% endif %}

@@ -436,6 +436,7 @@ SPDX-License-Identifier: AGPL-3.0-only
     return filters.every(field => {
       const value = field.value;
       if (!value) return true;
+      if (field.name === "issue" && value === "attention") return Boolean(row.attention);
       if (field.name === "issue") return value === "missing" ? row.issue : row.mail === "Junk";
       if (field.name === "review" && value === "unreviewed") return row.status === "ready" && !row.review;
       return row[field.name] === value;
@@ -475,9 +476,12 @@ SPDX-License-Identifier: AGPL-3.0-only
     const state = cell();
     const tone = {ready:"previewed", failed:"quarantined", queued:"queued", processing:"analyzing"};
     state.append(text("span", states[row.status], "pill " + (tone[row.status] || "")));
-    cell(row.type || (row.mail === "Junk" ? "Possible junk" : row.mail) || "—");
+    const kind = cell(row.classLabel || row.type || (row.mail === "Junk" ? "Possible junk" : row.mail === "Patient" ? "Unclassified" : row.mail) || "—");
+    if (row.classLabel) kind.append(text("small", "CARLOS · " + (row.type || "Unmapped")));
     cell(row.lookup || "—");
     const proposed = cell(actions[row.outcome] || "—");
+    if (row.attention) proposed.append(text("small", row.attention.toUpperCase() +
+      (row.markAbnormal ? " · Flag abnormal" : " · No flag sent"), "danger"));
     if (row.recipient) proposed.append(text("small", row.recipient));
     if (row.copy) proposed.append(text("small", "Copy · " + row.copy));
     const review = cell();
@@ -580,12 +584,14 @@ SPDX-License-Identifier: AGPL-3.0-only
     byId("review-total").textContent = reviewed + " of " + c.ready + " ready results reviewed";
     byId("review-breakdown").textContent = agree + " agreed · " + flag + " flagged · " +
       (c.ready-reviewed) + " unreviewed" + (reviewed ? " · " + Math.round(100 * agree / reviewed) + "% agreement among reviewed" : "");
-    const type = filters.find(el => el.name === "type");
-    const types = new Set(Array.from(type.options, o => o.value));
-    for (const row of rows) {
-      if (row.type && !types.has(row.type)) {
-        type.add(new Option(row.type,row.type));
-        types.add(row.type);
+    for (const field of filters.filter(f => ["documentClass", "type"].includes(f.name))) {
+      const known = new Set(Array.from(field.options, o => o.value));
+      for (const row of rows) {
+        const value = row[field.name];
+        if (!value || known.has(value)) continue;
+        const label = field.name === "documentClass" ? row.classLabel : value;
+        field.add(new Option(label || value, value));
+        known.add(value);
       }
     }
     if (initial.size) {

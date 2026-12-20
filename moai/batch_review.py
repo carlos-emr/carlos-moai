@@ -57,12 +57,16 @@ def _navigation(batch, item, params):
     rows = batches.rows(batch)
     filters = {
         key: params[key]
-        for key in ("status", "type", "outcome", "review", "issue")
+        for key in ("status", "documentClass", "type", "outcome", "review", "issue")
         if params.get(key)
     }
 
     def matches(row):
-        if any(row[key] != filters[key] for key in ("status", "outcome", "type") if key in filters):
+        if any(
+            row[key] != filters[key]
+            for key in ("status", "outcome", "documentClass", "type")
+            if key in filters
+        ):
             return False
         review = filters.get("review")
         if review == "unreviewed":
@@ -71,6 +75,8 @@ def _navigation(batch, item, params):
         elif review and row["review"] != review:
             return False
         issue = filters.get("issue")
+        if issue == "attention":
+            return bool(row["attention"])
         if issue == "missing":
             return row["issue"]
         if issue == "junk":

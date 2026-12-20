@@ -262,10 +262,16 @@ def compare_results(items, clinic_data, path):
             "copy": ", ".join(names[row["rosterSize"], p] for p in copies),
             "outcome": outcome,
         }
+        if "documentClass" in row:
+            visible.update(
+                documentClass=row["documentClass"],
+                attention=row["attention"],
+                markAbnormal=receipt["abnormal"],
+            )
         for field, expected in visible.items():
             assert item[field] == expected, (row["id"], field)
         assert (item["lookup"] == "Confirmed") == bool(actual["chart"]), row["id"]
-    print("PASS all web outcomes, match statuses, mail, types, recipients and copies agree")
+    print("PASS web proposals match the offline run")
 
 
 def full(page, directory, batch_id, timeout, results=None):
@@ -314,6 +320,21 @@ def full(page, directory, batch_id, timeout, results=None):
     assert any(r["outcome"] == "assign" for r in items)
     if results:
         compare_results(items, clinic_data, results)
+    # Several MOAI classes may share a CARLOS type. Both filters must apply.
+    by_type = Counter(
+        (r["documentClass"], r["type"]) for r in items if r.get("documentClass") and r["type"]
+    )
+    common = [pair for pair in by_type if pair[1] == "others" and pair[0] != "others"]
+    if common:
+        page.select_option("#batch-filters select[name=type]", "others")
+        for kind, target in common:
+            page.select_option("#batch-filters select[name=documentClass]", kind)
+            expect(page.locator("#match-count")).to_have_text(f"{by_type[kind, target]} of 930")
+            first = next(r for r in items if r["documentClass"] == kind and r["type"] == target)
+            cell = page.locator(f"#item-{first['id']} td").nth(2)
+            expect(cell).to_contain_text(first["classLabel"])
+            expect(cell).to_contain_text("CARLOS · others")
+        page.click("#reset-filters")
     # Exercise the same authenticated image route as the viewer for every page.
     # Dispose each response immediately so the browser never holds the entire run.
     prefix = f"{BASE}/batches/{UUID(current['batch']['id'])}/review/"

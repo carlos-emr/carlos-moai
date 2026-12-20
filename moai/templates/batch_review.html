@@ -62,6 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-only
           </span>
         </div>
         <p>{{ fields.clinic|default:"Documents only" }}</p>
+        {% include 'attention.html' %}
         {% if fields.conditional %}
           <p class="hold">Inbox history not checked. This proposal assumes a new, unchanged submission.</p>
         {% elif fields.history %}<p>{{ fields.history }}</p>{% endif %}
@@ -80,7 +81,8 @@ SPDX-License-Identifier: AGPL-3.0-only
             <dt>Copy</dt><dd>{{ fields.copy|default:"None" }}</dd>
           {% endif %}
           <dt>Mail class</dt><dd>{% if fields.mail == "Junk" %}Possible junk{% else %}{{ fields.mail }}{% endif %}</dd>
-          <dt>Document type</dt><dd>{{ fields.type|default:"Unclassified" }}</dd>
+          {% if fields.classLabel %}<dt>MOAI class</dt><dd>{{ fields.classLabel }}</dd>{% endif %}
+          <dt>CARLOS type</dt><dd>{% if fields.classLabel %}{{ fields.type|default:"Unmapped" }}{% else %}{{ fields.type|default:"Unclassified" }}{% endif %}</dd>
           <dt>Title</dt><dd>{{ fields.title|default:"Unavailable" }}</dd>
           <dt>Observation date</dt><dd>{{ fields.date|default:"Unknown" }}</dd>
           <dt>Patient match</dt><dd>{{ fields.lookup }}{% if match_basis %}<small>Matched on {{ match_basis }}</small>{% endif %}</dd>

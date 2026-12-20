@@ -69,7 +69,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 {{ actual_form.as_div }}<button>Record and compare</button></form>{% if observed %}</details>{% endif %}</section>
 {% else %}
 <section class="panel pad"><div class="between"><h2>Proposed action</h2><span class="pill {% if fields.holds %}partial{% else %}match{% endif %}">{{ action_label }}</span></div>
-<dl>{% if fields.mail %}<dt>Mail classification</dt><dd>{% if fields.mail == 'Junk' %}Possible junk · review required{% else %}{{ fields.mail }}{% endif %}</dd>{% endif %}<dt>Document type</dt><dd>{{ fields.type|default:"Unclassified" }}</dd>
+{% include 'attention.html' %}
+<dl>{% if fields.classLabel %}<dt>MOAI class</dt><dd>{{ fields.classLabel }}</dd>{% endif %}{% if fields.mail %}<dt>Mail classification</dt><dd>{% if fields.mail == 'Junk' %}Possible junk · review required{% else %}{{ fields.mail }}{% endif %}</dd>{% endif %}<dt>CARLOS type</dt><dd>{% if fields.classLabel %}{{ fields.type|default:"Unmapped" }}{% else %}{{ fields.type|default:"Unclassified" }}{% endif %}</dd>
 <dt>{% if fields.action == 'File' %}Chart{% else %}Patient match{% endif %}</dt><dd>{{ fields.chart|default:"Unconfirmed" }}</dd>
 {% if fields.action == 'Assign' %}<dt>Assigned provider</dt><dd>{{ fields.provider|default:"Unconfirmed" }}{% if fields.assignmentBasis == 'mrp' %}<small>Patient’s verified most responsible provider</small>{% elif fields.assignmentBasis == 'addressed' %}<small>Verified addressee</small>{% endif %}</dd>{% endif %}
 {% if fields.action != 'Hold' %}<dt>Recipients</dt><dd>{{ recipient_labels|default:"Unconfirmed" }}</dd>{% endif %}
@@ -128,7 +129,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 {% endif %}{% endwith %}
 {% if fields.holds %}<h3>Reasons for staff review</h3>{% endif %}
 {% for hold in fields.holds %}<p class="hold">{{ hold }}</p>{% endfor %}
-{% if shadow %}{% include 'advisories.html' %}{% endif %}
+{% if shadow %}{% include 'attention.html' %}{% if fields.classLabel %}<p>MOAI class · {{ fields.classLabel }}</p>{% endif %}{% include 'advisories.html' %}{% endif %}
 {% for evidence in media.evidence %}
 <a class="evidence" href="?page={{ evidence.page }}"><span>{{ evidence.field }} · {{ evidence.text }}</span><small>{{ evidence.method }} · Page {{ evidence.page }}</small></a>
 {% empty %}<p>No supporting text identified.</p>{% endfor %}

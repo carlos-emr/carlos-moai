@@ -182,6 +182,26 @@ class BatchReview(TestCase):
         self.assertIn(f"p=2#item-{self.row.pk}", links["back"])
         self.assertNotIn("skip", links)
 
+    def test_class_filter_distinguishes_documents_with_the_same_carlos_type(self):
+        self.row.result = dict(
+            self.result, documentClass="referral", classLabel="Referral", type="others"
+        )
+        self.row.save()
+        for position, kind in enumerate(("requisition", "referral"), 2):
+            other = BatchItem.objects.create(
+                batch=self.batch,
+                position=position,
+                status="ready",
+                result=dict(self.result, documentClass=kind, type="others"),
+            )
+        response = self.client.get(self.url + "?documentClass=referral&type=others")
+        self.assertContains(response, "Referral")
+        self.assertContains(response, "CARLOS type")
+        links = response.context["links"]
+        self.assertIn(f"{other.pk}/?documentClass=referral&type=others", links["next"])
+        self.assertEqual(links["next"], links["skip"])
+        self.assertIn("documentClass=referral", links["back"])
+
     def test_lost_reply_stale_tabs_and_explicit_revision(self):
         agreed = self.client.post(self.feedback, self.payload)
         self.assertEqual(agreed.status_code, 200)

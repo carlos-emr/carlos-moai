@@ -24,5 +24,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 {% for t in types %}<details><summary><strong>{{ t.label }}</strong><code>{{ t.native }}</code><span>{% if t.enabled %}Active{% else %}Off{% endif %}</span></summary>
 <div class="edit">{% include 'typeform.html' %}</div></details>{% endfor %}
 </section>
+<section class="panel pad">
+<h2>Document type mapping</h2>
+<p>Choose which active CARLOS type to use for each patient document class. Add the clinic’s types above first. Several classes can share a type.</p>
+<p>Matching key or default uses the local type with the same key, then the default below. Unknown or mixed documents stay unclassified. A disabled target cannot be used.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="command" value="mappings"><input type="hidden" name="epoch" value="{{ epoch }}">
+<div class="pair">{% for field in mapping %}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}</div>
+<button>Save mappings</button><small>Saving pauses simulated assignments and affects new previews only. CARLOS settings stay unchanged.</small>
+</form></section>
 <dialog id="custom"><div class="dialog-title"><h2>Local document type</h2><button data-close class="icon">×</button></div>{% include 'typeform.html' %}</dialog>
 {% endblock %}

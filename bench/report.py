@@ -225,6 +225,21 @@ def metrics(rows):
             median_ms=statistics.median(elapsed),
             p95_ms=elapsed[(len(elapsed) * 95 - 1) // 100],
         )
+    classified = [r for r in rows if r.get("expectedClass")]
+    result.update(
+        class_expected=len(classified),
+        class_correct=sum(r["documentClass"] == r["expectedClass"] for r in classified),
+        mapped_to_others=sum(
+            r.get("documentClass") not in (None, "", "others")
+            and r["actual"]["category"] == "others"
+            for r in rows
+        ),
+        attention_expected=sum(bool(r.get("expectedAttention")) for r in rows),
+        attention_detected=sum(bool(r.get("attention")) for r in rows),
+        attention_differences=sum("attention" in r["different"] for r in rows),
+        abnormal_flags=sum(bool(r["delivery"].get("abnormal")) for r in rows),
+        abnormal_differences=sum("abnormal" in r["different"] for r in rows),
+    )
     for field in FIELDS:
         result[field + "_matches"] = sum(r["actual"][field] == r["expected"][field] for r in rows)
         positive = [r for r in rows if r["expected"][field]]
@@ -307,6 +322,12 @@ def write(bundle, document):
                 values[f"{key}_{side}"] = ", ".join(value) if isinstance(value, list) else value
         delivery = r["delivery"]
         values.update(
+            class_expected=r.get("expectedClass", ""),
+            document_class=r.get("documentClass", ""),
+            attention_expected=r.get("expectedAttention", ""),
+            attention_detected=r.get("attention", ""),
+            delivered_type=delivery.get("type", ""),
+            abnormal=delivery.get("abnormal", False),
             assigned_provider=delivery["provider"],
             unread_providers=", ".join(delivery["unreadProviders"]),
             delivery_outcome=delivery_outcome(r),

@@ -46,12 +46,14 @@ The clinic decides how much evidence to review. MOAI imposes no minimum document
 | Source | Stable item and revision, intact original, one eligible membership, known ownership and disposition. No conflicting claim, refile, suspected duplicate or unresolved effect. | Hold and investigate the item history |
 | Packet | Complete readable pages, one patient and one coherent document, no contradictory text or conflicting destinations | Quarantine unsafe files or request manual review |
 | Patient | `confirmed` under PAT-01–03, one active chart, sufficient exact identifiers, all supplied identifiers consistent and no competing record | Hold for identity review |
-| Staff work | No outstanding administrative action, missing content or required escalation | Retain intake with the specific task and check provider delivery separately |
+| Staff work | No outstanding administrative action, missing content or unresolved safety issue | Retain intake with the specific task and check provider delivery separately |
 | Routing | A verified addressee with at most one authorized copy, or only the patient’s verified MRP under the [fallback rules](running.md#provider-copies). Preserve existing routes. | Retain intake and check the clinical review route separately |
 | Execution | Current profile authorization, active grant, healthy storage and audit, valid lease, any clinic-selected limits and all required adapter guarantees | Prevent dispatch and show the reason |
 | Native commit | Atomic population check, stable source and chart facts, active mappings, permission, conditional write, replay protection and verifiable result | Review a proven refusal or reconcile an uncertain effect |
 
 **AUTO-03 · Evidence.** Compare identity and metadata against visible content and current chart facts. Verify structured input provenance. Treat hidden text, tags and model output as untrusted until corroborated. Show uncertain type, title and service date as advisories. Leave missing values unresolved. Keep patient identity conflicts, failed processing and missing packet content as blockers. An advisory confers no authority outside the selected profile.
+
+A question, explicit urgency or a changed report alone can go to the provider without staff action. Check the [document attention flag](carlos.md#document-attention) on the verified mock delivery. Preserve the native type from the [clinic mapping](running.md#document-type-mapping) and the original class in the evidence. Unmapped types stay blank.
 
 If a clinic chooses to use confidence estimates, document their meaning and calibration. A score alone cannot authorize an assignment. The decision path also supports deterministic rules without a confidence setting.
 

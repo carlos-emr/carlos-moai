@@ -98,3 +98,32 @@ class TypeForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ["key", "native", "label", "guidance", "terms", "enabled"]
+
+
+class MappingForm(forms.Form):
+    """Every choice references an enabled local category, never arbitrary EMR input."""
+
+    def __init__(self, *args, current, **kwargs):
+        from .document_types import CLASSES
+
+        super().__init__(*args, **kwargs)
+        targets = {
+            c.key: f"{c.label} · {c.native}"
+            for c in Category.objects.filter(enabled=True).order_by("label")
+        }
+        choices = [("-", "Leave unclassified"), *targets.items()]
+        for key, label in {"fallback": "Default for unmatched classes", **CLASSES}.items():
+            initial = current.get(key, "others" if key == "fallback" else "auto:")
+            automatic = [] if key == "fallback" else [("auto:", "Matching key or default")]
+            unavailable = initial and initial != "auto:" and initial not in targets
+            self.fields[key] = forms.ChoiceField(
+                label=label,
+                choices=automatic + choices,
+                initial="-" if unavailable or not initial else initial,
+                help_text="The previous target is disabled. Choose an active type."
+                if unavailable
+                else "",
+            )
+
+    def mapping(self):
+        return {k: "" if v == "-" else v for k, v in self.cleaned_data.items() if v != "auto:"}

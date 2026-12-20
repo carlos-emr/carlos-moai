@@ -23,6 +23,16 @@ Choose a local supervisor username, optional email and a strong password. No pre
 4. Choose **Use sample report** to simulate inbox assignment, then check the receipt in **Office checks**. Verify the unread destination and the absence of a chart attachment. A supervisor can choose **Enable unattended simulation** in Settings and add a new sample. The built-in sample is a radiology report. The same policy applies to all enabled patient types. Use the [mock benchmark](benchmark.md) to test other documents. Flag a correction to pause. Older approvals cannot cross a configuration change.
 5. Open **Settings** to review the [nine CARLOS types](../defaults/carlos/document-types.json). Add local terms as literal comma-separated phrases. Guidance is descriptive. The rules use the phrases. Unclear documents stay unclassified. Junk and office mail have separate labels outside the chart taxonomy.
 
+### Document type mapping
+
+In **Settings → Document types**, check the active patient types against the clinic’s CARLOS catalogue. Use **Add type** to register a clinic type locally with its exact CARLOS value. This leaves CARLOS unchanged. The nine initial values match the Ontario and BC defaults.
+
+In **Document type mapping**, choose a target for each recognized class. For instance, both diagnostic and imaging requisitions can use the same local orders type. A clinic can change one later without modifying the classifier.
+
+- **Matching key or default** uses an enabled type with the class key, then **Default for unmatched classes**. The initial default is `others`.
+- An explicit target takes precedence. **Leave unclassified** suppresses the mapping. A disabled explicit target also leaves the type blank until corrected. An unknown or mixed packet cannot use the default.
+- Choose **Save mappings**. This pauses simulated assignments, invalidates pending approvals and applies to new analyses. Existing previews and batches keep their original settings. Recheck sample documents before resuming simulation.
+
 ### Preview multiple PDFs
 
 Open **Worklist → Upload PDFs** on localhost or HTTPS. Choose **Documents only** for extraction and classification, or **Test with mock clinic** for fictional directory checks. Download the four examples from this page and select Maple Grove to try them. Use **Mixed benchmark clinics** for the [full image-only trial](benchmark.md#image-only-website-test).
@@ -45,7 +55,9 @@ Set `MOAI_COPY_MRP=0` at startup to disable the default copy. Explicit CCs and t
 
 In the mock, the provider reviews the unread assignment. Verified delivery closes intake without a comment, including when the MRP is the sole destination. The preview shows uncertain document type, title or observation date as advisories. These alone require no extra staff review.
 
-A separate office task, missing content, conflicting instructions or escalation keeps intake open with one comment. The provider can still receive an unread copy for review when safe. An unresolved CC limits that delivery to the verified addressee. Provider delivery alone never clears the staff task.
+Urgent questions and amended reports follow the same provider route. **Checks → Urgent or abnormal** in the batch list shows detected signals, including cases with no safe delivery. Open the PDF to see the wording and whether the mock would set [the document flag](carlos.md#document-attention). Keep the clinic’s urgent-result procedures in place.
+
+A separate office task, missing content or conflicting instructions keeps intake open with one comment. The provider can still receive an unread copy for review when safe. An unresolved CC limits that delivery to the verified addressee. Provider delivery alone never clears the staff task.
 
 If the patient is unconfirmed, the required provider is unavailable or delivery is unsafe, escalate to staff. Do not substitute a clinic-wide covering clinician or office account. Office mail, junk and uncertain packets stay with staff. Preview, shadow and the connected CARLOS pilot do not deliver these items.
 
