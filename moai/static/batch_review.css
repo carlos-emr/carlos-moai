@@ -1,0 +1,52 @@
+/*
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+*/
+#batch-review [hidden] { display: none; }
+#batch-review .between, #batch-review .toolbar { flex-wrap: wrap; gap: 10px; }
+#batch-review .review-nav { margin-bottom: 16px; font-size: 14px; }
+#batch-review .review-nav .inline { gap: 20px; }
+#batch-review .heading { margin-bottom: 0; }
+#batch-review .legal {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 7px 0 10px;
+  margin-bottom: 14px;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 600;
+}
+#batch-review .legal svg { width: 16px; height: 16px; }
+#batch-review .viewer { top: 42px; }
+#batch-review :focus { scroll-margin-top: 55px; }
+#batch-review .toolbar .inline { gap: 5px; }
+#batch-review .toolbar .icon { padding: 0; }
+#previous-page svg { transform: rotate(180deg); }
+#page-number { width: auto; margin-top: 0; min-height: 32px; padding: 5px; }
+#batch-review button:disabled { cursor: default; opacity: .45; }
+#pdf-view[aria-busy="true"] { min-height: 40vh; }
+#pdf-view[aria-busy="true"]::before { content: "Loading page…"; color: var(--muted); }
+#batch-review .pad > p { font-size: 14px; margin: 12px 0; }
+#batch-review dt { padding-right: 10px; }
+#batch-review .reasons { margin: 10px 0 0; padding-left: 20px; font-size: 14px; }
+#batch-review .history { margin-top: 12px; font-size: 14px; }
+#batch-review .history summary { font-weight: 600; color: var(--green); }
+#batch-review .history div { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--edge); }
+#batch-review .history p { white-space: pre-wrap; }
+#feedback fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+#feedback .buttons { align-items: center; margin-top: 4px; }
+#feedback .buttons a { margin-left: auto; }
+#flag-fields button, #saving, #feedback-error { margin: 14px 0 0; }
+#feedback-error a { display: block; margin-top: 8px; }
+@media (max-width: 1150px) {
+  #batch-review .toolbar strong { width: 100%; }
+}
+@media (max-width: 360px) {
+  .rail .user strong { max-width: 48px; }
+  #batch-review .legal { font-size: 13px; }
+}

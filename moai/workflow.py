@@ -109,7 +109,7 @@ def sample(actor, mode):
     return enqueue(simulator.REPORT.read_bytes(), actor, mode, source="simulator")
 
 
-def decode(data, path):
+def decode(data, path, *, render_limit=None):
     """Use the same bounded child process for office documents and synthetic benchmarks."""
     env = {
         "MOAI_TESSDATA": os.getenv("MOAI_TESSDATA", "/usr/share/tesseract-ocr/5/tessdata"),
@@ -118,6 +118,8 @@ def decode(data, path):
         "OPENBLAS_NUM_THREADS": "1",
         "MOAI_OCR_MODELS": os.getenv("MOAI_OCR_MODELS", ""),
     }
+    if render_limit is not None:
+        env["MOAI_RENDER_LIMIT"] = str(render_limit)
     result = subprocess.run(
         [sys.executable, "-I", str(settings.ROOT / "moai/extract.py")],
         input=data,
@@ -251,14 +253,18 @@ def finish_directory(doc, user, version, client):
         ledger.audit("directory.check", user, doc, "read" if client else "skipped")
 
 
-def tick():
+def tick(*, prefer_batch=False):
+    from . import batch_worker
+
     if ledger.reconcile() or ledger.dispatch():
+        return True
+    if prefer_batch and batch_worker.tick():
         return True
     job = ledger.claim()
     if job:
         process(job)
         return True
-    return False
+    return not prefer_batch and batch_worker.tick()
 
 
 def recipient_labels(fields, *, show_copies=True):

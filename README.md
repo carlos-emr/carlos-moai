@@ -17,6 +17,8 @@ With Docker Compose v2 installed, run the following in this checkout.
 
 Create a supervisor account when prompted. Open `http://127.0.0.1:8080/` to try the worklist, document review, shadow comparisons and office checks. Run `./scripts/demo stop` to stop it. The training volume persists between runs.
 
+For a [batch preview](docs/manual-batch-preview.md), open **Worklist → Upload PDFs**. Try **Documents only** or select **Test with mock clinic** to see simulated patient matches, inbox recipients, copies and review comments. Click a filename to inspect every page. Agree, flag or skip individual results and cancel unfinished uploads or processing. Four fictional examples are available from the upload page.
+
 **Use fictional data only.** The pilot reads PDFs and images with PDFium, Pillow and local English/French Tesseract OCR. The [processing pipeline](docs/document-processing.md) checks every page for safety, sorts the mail and combines deterministic checks with an optional local multilingual classifier. Uploaded documents stay in preview or shadow. The CARLOS connector supports selected authenticated reads. The simulator and mock CARLOS exercise inbox assignment. No live CARLOS write path is enabled.
 
 **MOAI assigns an eligible document unread to the named clinician’s inbox.** It verifies the patient and preserves the original. It never attaches the document to the chart, marks it read or acknowledges it. Every enabled patient document type can qualify, including a mapped local type.

@@ -20,7 +20,7 @@ Use an isolated test deployment and synthetic records. For each case capture the
 
 ## Manual PDF batch preview
 
-These are release checks for the proposed [website workflow](manual-batch-preview.md). Exercise the browser and worker together with fictional PDFs. Check the database, protected files and network activity as well as the screen.
+These are release checks for the [website workflow](manual-batch-preview.md). Exercise the browser and worker together with fictional PDFs. Check the database, protected files and network activity as well as the screen.
 
 | Exercise | Expected result |
 | --- | --- |

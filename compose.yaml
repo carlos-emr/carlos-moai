@@ -16,6 +16,8 @@ x-app: &app
   environment:
     MOAI_DEMO: ${MOAI_DEMO:-0}
     MOAI_COPY_MRP: ${MOAI_COPY_MRP:-1}
+    MOAI_BATCH_UPLOADS: ${MOAI_BATCH_UPLOADS:-1}
+    MOAI_BATCH_RETENTION_DAYS: ${MOAI_BATCH_RETENTION_DAYS:-0}
     MOAI_CLINIC: ${MOAI_CLINIC:-Local clinic}
     MOAI_HOSTS: ${MOAI_HOSTS:-localhost,127.0.0.1,[::1]}
     MOAI_HTTPS: ${MOAI_HTTPS:-0}
@@ -50,6 +52,8 @@ services:
   test:
     <<: *app
     profiles: [test]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777
     environment:
       MOAI_DATA: /tmp/clinic
       MOAI_DEMO: "1"

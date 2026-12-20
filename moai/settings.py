@@ -29,6 +29,13 @@ DEMO = os.getenv("MOAI_DEMO", "0") == "1"
 if os.getenv("MOAI_COPY_MRP", "1") not in ("0", "1"):
     raise ImproperlyConfigured("MOAI_COPY_MRP must be 0 or 1.")
 COPY_MRP = os.getenv("MOAI_COPY_MRP", "1") == "1"
+BATCH_UPLOADS = os.getenv("MOAI_BATCH_UPLOADS", "1") == "1"
+try:
+    BATCH_RETENTION_DAYS = int(os.getenv("MOAI_BATCH_RETENTION_DAYS", "0"))
+    if not 0 <= BATCH_RETENTION_DAYS <= 365000:
+        raise ValueError
+except ValueError as exc:
+    raise ImproperlyConfigured("Invalid MOAI_BATCH_RETENTION_DAYS.") from exc
 ROOT_URLCONF = "moai.urls"
 USE_TZ = True
 TIME_ZONE = os.getenv("MOAI_TIME_ZONE", "America/Toronto")

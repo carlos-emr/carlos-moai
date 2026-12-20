@@ -5,9 +5,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 # Manual PDF batch preview
 
-**Proposed website feature** · [Document workflow](functional-spec.md#2-sources-and-operating-modes) · [Patient and provider checks](document-processing.md)
+**Website feature · 0.8 alpha** · [Document workflow](functional-spec.md#2-sources-and-operating-modes) · [Patient and provider checks](document-processing.md)
 
-From **Worklist → Upload PDFs**, staff can try hundreds of PDFs, inspect the results and cancel unfinished work. Keep **Preview only · No changes to CARLOS** visible throughout. The alpha uses fictional documents only. Keep the existing **Add document** workflow unchanged.
+From **Worklist → Upload PDFs**, staff can try hundreds of PDFs, inspect results and cancel unfinished work. **My batches** reopens the signed-in staff member’s batches. **Preview only · No changes to CARLOS** applies throughout. The alpha uses fictional documents only. **Add document** continues to handle single submissions.
+
+For a quick trial, download all four fictional examples on the upload page. Choose **Test with mock clinic → Maple Grove** and start the preview. The imaging report demonstrates assignment with a copy. The hospital report demonstrates review by the patient’s MRP. The packet has conflicting patient details and the flyer is possible junk. For a larger trial, see [the image-only website test](benchmark.md#image-only-website-test).
 
 ## 1. Choose files and checks
 
@@ -18,12 +20,12 @@ Drag PDFs onto the page or choose multiple files with the browser's file picker.
 | **Documents only** (default) | Read the pages, classify the mail and show the proposed type, title, date, extracted patient details and addressee. Mark directory checks **Not checked**. Do not display a confirmed patient or destination. |
 | **Test with mock clinic** | Select a fictional clinic. Show its name, roster size, data version and copy policy before starting. Check the patient, named recipient, possible copy and most responsible provider (MRP). Label every proposed action **Simulated**. |
 
-In the demo, bundle a small fictional clinic and matching sample PDFs so staff can try the full workflow from the website. Include examples of assignment, MRP fallback, conflicting identity and possible junk. Let staff select their own fictional PDFs as well. Show **No match in this mock clinic** when a completed search finds none. Never invent a patient or search another clinic.
+The bundled read-only directory includes clinics with 15, 25, 40, 60 and 100 fictional providers. Staff can also select other fictional PDFs. Show **No match in this mock clinic** when a completed search finds none. Never invent a patient or search another clinic.
 
 ### How the mock clinic works
 
 - Give the existing planner a local, read-only directory with fictional patient records, active and inactive competitors, a provider roster and MRP relationships. Use the same [matching and routing rules](document-processing.md) as other previews. A scanned health number alone cannot confirm a patient.
-- Support an optional **Mixed benchmark clinics** selection for the 930-PDF set. An installed mapping may select the fictional clinic for each verified PDF digest. Show the chosen clinic per row. If the mapping is missing or ambiguous, show **Clinic unknown** and withhold routing. Never infer a clinic from a filename or supply the correct patient, type, provider, expected action or scenario to the planner.
+- Use **Mixed benchmark clinics** for the 930-PDF set. The installed mapping selects the fictional clinic for each verified PDF digest. Show the chosen clinic per row. An unknown digest shows **Clinic unknown** and withholds routing. An ambiguous or damaged directory disables mock checks. Never infer a clinic from a filename or supply the correct patient, type, provider, expected action or scenario to the planner.
 - A directory cannot establish prior delivery or whether the inbox item changed. Show **Inbox history not checked** and label the proposal conditional on a new, unchanged submission. Where the fixture provides independent intake history, check the receipt and revision before displaying the outcome. A prior receipt blocks redelivery. A changed submission blocks both delivery and a comment. Never present a proposal as a receipt.
 - Keep mock data local and versioned. Package only the needed fixtures in the demo. The web application must work without the benchmark harness, generated reports or downloaded model weights. If a selected clinic is unavailable, explain why and offer an explicit choice to retry or start a documents-only batch. Never switch to live CARLOS.
 
@@ -47,7 +49,7 @@ In the demo, bundle a small fictional clinic and matching sample PDFs so staff c
 **Ready** means the analysis is available. A ready proposal can still recommend holding the fax. Show separate totals for proposed assignments, holds with provider review, staff-only holds and documents without a routing decision. Show reasons for incomplete checks. Never count failures or cancellations as holds. A batch finishes only when every selection is ready, failed or cancelled. Summarize outstanding failures and cancellations even when processing has stopped.
 
 - Click a ready filename to open the entire PDF as protected rendered pages beside the proposal. Support a new tab, zoom, page navigation and links from evidence to the relevant page. Keep the uploader running during in-page review. Show a reason for unavailable previews. Never serve an untrusted original inline from the application origin.
-- Show masked identity evidence, the match basis, type, title, date, recipient and copies. Explain the addressee or MRP choice. Show the exact suggested comment only when intake would retain the document with a comment. Distinguish provider delivery from closing intake. No proposal attaches a PDF to a chart or acknowledges it.
+- Mask health numbers in the summary and redact long identifiers in excerpts. Show the extracted name, birth date, match basis, type, title, date, recipient and copies. Protected page images show the original content. Explain the addressee or MRP choice. Show the exact suggested comment only when intake would retain the document with a comment. Distinguish provider delivery from closing intake. No proposal attaches a PDF to a chart or acknowledges it.
 - Filter by processing status, type, proposed action, matching problem, possible junk or review status. Keep the selection order, filters and scroll position on return. Background refresh must preserve the current document, focus and unsaved edits.
 - **Agree** and **Flag issue** save feedback against the exact result. A flag takes a reason and optional correction. **Skip** leaves it unreviewed and advances without looping. Opening a PDF never marks it reviewed. Confirm saves before advancing. On failure or a stale tab, keep the draft and offer reload or retry. Keep revisions and count only the latest saved assessment per result.
 - Show reviewed coverage and agreement among reviewed results. Neither measure establishes accuracy on unreviewed files. Feedback cannot change predictions, train the model or authorize a write.
@@ -79,6 +81,14 @@ In the demo, bundle a small fictional clinic and matching sample PDFs so staff c
 
 **Recovery and privacy.** Stage files privately under opaque paths per attempt. Publish result references only after verifying all pages. Reconcile expired leases, abandoned transfers, orphaned files and storage reservations after a crash. Missing or damaged stored evidence blocks review and raises a visible error. Audit access, cancellations and changes by opaque reference. Keep filenames and patient details out of URLs, logs and notifications. Apply [site retention and backup rules](operations.md) to protected batch data and feedback. Keep required audit history and existing immutability protections intact.
 
-## 5. Release checks
+## 5. Operation
 
-Use additive migrations. Enable batch intake only with compatible web and worker versions. On rollback, disable admission, preserve pending results and prevent old workers from claiming batch jobs. Verify the [website acceptance scenarios](acceptance.md#manual-pdf-batch-preview) before enabling this feature.
+- The picker hashes a single file at a time and sends up to three PDFs concurrently. Chromium on localhost or HTTPS provides the required browser APIs. Work continues after leaving the tab for files the server has accepted. Reselect any outstanding originals from **My batches**.
+- A compatible worker claims one item at a time. Reconciliation and dispatch run first. When ordinary documents and previews are both waiting, the worker alternates between them. Model and OCR settings are pinned on the first claim. Directory data, copy policy and enabled categories are captured at registration.
+- PDF originals and rendered pages live in the private vault. Each render has a 128 MiB budget. Admission reserves vault capacity and leaves 128 MiB of headroom. Django may spool incoming requests to the separate private temporary volume. A cancelled writer retains its allowance until it exits or its lease expires.
+- The worker reclaims interrupted transfers and processing after a three-minute lease. Three interrupted processing attempts require a manual retry. An idle worker checks for abandoned files and expired archives at startup and hourly. A storage failure leaves an audit entry and a retry on the next sweep.
+- With `MOAI_BATCH_RETENTION_DAYS=0` (default), archives have no automatic expiry. A positive number sets the retention period at archive time. Changing it does not retroactively change existing archives. When due, cleanup removes the batch, its files, reviews and attempt details. Opaque audit events remain. Site backup retention is separate.
+
+## 6. Release checks
+
+Migration `0004_batch_preview` adds separate tables. Deploy the same version of web and worker. Set `MOAI_BATCH_UPLOADS=0` to pause new submissions, uploads and retries during rollout or rollback. Staff can still review existing results or cancel work. Drain or cancel outstanding jobs before downgrading. Keep the new tables and vault intact. Older workers ignore preview rows. Verify the [website acceptance scenarios](acceptance.md#manual-pdf-batch-preview) before enabling this feature.

@@ -41,6 +41,29 @@ For a browser and file integrity check on the extracted results, run `python scr
 
 The benchmark pairs only rows whose case ID, PDF digest, roster digest, patient directory digest and answer key all match. It marks fixed cases, regressions, changed differences and unchanged results. Edited documents and incompatible answer keys are unpaired. Changing the seed can leave no common cases. An empty comparison stops with an error.
 
+## Image-only website test
+
+Use a disposable [training installation](running.md#first-run-with-fictional-records) with a local staff account. Start it with `MOAI_AI=1 ./scripts/demo` after fetching the local models for the E5 trial. Allow space for the fixture files, uploaded originals, rendered pages and worker reservations. This exercise preserves its batches in the training volume.
+
+Build the benchmark target, then generate the test set in a **new** subdirectory. The command writes 310 standard-resolution faxes, 310 regular faxes and 310 degraded faxes. All 1,101 pages are images.
+
+```sh
+mkdir -p benchmark-runs
+docker compose -f compose.benchmark.yaml build benchmark
+docker compose -f compose.benchmark.yaml run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD/benchmark-runs:/output" benchmark \
+  python -m bench.mock_pack --fax-dir /output/web-faxes
+```
+
+Select the PDFs under `benchmark-runs/web-faxes` in **Worklist → Upload PDFs → Test with mock clinic → Mixed benchmark clinics**. The directory uses file digests for clinic selection and intake history. Predictions use the same local OCR, classification and matching pipeline as other previews. The website never reads expected answers.
+
+For automated checks, use Python with Playwright, Chromium and the project’s pinned pypdfium2 installed. Supply the disposable account via `MOAI_TEST_USER` and `MOAI_TEST_PASSWORD`. The browser connects only to localhost on `MOAI_PORT` (default 8080). Optionally set `CHROMIUM` to the executable. The first command checks sample review and cancellation. The second submits the full set. To verify an existing run without another upload, add `--batch-id` followed by its UUID from the batch URL.
+
+```sh
+python scripts/check_batches.py
+python scripts/check_batches.py --cases benchmark-runs/web-faxes
+```
+
 ## Provider inbox assignments
 
 The current suite, `ca-fax-5`, checks two outcomes separately. **Did the right provider receive an unread item?** **Can staff close intake?** An assignment closes intake without a comment. A clinical fax that still needs staff attention can reach a provider while remaining in intake with one comment. The mock checks the original, the primary recipient, all copies, intake status, chart ownership and acknowledgement independently of the plan. A chart reference verifies patient identity.

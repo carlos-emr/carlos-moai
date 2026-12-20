@@ -140,3 +140,112 @@ class Policy(models.Model):
     activation = models.UUIDField(default=uuid.uuid4)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
     updated = models.DateTimeField(auto_now=True)
+
+
+class Batch(models.Model):
+    """Private, read-only trials. No Document, Work or dispatch relationship."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    scope_id = models.BinaryField()
+    created = models.DateTimeField(auto_now_add=True)
+    manifest = models.CharField(max_length=64)
+    config = models.JSONField(default=dict)
+    model_version = models.CharField(max_length=255, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    cancelled = models.BooleanField(default=False)
+    archived = models.BooleanField(default=False)
+    archived_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ("-created",)
+
+
+class BatchItem(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name="items")
+    position = models.PositiveIntegerField()
+    name = models.CharField(max_length=255)
+    size = models.PositiveBigIntegerField(default=0)
+    sha256 = models.CharField(max_length=64, blank=True)
+    duplicate = models.BooleanField(default=False)
+    status = models.CharField(max_length=16, default="awaiting", db_index=True)
+    version = models.PositiveIntegerField(default=1)
+    error = models.CharField(max_length=255, blank=True)
+    lease_until = models.DateTimeField(null=True)
+    attempt_id = models.UUIDField(null=True)
+    reserved = models.PositiveBigIntegerField(default=0)
+    tries = models.PositiveIntegerField(default=0)
+    original_id = models.UUIDField(null=True)
+    render_id = models.UUIDField(null=True)
+    page_digests = models.JSONField(default=list)
+    pages = models.PositiveIntegerField(default=0)
+    result = models.JSONField(default=dict)
+    review = models.CharField(max_length=8, blank=True)
+    review_version = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ("position",)
+        constraints = (
+            models.UniqueConstraint(fields=["batch", "position"], name="batch_position"),
+            models.CheckConstraint(
+                condition=models.Q(
+                    status__in=[
+                        "awaiting",
+                        "uploading",
+                        "queued",
+                        "processing",
+                        "failed",
+                        "ready",
+                        "cancelled",
+                    ]
+                ),
+                name="batch_status",
+            ),
+        )
+
+
+class BatchAttempt(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    item = models.ForeignKey(BatchItem, on_delete=models.CASCADE, related_name="attempts")
+    created = models.DateTimeField(auto_now_add=True)
+    phase = models.CharField(max_length=16)
+    version = models.PositiveIntegerField()
+    outcome = models.CharField(max_length=24, blank=True)
+    error = models.CharField(max_length=255, blank=True)
+
+
+class BatchCommand(models.Model):
+    batch = models.ForeignKey(Batch, on_delete=models.CASCADE)
+    request_id = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    receipt = models.JSONField()
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=["batch", "request_id"], name="batch_command_id"),
+        )
+
+
+class BatchFeedback(models.Model):
+    item = models.ForeignKey(BatchItem, on_delete=models.CASCADE, related_name="feedback")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created = models.DateTimeField(auto_now_add=True)
+    version = models.PositiveIntegerField()
+    request_id = models.UUIDField()
+    verdict = models.CharField(max_length=8)
+    reason = models.CharField(max_length=120, blank=True)
+    correction = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=["item", "version"], name="batch_review_version"),
+            models.UniqueConstraint(fields=["item", "request_id"], name="batch_review_request"),
+        )
+
+
+class BatchWorker(models.Model):
+    """Last compatible worker heartbeat for this installation."""
+
+    key = models.PositiveIntegerField(primary_key=True, default=1)
+    seen = models.DateTimeField()

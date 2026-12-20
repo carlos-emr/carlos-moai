@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+# Preserve the exact bytes used for fixture verification on every platform.
+*.pdf binary
+examples/mock-clinic/fictional.json text eol=lf

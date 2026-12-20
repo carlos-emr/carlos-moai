@@ -16,6 +16,8 @@
 !examples/*.json
 !examples/*.license
 !examples/synthetic-report.pdf
+!examples/mock-clinic
+!examples/mock-clinic/**
 **/__pycache__/
 !packages
 !packages/.gitkeep

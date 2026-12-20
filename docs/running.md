@@ -23,6 +23,14 @@ Choose a local supervisor username, optional email and a strong password. No pre
 4. Choose **Use sample report** to simulate inbox assignment, then check the receipt in **Office checks**. Verify the unread destination and the absence of a chart attachment. A supervisor can choose **Enable unattended simulation** in Settings and add a new sample. The built-in sample is a radiology report. The same policy applies to all enabled patient types. Use the [mock benchmark](benchmark.md) to test other documents. Flag a correction to pause. Older approvals cannot cross a configuration change.
 5. Open **Settings** to review the [nine CARLOS types](../defaults/carlos/document-types.json). Add local terms as literal comma-separated phrases. Guidance is descriptive. The rules use the phrases. Unclear documents stay unclassified. Junk and office mail have separate labels outside the chart taxonomy.
 
+### Preview multiple PDFs
+
+Open **Worklist → Upload PDFs** on localhost or HTTPS. Choose **Documents only** for extraction and classification, or **Test with mock clinic** for fictional directory checks. Download the examples from this page and select Maple Grove to see the four outcomes. Use **Mixed benchmark clinics** for the [full image-only trial](benchmark.md#image-only-website-test).
+
+Click a ready filename to inspect its pages in a new tab. **Skip** leaves the result unreviewed. **Agree** or **Flag issue** records local feedback. The staff member who started the batch can return through **My batches**, reselect missing originals, retry recoverable failures, or cancel one file or all remaining work. Cancelling preserves finished results. Archive makes reviews read-only. Batch previews have no live lookup, dispatch or promotion path.
+
+Use `MOAI_BATCH_UPLOADS=0` to pause new uploads. Set `MOAI_BATCH_RETENTION_DAYS` before archiving to apply a site retention period. The default is no automatic expiry. See [storage and recovery](manual-batch-preview.md#5-operation).
+
 ### Provider copies
 
 Use the verified addressee as the primary destination. When **Copy to** is the only named destination, that clinician is the addressee. An explicit CC alongside the addressee overrides the default copy policy. If the two names resolve to different clinicians, send one unread copy to the verified CC. If they resolve to the same clinician, deliver only once. Never add a third recipient.

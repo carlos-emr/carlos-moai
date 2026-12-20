@@ -56,6 +56,7 @@ def main():
     models = os.getenv("MOAI_OCR_MODELS")
     result = []
     api = None
+    remaining = int(os.environ.get("MOAI_RENDER_LIMIT", "0"))
     total = 0
     for index, (image, text) in enumerate(read_pages(sys.stdin.buffer.read()), 1):
         source = "Text"
@@ -87,7 +88,16 @@ def main():
         if total > 500000 or len(text) > MAX_TEXT:
             raise ValueError("length")
         image.thumbnail((1400, 1850))
-        image.convert("RGB").save(Path(f"{index}.jpg"), quality=88)
+        output = Path(f"{index}.jpg")
+        if "MOAI_RENDER_LIMIT" in os.environ:
+            with io.BytesIO() as encoded:
+                image.convert("RGB").save(encoded, format="JPEG", quality=88)
+                remaining -= encoded.tell()
+                if remaining < 0:
+                    raise ValueError("render budget")
+                output.write_bytes(encoded.getbuffer())
+        else:
+            image.convert("RGB").save(output, quality=88)
         result.append(dict(text=text, method=source, regions=checks))
         if panel:
             result[-1]["patientPanel"] = panel
