@@ -32,7 +32,7 @@ For assignment, show the original page viewer beside the matched patient, catego
 | Incoming file | Staff-selected files in a designated queue | Apply the same inbox assignment checks. Hold for staff if the adapter would attach the document to a chart. |
 | Incoming mail | Scanned correspondence in an enabled mail queue | Require staff review before any assignment. |
 | Refile | Documents deliberately returned for correction | Require staff approval and retain the relationship to the earlier filing. |
-| Local | Files in a clinic-controlled directory or a single manual submission | Preview with a protected result record. Explicit import of a genuinely new file requires separate authority. |
+| Local | Files in a clinic-controlled directory, a single manual submission or a [manual PDF batch from the website](manual-batch-preview.md) | Preview with a protected result record. Explicit import of a genuinely new file requires separate authority. |
 | Known document | A staff-selected, authorized stored document reference | Preview or hand off to staff until the adapter proves the item is eligible for a conditional update. |
 
 **SRC-01.** Each source has an independent enable switch, site, queue selection, schedule, starting position, document profiles, optional limits and progress. Support multiple queues of the same type. Never infer queue identity from a file name, label or monotonically increasing document number. Exclude previously processed items, non-document results, withdrawn items and entries outside the current actor's scope. Show already linked or multi-owner items only for authorized manual review.
