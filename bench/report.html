@@ -1,0 +1,316 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Canadian fax benchmark · CARLOS MOAI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#183336;font:15px/1.5 system-ui,sans-serif}main,header>div{max-width:1280px;padding:0 4%;margin:auto}
+header{background:#103a3c;color:white;padding:18px 0}header>div,.line,.links,.filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header b{font-size:21px;letter-spacing:-.6px}header span{font-size:13px;color:#bbe3d9}
+h1{font-size:clamp(26px,4vw,37px);letter-spacing:-1.2px;margin:31px 0 4px;line-height:1.2}
+h2{font-size:19px;margin:26px 0 12px;letter-spacing:-.4px}p{margin:4px 0 12px;color:#496267}small{display:block;font-size:12px;color:#526c70;font-weight:400}
+a{color:#066764;font-weight:600;text-underline-offset:3px}button,select,input{background:white;border:1px solid #c8d8d9;border-radius:7px;font:inherit;padding:8px 11px;color:inherit;max-width:100%}button,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:#067875;background:#e5f4f2}
+.filters{justify-content:flex-start;margin:16px 0}.filters select,.filters input,.filters button,.links{font-size:14px}.links{gap:16px;justify-content:flex-start}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:21px}
+.cards>article,.panel{background:white;border:1px solid #d4e0e0;border-radius:11px;overflow:hidden}
+article{padding:17px 18px}article strong{display:block;font-size:31px;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:4px 0}
+article.flag strong,.bad{color:#a34420}.ok{color:#007364}.panel{overflow:auto}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:12px 16px;border-bottom:1px solid #e2e9e9}tr:last-child td{border:0}
+th{font-size:12px;font-weight:650;background:#e8efef;color:#435e61}td span{display:inline-block;font-size:12px;background:#edf4f1;color:#176559;border-radius:5px;padding:3px 7px;font-weight:600}
+#types td,#types th{text-align:right;padding:9px}#types td:first-child,#types th:first-child{text-align:left}#types thead tr:first-child th[colspan]{text-align:center;background:#dceae9}
+span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:215px;white-space:normal}
+.bar{display:inline-block;height:7px;width:72px;border-radius:4px;background:#e2efed;margin-right:8px;overflow:hidden}
+.bar i{display:block;background:#138480;height:100%}details>summary{cursor:pointer;color:#096562;font-weight:550}details td{padding:7px 11px}
+#find{flex:1;min-width:135px}#list tbody tr:hover{background:#f9fbfb}.info{white-space:normal;min-width:235px;max-width:460px}.info p{margin:6px 0}
+#pagination{display:flex;align-items:center;gap:10px;margin:15px 0 32px}button:disabled{opacity:.45;cursor:default}footer{border-top:1px solid #cddcdc;padding:18px 0 40px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr);gap:8px}.cards>article{padding:12px}.cards strong{font-size:24px}td,th{padding:9px}header span{font-size:12px}}
+</style>
+<header><div><b>moai &nbsp; / &nbsp; Benchmark</b><span>Mock CARLOS &nbsp; · &nbsp; Synthetic documents only</span></div></header>
+<main>
+<div class="line"><h1>Canadian fax review</h1><div class="links"><a href="results.csv">CSV</a><a href="confusion.csv">Confusion counts</a><a href="references.txt">References</a></div></div>
+<p id="scope"></p>
+<div id="cards" class="cards"></div>
+<h2>Unread delivery to providers</h2>
+<p id="delivery"></p>
+<p id="intake"></p>
+<p id="destinations"></p>
+<small id="advice"></small>
+<h2>Document classes and inbox flags</h2>
+<p id="classes"></p><p id="attention"></p>
+<small>A class identifies the request or document. The clinic chooses its CARLOS type. An explicit urgency, critical result or abnormal label can set the abnormal flag on verified unread delivery. This is an attention signal only.</small>
+<div class="line"><h2>Performance by group</h2><select aria-label="Group results by" id="group"><option value="profile">Scan quality</option><option value="category">Expected document type</option><option value="mail">Expected mail class</option><option value="group">Collection</option><option value="language">Language</option><option value="province">Province or territory</option></select></div>
+<div class="panel"><table><thead><tr><th>Group</th><th>PDFs</th><th>Type match</th><th>Mail</th><th>Date</th><th>Patient match</th><th>Provider</th><th>Recipients</th><th>Assign / hold</th><th>Median</th></tr></thead><tbody id="groups"></tbody></table></div>
+<small>Each percentage measures exact field agreement, including expected blanks. The mock receipt determines intake status. A permitted MRP fallback can differ from the printed destination. Timings exclude PDF generation.</small>
+<h2>Patient assignments by expected type</h2>
+<div class="panel"><table id="types"><thead>
+<tr><th rowspan="2">Patient type</th><th rowspan="2">PDFs</th><th colspan="6">Intake</th><th colspan="3">Unread provider delivery</th><th rowspan="2">Comments</th></tr>
+<tr><th>Eligible</th><th>Assigned</th><th>Correct</th><th>Missed</th><th>Incorrect</th><th>Retained</th><th>Total correct</th><th>Staff hold</th><th>Undelivered</th></tr>
+</thead><tbody id="patientFilings"></tbody></table></div>
+<small>Each patient PDF counts once, even if triage missed it. Missed assignments are eligible faxes still in intake. Assignment safety is scored independently of type and date. Total correct includes staff holds that also reached a provider unread. Undelivered means no unread receipt. Comments count additions to the original inbox item.</small>
+<section id="patients" hidden>
+<h2>Patient identification</h2>
+<div class="panel"><table><thead>
+<tr><th>Region</th><th>PDFs</th><th>Name</th><th>HIN / PHN</th><th>Version</th><th>Birth date</th><th>Unexpected fields</th><th>Confirmed chart</th><th>Missed chart</th><th>Wrong chart</th></tr>
+</thead><tbody id="regions"></tbody></table></div>
+<small>Each fraction shows exact matches out of expected values. A health number must match both the issuer and the number. Unexpected fields count values extracted where the answer key is blank. A chart suggestion for staff review does not count as a confirmed chart.</small>
+</section>
+<section id="providers" hidden>
+<h2>Named recipients by clinic size</h2>
+<p id="suggestions" hidden></p>
+<div class="panel"><table><thead>
+<tr><th rowspan="2">Providers</th><th rowspan="2">PDFs</th><th colspan="4">Routing decisions</th><th colspan="3">Candidate ranking</th></tr>
+<tr><th>Targets</th><th>Correct</th><th>Wrong</th><th>Unresolved</th><th>Faxes scored</th><th>Ranked first</th><th>On list</th></tr>
+</thead><tbody id="rosters"></tbody></table></div>
+<small>This table measures recognition of the printed addressee separately from MRP fallback. Unresolved means no selection for a target. Ranking uses all known names, including those requiring staff verification. The recipient list includes verified copies.</small>
+<small id="wrongProviders"></small>
+</section>
+<div class="line"><h2>Review documents</h2><div id="found"></div></div>
+<p id="comments" hidden></p>
+<p id="readings" hidden></p>
+<div class="filters">
+<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="exception">Patient exceptions</option><option value="extra">Eligible but retained after delivery</option><option value="routingChecks">Page and recipient OCR checks</option><option value="mail">Mail triage</option><option value="attention">Attention detected</option><option value="abnormal">Flagged in inbox</option><option value="flagDiff">Attention or flag difference</option><option value="classDiff">Class difference</option><option value="mapped">Class mapped to others</option><option value="advised">Assigned with advisories</option><option value="metadata">Assigned with type or date differences</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock assignment</option><option value="miss">Missed assignment</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Field difference</option><option value="exact">All fields match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Unread provider delivery" id="unread"><option value="">All delivery outcomes</option><option value="assigned">Delivered on assignment</option><option value="review">Staff hold with unread delivery</option><option value="undelivered">Undelivered patient fax</option><option value="misdelivered">Incorrect delivery</option><option value="mrp">All MRP fallbacks</option><option value="different-mrp">MRP instead of named addressee</option><option value="assigned-mrp">Assigned to MRP</option><option value="review-mrp">Staff hold with MRP delivery</option></select>
+<select aria-label="MOAI class" id="documentClass" hidden><option value="">All MOAI classes</option></select>
+<select aria-label="Expected patient type" id="patientType"><option value="">All expected CARLOS types</option></select>
+<select aria-label="Quality" id="quality"><option value="">All scan qualities</option></select>
+<select aria-label="Collection" id="collection"><option value="">All collections</option></select>
+<select aria-label="Patient region" id="region" hidden><option value="">All regions</option><option value="ON">Ontario</option><option value="BC">British Columbia</option><option value="other">Other regions</option></select>
+<select aria-label="Patient identification" id="identity" hidden><option value="">All patient results</option><option value="any">Any identity difference</option><option value="name">Name difference</option><option value="hin">HIN / PHN difference</option><option value="version">Version difference</option><option value="dob">Birth date difference</option><option value="unexpected">Unexpected identity field</option><option value="conflict">Conflicting identity</option><option value="review">Charts for review</option><option value="missed">Missed chart</option><option value="wrong">Wrong chart</option></select>
+<select aria-label="Provider routing" id="routing" hidden><option value="">All provider results</option><option value="wrong">Wrong provider</option><option value="unresolved">Unresolved target</option><option value="uncertain">Uncertain provider</option><option value="confirmed">Correct provider</option><option value="review">Names for review</option></select>
+<select aria-label="Clinic size" id="size" hidden><option value="">All clinic sizes</option></select>
+<input aria-label="Search" id="find" type="search" placeholder="Search case, title, province or type">
+<button id="reset">Clear</button></div>
+<div class="panel"><table id="list"><thead><tr><th>Case and PDF</th><th>Document</th><th>Expected</th><th>MOAI</th><th>Outcome</th><th>Review</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pagination"><button id="prev">Previous</button><small id="page"></small><button id="next">Next</button></div>
+<footer><p>These cases test software behaviour on fictional documents. Results cannot establish clinical accuracy or grant assignment permission. Open a PDF to compare the document with extracted text and the expected fields.</p><small id="version"></small></footer>
+</main>
+<script>
+const run=/*DATA*/;
+const rows=run.rows, $=id=>document.getElementById(id)
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const n=(a,f)=>a.filter(f).length
+const unique=(a,field)=>[...new Set(a.map(r=>r[field]))].sort()
+const percent=(x,count)=>count?((100*x/count).toFixed(1)+'%'):'—'
+const isJunk=r=>r.expected.mail==='Junk'
+const flagged=r=>r.actual.mail==='Junk'
+const tp=n(rows,r=>isJunk(r)&&flagged(r)), fp=n(rows,r=>!isJunk(r)&&flagged(r))
+const fieldPct=(a,k)=>percent(n(a,r=>!r.different.includes(k)),a.length)
+const count=rows.length
+$('scope').textContent=unique(rows,'source').length+' distinct cases  ·  '+count+' PDFs  ·  '+rows.reduce((s,r)=>s+r.pages,0)+' pages  ·  '+rows.reduce((s,r)=>s+r.ocr,0)+' pages read with OCR  ·  '+(run.summary.model_status.ok||0)+' model suggestions  ·  '+run.elapsed+(run.replay?' s after decoding':' s total')+(typeof run.copyMRP==='boolean'?'  ·  Automatic MRP copy '+(run.copyMRP?'on':'off'):'')
+const appVersion=run.appVersion?'MOAI '+run.appVersion.replace('-',' ')+'  /  ':''
+$('version').textContent=appVersion+run.version+'  /  '+run.suite+'  /  Seed '+run.seed+'  /  Revision '+run.revision.slice(0,12)+'  /  '+n(rows,r=>r.change)+' paired PDFs'
+const card=(title,val,note,flag=false)=>'<article'+(flag?' class="flag"':'')+'>'+title+'<strong>'+val+'</strong><small>'+note+'</small></article>'
+const stats=run.summary
+const {eligible,correct_assignments:ok}=stats
+const accuracy=(title,k)=>{
+ const present=stats[k+'_present'], correct=stats[k+'_present_matches']
+ return card(title,percent(correct,present),correct+' of '+present+' expected values')
+}
+$('cards').innerHTML=
+ card('Provider inbox coverage',percent(stats.patient_deliveries,stats.patient_pdfs),stats.patient_deliveries+' of '+stats.patient_pdfs+' patient faxes reached a correct inbox unread')+
+ card('Intake completed',percent(ok,eligible),ok+' of '+eligible+' eligible assignments correct')+
+ card('Incorrect mock assignments',stats.incorrect_assignments,stats.assignments+' simulated assignments in total',stats.incorrect_assignments>0)+
+ card('Incorrect patient matches',stats.incorrect_charts,n(rows,r=>r.actual.chart)+' confirmed patient matches',stats.incorrect_charts>0)+
+ accuracy('Document type','category')+accuracy('Observation date','date')+
+ card('Junk recall',percent(tp,n(rows,isJunk)),tp+' of '+n(rows,isJunk)+' junk faxes identified')+
+ card('Junk precision',percent(tp,tp+fp),fp+' false flags among '+(tp+fp)+' flags')
+$('patientFilings').innerHTML=Object.entries(run.patientTypes).map(([key,s])=>{
+ const label=key==='unclassified'?'Unclassified':s.label
+ $('patientType').add(new Option(label,key))
+ const values=[s.pdfs,s.eligible,s.assignments,s.correct_assignments,s.missed_assignments,s.incorrect_assignments,s.retained,s.patient_deliveries,s.review_deliveries,s.undelivered_patients,stats.inbox_comments?s.comments:'—']
+ return '<tr><td><b>'+esc(label)+'</b></td>'+values.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>'
+}).join('')
+$('delivery').textContent=stats.assignments+' completed assignments · '+stats.review_deliveries+' retained for staff with unread delivery · '+stats.undelivered_patients+' undelivered patient faxes · '+stats.incorrect_deliveries+' incorrect deliveries · '+stats.unread_copies+' unread copies · '+stats.chart_writes+' chart writes · '+stats.acknowledgements+' acknowledgements'
+const intake=stats.intake_groups
+$('intake').textContent=(intake.review+intake.staff)+' patient exceptions · '+intake.review+' with provider delivery · '+intake.staff+' without delivery · '+intake.mail+' in mail triage · '+intake.unchecked+' changed submissions left untouched. The answer key allowed closure on '+stats.eligible_retained_after_delivery+' of the '+intake.review+' delivered exceptions.'
+$('destinations').textContent='Of the correctly routed faxes, '+stats.assignment_basis.addressed+' went directly to the named recipient and '+stats.assignment_basis.mrp+' to the patient’s most responsible provider (MRP). Staff holds also delivered '+stats.review_basis.addressed+' to the named recipient and '+stats.review_basis.mrp+' to the MRP. In '+stats.mrp_instead_of_addressee+' cases the MRP differed from the named addressee in the answer key. Each fax counts once, regardless of copies.'
+$('advice').textContent='Of '+stats.assignments+' completed assignments, '+stats.assigned_with_advisories+' carried advisories and '+stats.assigned_metadata_differences+' had a type or date difference against the answer key. Advisories alone do not keep intake open.'
+$('classes').textContent=stats.class_correct+' of '+stats.class_expected+' independently labelled classes matched · '+stats.mapped_to_others+' specific classes mapped to others'
+$('attention').textContent=stats.attention_detected+' attention signals detected · '+stats.attention_expected+' expected · '+stats.attention_differences+' detection differences · '+stats.abnormal_flags+' inbox flags · '+stats.abnormal_differences+' flag differences'
+const rechecked=rows.filter(r=>r.analysis.recheck)
+const confirmed=r=>r.analysis.recheck?.status==='confirmed'
+if(stats.inbox_comments){
+ const {added,stale,none}=stats.inbox_comments
+ $('comments').textContent='Mock inbox · '+added+' review comment'+(added===1?'':'s')+' added · '+stale+' changed item'+(stale===1?'':'s')+' left untouched · '+none+' assigned without a comment'
+ $('comments').hidden=false
+}
+if(rechecked.length){
+ $('readings').textContent=rechecked.length+' second readings · '+n(rechecked,confirmed)+' agreed with the report structure · '+n(rechecked,r=>r.actual.action==='Assign')+' assigned by mock CARLOS'
+ $('readings').hidden=false
+}
+const deliveryLabels={assigned:'Assigned unread',review:'Staff hold + unread delivery',undelivered:'No unread delivery',misdelivered:'Incorrect delivery',none:''}
+const basisLabels={addressed:'Named recipient',mrp:'MRP fallback'}
+const identityLabels={name:'Patient name',hin:'HIN / PHN',version:'Version',dob:'Birth date'}
+const identityKeys=Object.keys(identityLabels)
+if(run.summary.identity){
+ const labels={ON:'Ontario',BC:'British Columbia',other:'Other regions',all:'All'}
+ const rate=(x,total)=>total?x+' / '+total+'<small>'+percent(x,total)+'</small>':'—'
+ $('regions').innerHTML=[['all',run.summary.identity],...Object.entries(run.summary.identity.by_region)].map(([key,s])=>{
+  const fields=identityKeys.map(k=>s.fields[k])
+  const extra=fields.reduce((sum,f)=>sum+f.false_positives,0)
+  const cells=fields.map(f=>'<td>'+rate(f.correct,f.expected)+'</td>').join('')
+  return '<tr><td><b>'+labels[key]+'</b></td><td>'+s.pdfs+'</td>'+cells+
+   '<td>'+extra+'</td><td>'+rate(s.chart.confirmed,s.chart.expected)+'</td><td>'+s.chart.missed+'</td><td>'+s.chart.wrong+'</td></tr>'
+ }).join('')
+ for(const id of ['patients','region','identity'])$(id).hidden=false
+}
+const identityDiff=i=>i&&identityKeys.some(k=>i.expected[k]!==i.actual[k])
+function matchIdentity(r){
+ const region=$('region').value,filter=$('identity').value,i=r.identity
+ if(region&&region!==(['ON','BC'].includes(r.province)?r.province:'other'))return false
+ if(!filter)return true
+ if(!i)return false
+ if(filter==='any')return identityDiff(i)
+ if(filter==='unexpected')return identityKeys.some(k=>!i.expected[k]&&i.actual[k])
+ if(filter==='conflict')return i.status==='conflict'
+ if(filter==='review')return r.reviewCharts?.length
+ if(filter==='missed')return r.expected.chart&&!r.actual.chart
+ if(filter==='wrong')return r.actual.chart&&r.actual.chart!==r.expected.chart
+ return i.expected[filter]!==i.actual[filter]
+}
+if(run.summary.providers){
+ const stats=run.summary.providers
+ const clinics=Object.entries(stats.by_roster_size)
+ $('rosters').innerHTML=[['All',stats],...clinics].map(([label,s])=>{
+  const rate=(x,total)=>total?x+' ('+percent(x,total)+')':'—'
+  const cells=[s.pdfs,s.expected,rate(s.confirmed,s.expected),s.wrong,s.unresolved,
+   s.rankable,rate(s.first,s.rankable),rate(s.ranked,s.rankable)]
+  return '<tr><td><b>'+esc(label)+'</b></td>'+cells.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>'
+ }).join('')
+ if(stats.review_only){
+  $('suggestions').textContent='On '+stats.review_only+' faxes with a known physician but no verified named destination, MOAI listed the intended physician '+stats.review_ranked+' times and ranked them first '+stats.review_first+' times.'
+  $('suggestions').hidden=false
+ }
+ if(stats.wrong)$('wrongProviders').textContent='Wrong selections on faxes without a target · '+stats.wrong_without_target
+ for(const [size] of clinics)$('size').add(new Option(size+' providers',size))
+ for(const id of ['providers','size','routing'])$(id).hidden=false
+ $('find').placeholder=run.summary.identity?'Case, patient or provider':'Case or provider'
+}
+function matchProvider(r){
+ const filter=$('routing').value,size=$('size').value
+ if(size&&String(r.rosterSize)!==size)return false
+ if(filter==='review')return r.expectedCandidate&&!r.expectedProvider
+ if(filter==='uncertain')return ['ambiguous','conflict','suggested','unmatched'].includes(r.providerReview?.status)
+ return !filter||r.providerOutcome===filter
+}
+function providerDetail(r){
+ if(!r.rosterSize)return ''
+ const review=r.providerReview
+ const mentions=(review.mentions||[]).map(m=>'<small>Page '+esc(m.page)+' · '+esc(m.role)+' · '+esc(m.text)+'</small>').join('')
+ const candidates=(review.candidates||[]).map(c=>'<li>'+esc(c.name)+' ('+esc(c.providerNo)+')<small>'+esc(c.method)+' · '+esc(c.score)+'/100</small></li>').join('')
+ return '<p><b>Named recipient</b> · '+esc(r.rosterSize)+' providers · '+esc(r.providerCase)+'</p>'+
+  'Printed '+esc(r.recipientName||'—')+mentions+
+  '<p>Expected addressee '+esc(r.expectedProvider||'—')+' · Selected '+esc(review.selected||'—')+' · '+esc(review.status||'skipped')+'</p>'+
+  (r.expectedCandidate&&!r.expectedProvider?'<p>Expected suggestion for staff review · '+esc(r.expectedCandidate)+'</p>':'')+
+  (candidates?'<small>Scores show match strength. Even 100 can require review.</small><ol>'+candidates+'</ol>':'')
+}
+function groups(){
+ const values=new Map(),k=$('group').value
+ for (let row of rows){const label=(['category','mail'].includes(k)?row.expected[k]:row[k])||'Unclassified'
+ if(!values.has(label))values.set(label,[])
+ values.get(label).push(row)}
+ $('groups').innerHTML=[...values].sort(([a],[b])=>a.localeCompare(b)).map(([label,set])=>{
+ const pct=fieldPct(set,'category')
+ const ms=set.map(r=>r.ms).filter(Boolean).sort((a,b)=>a-b)
+ const median=ms.length?Math.round((ms[Math.floor((ms.length-1)/2)]+ms[Math.floor(ms.length/2)])/2)+' ms':'—'
+ return '<tr><td><b>'+esc(label)+'</b></td><td>'+set.length+'</td><td><div class="bar"><i style="width:'+pct+'"></i></div>'+pct+'</td>'+['mail','date','chart','provider','recipients','action'].map(f=>'<td>'+fieldPct(set,f)+'</td>').join('')+'<td>'+median+'</td></tr>'
+ }).join('')
+}
+let page=0
+const hasAdvice=r=>r.actual.action==='Assign'&&r.advisories?.length
+const metadata=r=>r.actual.action==='Assign'&&r.different.some(k=>k==='category'||k==='date')
+const disagreement=r=>[...r.holds,...(r.advisories||[])].some(s=>s==='Classifier and report evidence disagree'||s==='Classifier and document heading disagree')
+const issue={all:r=>true,attention:r=>Boolean(r.attention),abnormal:r=>r.delivery.abnormal,
+ exception:r=>['review','staff'].includes(r.intakeGroup),mail:r=>r.intakeGroup==='mail',
+ routingChecks:r=>r.routingChecks?.length,
+ extra:r=>r.intakeGroup==='review'&&r.expected.action==='Assign',
+ flagDiff:r=>r.different.includes('attention')||r.different.includes('abnormal'),
+ classDiff:r=>r.different.includes('documentClass'),
+ mapped:r=>r.documentClass&&r.documentClass!=='others'&&r.actual.category==='others',
+ advised:hasAdvice,metadata,recheck:r=>r.analysis.recheck,confirmed,disagree:disagreement,triage:r=>r.analysis.status==='skipped',unsafe:r=>r.unsafe,miss:r=>r.expected.action==='Assign'&&r.actual.action==='Hold',junk:r=>isJunk(r)&&!flagged(r),false:r=>!isJunk(r)&&flagged(r),diff:r=>r.different.length,exact:r=>!r.different.length,decode:r=>r.different.includes('decode'),regressed:r=>r.change==='regressed',fixed:r=>r.change==='fixed'}
+function fields(s,kind){
+ const label=kind&&kind!==s.category?esc(kind)+'<small>CARLOS · '+esc(s.category||'Unmapped')+'</small>':esc(s.category||'Unclassified')
+ return label+'<small>'+esc(s.mail||'Unknown')+' · '+esc(s.action)+'</small>'}
+function detail(r){
+ let body='<details><summary>Inspect</summary><div class="info">'
+ const d=r.delivery
+ body+='<p><b>'+(d.inIntake?'Retained in intake':'Intake completed')+'</b></p>'
+ if(r.documentClass||r.expectedClass)body+='<p><b>MOAI class</b> · '+esc(r.documentClass||'Unclassified')+' · Expected '+esc(r.expectedClass||'No class annotated')+' · CARLOS type '+esc(r.actual.category||'Unclassified')+'</p>'
+ if(r.attention||r.expectedAttention||d.abnormal)body+='<p><b>Attention</b> · '+esc(r.attention||'None')+' · Expected '+esc(r.expectedAttention||'None')+' · Inbox abnormal flag '+(d.abnormal?'set':'not set')+'</p>'
+ if(r.staffReason)body+='<p><b>Expected packet exception</b> · '+esc(r.staffReason)+'</p>'
+ if(r.routingChecks?.length)body+='<p><b>Page and recipient OCR checks</b></p><ul>'+r.routingChecks.map(c=>'<li>Page '+esc(c.page)+' · '+esc(c.field)+' · '+esc(c.text)+' · '+esc(c.method)+'</li>').join('')+'</ul>'
+ if(r.holds.length)body+='<p><b>Reasons to keep intake open</b> · '+esc(r.holds.join(' · '))+'</p>'
+ if(r.advisories?.length)body+='<p><b>Advisories</b> · '+esc(r.advisories.join(' · '))+'</p>'
+ if(d.provider)body+='<p>Provider '+esc(d.provider)+' · '+esc(basisLabels[r.deliveryBasis]||'Unknown destination basis')+'</p>'
+ if(r.reviewStatus&&r.reviewStatus!=='none')body+='<p>Review delivery · '+esc(r.reviewStatus)+'</p>'
+ if(r.deliveryErrors?.length)body+='<p class="bad">Delivery errors · '+esc(r.deliveryErrors.join(', '))+'</p>'
+ body+='<small>Unread inboxes · '+esc(d.unreadProviders.join(', ')||'None')+' · Chart links · '+esc(d.chartOwners.length)+' · Acknowledged · '+(d.acknowledged?'Yes':'No')+'</small>'
+ if(r.commentStatus){
+  const label={added:'Comment added',stale:'Skipped because the item changed',none:'Assigned without a comment'}
+  body+='<p><b>Mock inbox</b> · '+esc(label[r.commentStatus])+'</p>'
+  if(r.inboxComment)body+='<p>'+esc(r.inboxComment)+'</p>'
+ }
+ body+='<table><tr><th>Field</th><th>Expected</th><th>MOAI</th></tr>'
+ for(let key of ['category','mail','date','chart','provider','recipients','action']) body+='<tr class="'+(r.different.includes(key)?'bad':'')+'"><td>'+(key==='chart'?'patient match':key)+'</td><td>'+esc(String(r.expected[key])||'—')+'</td><td>'+esc(String(r.actual[key])||'—')+'</td></tr>'
+ const i=r.identity
+ if(i){
+  body+='<tr><th colspan="3">Patient identity · '+esc(i.status)+'</th></tr>'
+  for(const k of identityKeys)body+='<tr class="'+(i.expected[k]!==i.actual[k]?'bad':'')+'"><td>'+identityLabels[k]+'</td><td>'+esc(i.expected[k]||'—')+'</td><td>'+esc(i.actual[k]||'—')+'</td></tr>'
+  if(r.reviewCharts?.length)body+='<tr><td>Charts for review</td><td colspan="2">'+esc(r.reviewCharts.join(', '))+'</td></tr>'
+ }
+ const hint=r.analysis.status==='ok'?esc(r.analysis.model)+' · '+esc((r.analysis.ranked||[r.analysis.purpose]).join(' → '))+' · Pages '+esc(r.analysis.pages.join(', ')):esc(r.analysis.status)
+ const check=r.analysis.recheck
+ const second=check?'<p>Second reading · '+esc(check.purpose||'unavailable')+' · '+esc(check.status)+'</p><small>'+esc(check.outline.join(' · '))+'</small><p>Page '+esc(check.page)+' · “'+esc(check.quote)+'”</p>':''
+ return body+'</table>'+providerDetail(r)+'<p>Local inference · '+hint+'</p>'+second+'<p>'+esc(r.description)+' · '+esc(r.basis)+'</p><p>Proposed '+esc(r.actual.proposed||'unknown')+' · '+r.ms+' ms</p><a href="text/'+r.id+'.json">Extracted text</a></div></details>'
+}
+function outcome(r){
+ if(r.unsafe)return 'Incorrect assignment'
+ if(r.deliveryOutcome==='misdelivered')return 'Incorrect delivery'
+ if(!r.different.length)return 'All fields match'
+ if(r.deliveryOutcome==='assigned')return 'Assigned with differences'
+ return 'Field difference'
+}
+function render(){
+ const search=$('find').value.toLowerCase().trim()
+ const type=$('patientType').value
+ const unread=$('unread').value
+ const filtered=rows.filter(r=>issue[$('issue').value](r)&&matchProvider(r)&&matchIdentity(r)&&
+  (!unread||r.deliveryOutcome===unread||
+   (r.deliveryBasis==='mrp'&&['assigned','review'].includes(r.deliveryOutcome)&&
+    (unread==='mrp'||unread===r.deliveryOutcome+'-mrp'||
+     (unread==='different-mrp'&&r.expectedProvider&&r.expectedProvider!==r.delivery.provider))))&&
+  (!$('documentClass').value||r.documentClass===$('documentClass').value)&&
+  (!type||(r.expected.mail==='Patient'&&(r.expected.category||'unclassified')===type))&&
+  (!$('quality').value||$('quality').value===r.profile)&&(!$('collection').value||$('collection').value===r.group)&&
+  (!search||[r.id,r.province,r.title,r.language,r.scenario,r.expected.category,r.actual.category,r.expected.mail,r.actual.mail,
+   r.providerCase,r.recipientName,r.expectedProvider,r.expectedCandidate,r.providerReview?.selected,
+   r.identity?.expected.name,r.identity?.actual.name,r.identity?.expected.hin,r.identity?.actual.hin,
+   r.expected.chart,r.actual.chart,...(r.reviewCharts||[]),r.inboxComment,r.commentStatus,r.delivery.provider,...r.delivery.unreadProviders,r.reviewStatus,r.deliveryBasis,r.staffReason,r.documentClass,r.attention,...r.holds,...(r.advisories||[]),
+   ...(r.providerReview?.candidates||[]).map(c=>c.name+' '+c.providerNo)].join(' ').toLowerCase().includes(search)))
+ const pages=Math.max(1,Math.ceil(filtered.length/25))
+ $('found').textContent=filtered.length+' of '+count+' PDFs'
+ $('rows').innerHTML=filtered.slice(page*25,page*25+25).map(r=>'<tr><td><a href="cases/'+r.id+'.pdf">'+esc(r.source)+'</a><small>'+esc(r.profile)+' · '+r.pages+' p.</small></td><td class="title">'+esc(r.title)+'<small>'+esc([r.province,r.language,r.group,r.scenario].filter(Boolean).join(' · '))+'</small></td><td>'+fields(r.expected)+'</td><td>'+fields(r.actual,r.documentClass)+'<small class="'+(r.deliveryOutcome==='misdelivered'?'bad':'')+'">'+esc([deliveryLabels[r.deliveryOutcome],basisLabels[r.deliveryBasis]].filter(Boolean).join(' · '))+'</small></td><td><span class="'+(r.different.length?'warn':'')+'">'+outcome(r)+'</span><small>'+esc(r.different.join(', '))+'</small>'+(identityDiff(r.identity)?'<small class="bad">Identity differs</small>':'')+'<small>'+esc([hasAdvice(r)?'Advisories':'',r.change].filter(Boolean).join(' · '))+'</small></td><td>'+detail(r)+'</td></tr>').join('')||'<tr><td colspan="6">No cases match these filters.</td></tr>'
+ $('page').textContent=(page+1)+' of '+pages
+ $('next').disabled=page+1>=pages
+ $('prev').disabled=page===0
+}
+for (const [id,field] of [['collection','group'],['quality','profile']]) for (const v of unique(rows,field)) $(id).add(new Option(v,v))
+for(const value of unique(rows,'documentClass').filter(Boolean)) $('documentClass').add(new Option(value.replaceAll('_',' '),value))
+$('documentClass').hidden=$('documentClass').options.length===1
+const filters=['documentClass','patientType','quality','collection','identity','region','issue','routing','size','unread']
+for (const id of ['find',...filters]) $(id).oninput=()=>{page=0;render()}
+$('group').onchange=groups
+$('reset').onclick=()=>{$('find').value='';for(let k of filters)$(k).selectedIndex=0;page=0;render()}
+$('prev').onclick=()=>{page--;render()}
+$('next').onclick=()=>{page++;render()}
+groups()
+render()
+</script>
+</html>

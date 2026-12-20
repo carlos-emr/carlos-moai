@@ -1,0 +1,21 @@
+Pharmacy correspondence references
+
+These fictional records use Canadian pharmacy vocabulary. The cases, plan responses and administrative exchanges are invented. The controlled prescription and opioid program cases contain administrative messages only. No program policy, prescribing rule or treatment recommendation is inferred from the cases.
+
+BC PharmaCare, Special Authority
+https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/pharmacare/programs/special-authority
+Used program name, limited coverage and the SA eForms submission terminology.
+
+Nova Scotia, Pharmacare programs and exception status drugs
+https://novascotia.ca/dhw/pharmacare/exception-status-drugs.asp
+Used the local name of the standard request form and the distinction between the request and the coverage decision.
+
+Manitoba Pharmacare Program
+https://www.gov.mb.ca/health/pharmacare/
+Used the annual family deductible concept in a pharmacy claim enquiry.
+
+BC PharmaCare, OAT PINs and DINs
+https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/pharmacare/pharmacies/product-identification-numbers/oat-pins-and-dins
+Used the provincial pharmacy term OAT. No drug identifiers, doses or treatment procedures are included.
+
+The community references also informed wording for prescription changes and medication reviews.

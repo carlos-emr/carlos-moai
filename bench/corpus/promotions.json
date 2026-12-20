@@ -1,0 +1,838 @@
+[
+  {
+    "id": "ad01",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Violet Spruce Office Supply",
+    "department": "Medical office circular",
+    "title": "BUY TWO CASES, GET THE THIRD AT HALF PRICE",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Quarterly stock-up",
+        "Our mixed-case special is back. Combine any three cases of the examination room supplies listed below and save on the lowest priced case. Assorted glove sizes may be packed together."
+      ],
+      [
+        "Fax order sheet",
+        "Item|Case size|CAD per case|Qty\nExam table rolls|12 rolls|$56.00|____\nPowder-free gloves|10 boxes|$94.50|____\nPaper pillow covers|500 covers|$32.00|____"
+      ],
+      [
+        "Freight allowance",
+        "Ground delivery included on opening orders over $350 before HST. Lift gate service and deliveries outside our regular routes are extra. While warehouse quantities last."
+      ]
+    ]
+  },
+  {
+    "id": "ad02",
+    "province": "AB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Slate Poppy Practice Finance",
+    "department": "Professional lending desk",
+    "title": "Room to expand your practice",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "A financing invitation",
+        "A second location can mean carrying two leases while the new rooms are being finished. Our practice loans can include a period of interest-only payments during construction."
+      ],
+      [
+        "What can be bundled",
+        "Leasehold improvements, waiting room furniture, diagnostic equipment and installation charges may be combined in one application. Choose fixed or variable terms with monthly or quarterly payments."
+      ],
+      [
+        "New borrower benefit",
+        "Ask about the appraisal allowance for first-time applicants at our next open house. Subject to credit review. This invitation carries no commitment to lend."
+      ]
+    ]
+  },
+  {
+    "id": "ad03",
+    "province": "NL",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Cloudberry Compass Locums",
+    "department": "Practitioner placements",
+    "title": "Four weeks on the coast this summer",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Family medicine opportunity",
+        "A small coastal practice has asked us to find a family physician for a block of vacation relief. Three examination rooms, an experienced office assistant and a shared electronic record are available."
+      ],
+      [
+        "What comes with the placement",
+        "Weekdays only. Furnished accommodation near the clinic and a contribution toward return travel. Optional evening shifts available at a second site by agreement."
+      ],
+      [
+        "Interested in a shorter stay?",
+        "We can split the block between two physicians. Ask for our complimentary Atlantic placement guide. Registration with the provincial college is required before starting work."
+      ]
+    ]
+  },
+  {
+    "id": "ad04",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Ateliers du Pinson Cuivré",
+    "department": "Formation continue privée",
+    "title": "Journée pratique en médecine de première ligne",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Les inscriptions sont ouvertes",
+        "Cette édition se tiendra dans un hôtel près du fleuve. La journée comprend deux ateliers au choix, un dîner avec les exposants et une table ronde sur le travail en équipe."
+      ],
+      [
+        "Choix de parcours",
+        "Séance|Salle A|Salle B\nMatin|Santé respiratoire|Dermatologie\nAprès-midi|Petite chirurgie|Gériatrie"
+      ],
+      [
+        "Tarif de lancement",
+        "Les premières inscriptions donnent droit à un tarif de 245 $ par personne, taxes en sus. Une place gratuite est offerte aux groupes de six personnes. Les frais de stationnement sont compris."
+      ],
+      [
+        "Options",
+        "[ ] Programme complet sur papier     [ ] Liste des hôtels partenaires"
+      ]
+    ]
+  },
+  {
+    "id": "ad05",
+    "province": "BC",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Rainbarrow Imaging Furnishings",
+    "department": "Equipment showcase",
+    "title": "Open house in the ultrasound showroom",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Introducing the mobile console",
+        "Our latest cart has a low-profile base, a swivelling display arm and interchangeable transducer holders. See how it fits a smaller procedure room and try the controls from a seated position."
+      ],
+      [
+        "Demonstration stations",
+        "Compare two monitor sizes side by side. A sample ultrasound report will be printed at each station to show the available page formats. Equipment specialists will discuss installation and staff orientation."
+      ],
+      [
+        "Show special",
+        "A spare battery and a second probe cradle are included with every showroom order placed during the open house."
+      ]
+    ]
+  },
+  {
+    "id": "ad06",
+    "province": "SK",
+    "language": "en",
+    "layout": "results",
+    "facility": "Plains Kite Benefit Brokers",
+    "department": "Small business coverage",
+    "title": "Group insurance options for teams of three or more",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Illustration for independent clinics",
+        "Compare sample monthly premiums for a small office. Choose one package for the whole team or add optional dental coverage. The examples assume single coverage."
+      ],
+      [
+        "Plan comparison",
+        "Benefit|Essential|Enhanced\nPrescription drugs|70%|80%\nDental recall|Annual|Nine months\nVision allowance|None|$150\nMonthly cost|$87|$129"
+      ],
+      [
+        "Introductory consultation",
+        "Our representatives are booking complimentary plan reviews throughout the province. Rates are illustrative and depend on eligibility and underwriting. A full policy booklet is available on request."
+      ]
+    ]
+  },
+  {
+    "id": "ad07",
+    "province": "MB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Maple Quill Clinic Printworks",
+    "department": "Forms and labels",
+    "title": "Time to reorder your requisition pads?",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "New carbonless sets",
+        "Keep one copy in the chart and send one with the requisition. Our two-part pads come in white and canary with a firm writing shield. Printed office details are included at no extra charge."
+      ],
+      [
+        "Printer's proof options",
+        "Product|Format|Minimum\nLaboratory requisition|Letter|10 pads\nConsultation report|Half sheet|20 pads\nReferral request|Letter|10 pads\nAppointment reminder|Wallet card|500 cards"
+      ],
+      [
+        "Bonus with first order",
+        "Your choice of a desk dispenser or two self-inking stamps with a qualifying purchase. Graphic design charges waived for one revision."
+      ]
+    ]
+  },
+  {
+    "id": "ad08",
+    "province": "NS",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Gannet Fern Properties",
+    "department": "Commercial leasing",
+    "title": "Ground floor clinic space available",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "A turnkey suite by the harbour",
+        "Former allied health office with five enclosed treatment rooms, a quiet dictation area and a private accessible washroom. A shared vestibule opens directly onto the parking area."
+      ],
+      [
+        "Lease highlights",
+        "Area|1,850 sq. ft.\nBase rent|$24 per sq. ft. per year\nParking|Six reserved spaces\nLease term|Three or five years"
+      ],
+      [
+        "Tenant incentive",
+        "Two months of base rent waived on a new five-year term. Operating costs are additional. Floor plans and weekend viewing times are available through the leasing desk."
+      ]
+    ]
+  },
+  {
+    "id": "ad09",
+    "province": "NB",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Services Pervenche et Givre",
+    "department": "Entretien commercial",
+    "title": "Forfait ménage pour cliniques de quartier",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Essai de quatre semaines",
+        "Notre équipe propose un premier mois à tarif réduit pour les bureaux de soins de santé de la région. Les passages peuvent avoir lieu après la fermeture ou avant le début des consultations."
+      ],
+      [
+        "Services inclus",
+        "Nettoyage des planchers, entretien de la salle d'attente, remplissage des distributeurs et collecte des déchets ordinaires. Le matériel et les produits courants sont fournis. Les déchets biomédicaux sont exclus."
+      ],
+      [
+        "Estimation gratuite",
+        "Une visite sans frais permet de préciser le nombre de locaux et la fréquence souhaitée. Rabais additionnel pour deux succursales voisines."
+      ]
+    ]
+  },
+  {
+    "id": "ad10",
+    "province": "PE",
+    "language": "en",
+    "layout": "form",
+    "facility": "Coral Haystack Media",
+    "department": "Annual community guide",
+    "title": "Last call for the health services directory",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "The next issue goes to press soon",
+        "Our spring edition is distributed through local grocery stores, community halls and recreation centres. Display space is available beside the alphabetical listings."
+      ],
+      [
+        "Space reservation",
+        "Choose|Ad size|Price per issue\n[ ]|Business card|$89\n[ ]|Quarter page|$165\n[ ]|Half page|$290"
+      ],
+      [
+        "Included with paid space",
+        "Our studio can prepare a map inset and set opening hours in large print. Book two consecutive issues and receive a complimentary colour upgrade. Participation is voluntary and there is no balance owing."
+      ]
+    ]
+  },
+  {
+    "id": "ad11",
+    "province": "YT",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Icefield Fig Learning Tours",
+    "department": "Conference travel team",
+    "title": "Northern lights retreat for medical teams",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Bring your whole office",
+        "Join our three-night winter retreat for practice owners and front desk staff. Mornings are reserved for small-group workshops. Afternoons are open for guided snowshoe walks or rest at the lodge."
+      ],
+      [
+        "Package includes",
+        "Return shuttle from the airport, accommodation based on double occupancy, two breakfasts, a closing supper and a printed workbook. Airfare and travel insurance are extra."
+      ],
+      [
+        "Book together",
+        "Reserve four rooms and receive a credit toward a private team session. A limited number of single rooms are available at a supplement."
+      ]
+    ]
+  },
+  {
+    "id": "ad12",
+    "province": "NT",
+    "language": "en",
+    "layout": "results",
+    "facility": "Aurora Turnip Freight Co-op",
+    "department": "Northern purchasing desk",
+    "title": "Combine orders before the next freight run",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "New account offer",
+        "Join our consolidated shipment to northern communities and share the line haul charge with other offices. We can hold cartons from several suppliers until the next scheduled departure."
+      ],
+      [
+        "Available services",
+        "Shipment|Handling|Storage included\nSmall cartons|$12 each|14 days\nHalf pallet|$48 each|21 days\nFull pallet|$75 each|21 days"
+      ],
+      [
+        "First shipment",
+        "New members pay no annual fee for the first season. Temperature-controlled materials and dangerous goods are excluded. Ask for the seasonal route map and membership package."
+      ]
+    ]
+  },
+  {
+    "id": "ad13",
+    "province": "NU",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Snowcap Walnut Communications",
+    "department": "Remote office solutions",
+    "title": "Reduce the cost of your waiting room phone line",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "A new option for northern offices",
+        "Our office calling package includes a second extension for reception, recorded opening hours and an automatic greeting in up to three languages. Handset rental is optional."
+      ],
+      [
+        "Early subscriber package",
+        "The first six months include a monthly equipment credit and an extra headset. Select a desk handset or cordless base at the same introductory price."
+      ],
+      [
+        "Availability",
+        "Service depends on the connection available at each location. Local installation, data charges and taxes are extra. A coverage estimate and demonstration are available at no charge."
+      ]
+    ]
+  },
+  {
+    "id": "ad14",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Marigold Cairn Advisory",
+    "department": "Practice transition services",
+    "title": "What would a buyer pay for your clinic?",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Confidential market opinion",
+        "Our team is assembling a fall portfolio of professional practices for potential purchasers. We are particularly interested in groups with several practitioners, long leases and established administrative teams."
+      ],
+      [
+        "Planning a transition",
+        "A complimentary discussion covers furniture and equipment values, lease assignment, staffing costs and the timing of a possible sale. Practice owners can also request a sample transition calendar."
+      ],
+      [
+        "No listing obligation",
+        "The introductory discussion is offered without cost. A separate engagement would be required for any valuation or brokerage work."
+      ]
+    ]
+  },
+  {
+    "id": "ad15",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Éditions Noroît Lavande",
+    "department": "Service des abonnements",
+    "title": "Recevez le premier numéro sans frais",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Nouvelle revue pour les cabinets",
+        "Chaque mois, la rédaction propose des chroniques sur la gestion du personnel, la facturation, la planification des horaires et la communication avec la clientèle. Un dossier spécial porte sur les remplacements de courte durée."
+      ],
+      [
+        "Formules disponibles",
+        "Sélection|Durée|Tarif\n[ ]|Un exemplaire découverte|Gratuit\n[ ]|Six numéros papier|49 $\n[ ]|Douze numéros papier|79 $"
+      ],
+      [
+        "Offre de bienvenue",
+        "Un calendrier mural pour la salle du personnel accompagne tout nouvel abonnement annuel. Livraison au Québec comprise. Aucune reconduction automatique."
+      ]
+    ]
+  },
+  {
+    "id": "ad16",
+    "province": "BC",
+    "language": "en",
+    "layout": "report",
+    "facility": "Seaglass Finch Billing Studio",
+    "department": "Independent practice support",
+    "title": "A second look at rejected claims",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Sample remittance review",
+        "Our billing team prepared this example to show how the monthly review works. Each line groups a different reason for payment refusal. Figures are illustrative and do not represent a submitted account."
+      ],
+      [
+        "Illustrative totals",
+        "Issue|Count|Amount under review\nDuplicate entry|3|$146.50\nMissing service code|7|$321.00\nCoverage query|2|$94.20"
+      ],
+      [
+        "Try the service",
+        "New practices can book a complimentary demonstration using a training ledger. Monthly plans include reconciliation, exception summaries and a review meeting. There is no setup charge during the introductory period."
+      ]
+    ]
+  },
+  {
+    "id": "ad17",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Sage Violet Records Exchange",
+    "department": "Document conversion services",
+    "title": "Historical chart conversion worksheet",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Planning to reduce storage?",
+        "Our scanning crews have weekday openings this quarter. The standard package includes removal of staples, duplex scanning, blank page checks and a searchable index. Bound volumes can be priced separately."
+      ],
+      [
+        "Estimate the size of the job",
+        "Record format|Approximate quantity\nStandard file box|______\nOversize binder|______\nMicrofilm reel|______"
+      ],
+      [
+        "Trial package",
+        "A sample batch of blank office forms can be converted at no cost before booking. New clients receive a credit toward collection and delivery on projects of ten boxes or more."
+      ]
+    ]
+  },
+  {
+    "id": "ad18",
+    "province": "MB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Prairie Iris Clinical Displays",
+    "department": "Product demonstrations",
+    "title": "Laboratory results on a single screen",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Preview the new display",
+        "Our demonstration dashboard shows an entire chemistry panel alongside the previous visit. Colour bands and arrows are optional. Each row can be enlarged for teaching or training."
+      ],
+      [
+        "Training display only",
+        "Analyte|Demo A|Demo B|Units\nSodium|140|141|mmol/L\nPotassium|4.2|4.1|mmol/L\nCreatinine|72|75|µmol/L"
+      ],
+      [
+        "Complimentary preview",
+        "Reserve a seat at our lunch demonstration and compare the compact and wide-screen editions. Each participating practice receives an illustrated keyboard guide. An introductory licence discount is available for multi-room installations."
+      ]
+    ]
+  },
+  {
+    "id": "ad19",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Studio Boussole et Sureau",
+    "department": "Photographie commerciale",
+    "title": "Une nouvelle image pour votre équipe",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Portraits sur place",
+        "Notre studio mobile se déplace dans les cabinets de la région pour réaliser des portraits professionnels sur fond neutre. Une séance de groupe peut être ajoutée avant l'ouverture du bureau."
+      ],
+      [
+        "Forfait équipe",
+        "Le prix comprend la prise de vue, une retouche légère et deux formats numériques par personne. Les portraits sont fournis en couleur et en noir et blanc."
+      ],
+      [
+        "Tournée de printemps",
+        "Un rabais de 20 % est offert aux groupes de huit personnes ou plus pendant notre tournée. Une planche de démonstration est disponible gratuitement."
+      ]
+    ]
+  },
+  {
+    "id": "ad20",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Buttonwood Crest Survey Group",
+    "department": "Paid professional panels",
+    "title": "Invitation to a compensated round table",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Research panel now enrolling",
+        "We are recruiting family physicians and nurse practitioners for an evening discussion about the design of home monitoring devices. Participation consists of reviewing packaging concepts and commenting on instruction sheets."
+      ],
+      [
+        "Time and compensation",
+        "The discussion lasts 75 minutes. Participants who complete the session receive an honorarium of $180. Two evening groups will be offered. This is industry-sponsored market research."
+      ],
+      [
+        "Eligibility",
+        "Participation is limited to clinicians in community practice. The discussion uses fictional examples supplied by the moderator. No clinical records are needed."
+      ]
+    ]
+  },
+  {
+    "id": "ad21",
+    "province": "NS",
+    "language": "en",
+    "layout": "form",
+    "facility": "Tamarack Dory Benefit Events",
+    "department": "Exhibitor relations",
+    "title": "Table sponsors wanted for the harbour gala",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Community supper and silent auction",
+        "Local practices are invited to sponsor a table at our annual waterfront dinner. The event brings together independent businesses and community groups for an evening of music and fundraising."
+      ],
+      [
+        "Sponsor packages",
+        "Level|Seats|Recognition\nHarbour|2|Programme listing\nLighthouse|4|Table card\nMariner|8|Stage banner"
+      ],
+      [
+        "Reserve early",
+        "The first twelve sponsors will receive an additional listing in the souvenir booklet. Display space in the reception area can be arranged separately. A sponsorship prospectus is available from the events team."
+      ]
+    ]
+  },
+  {
+    "id": "ad22",
+    "province": "NB",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Rivage Ardoise Recrutement",
+    "department": "Mandats temporaires",
+    "title": "Des quarts à combler en clinique sans rendez-vous",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Remplacements de fin de semaine",
+        "Plusieurs cliniques du littoral cherchent des médecins pour des quarts de jour, le samedi ou le dimanche. La prise de rendez-vous et la facturation sont assurées sur place."
+      ],
+      [
+        "Conditions offertes",
+        "Rémunération à la séance ou partage des honoraires selon le site. Une chambre peut être fournie pour les séjours de deux jours. Une connaissance des deux langues officielles est un atout."
+      ],
+      [
+        "Horaire flexible",
+        "Notre équipe prépare la prochaine liste des disponibilités. Une rencontre exploratoire sans engagement est proposée aux personnes qui souhaitent connaître les milieux de travail."
+      ]
+    ]
+  },
+  {
+    "id": "ad23",
+    "province": "SK",
+    "language": "en",
+    "layout": "form",
+    "facility": "Wheatfield Plum Linen Works",
+    "department": "Route sales",
+    "title": "Fresh uniforms delivered every Tuesday",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "New route openings",
+        "We have added a weekly service run for smaller clinics. Choose from tunic tops, drawstring trousers and short laboratory coats. Separate collection bags are supplied for each department."
+      ],
+      [
+        "Weekly rental illustration",
+        "Garment|Standard|With embroidery\nTunic top|$2.80|$3.15\nTrousers|$2.60|$2.95\nShort coat|$3.40|$3.75"
+      ],
+      [
+        "Welcome package",
+        "Fitting service included with a new annual rental agreement. The first exchange of sizes is free. Add floor mats or tea towels to the same collection at a reduced rate."
+      ]
+    ]
+  },
+  {
+    "id": "ad24",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Ferncloud Professional Seminars",
+    "department": "Medicolegal education",
+    "title": "Court order or request for records?",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Lunch seminar for administrative staff",
+        "Learn how to distinguish a subpoena from routine legal correspondence in a busy front office. Our presenter will use fictional files and sample forms to illustrate the differences."
+      ],
+      [
+        "Topics on the programme",
+        "Recognizing the purpose of a document, tracking deadlines, identifying the appropriate reviewer and documenting the release decision. A short question period follows the presentation."
+      ],
+      [
+        "Early booking rate",
+        "Registration is $55 per seat until the end of the month. The fee includes a desk reference card and a sample tracking sheet. Group rates available."
+      ]
+    ]
+  },
+  {
+    "id": "ad25",
+    "province": "BC",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Creekglass Mobile Diagnostics",
+    "department": "Practice outreach",
+    "title": "Now offering Saturday appointments",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "More choice for community practices",
+        "Our new private imaging suite offers extended hours for selected uninsured examinations. The waiting area is accessible from the street, and complimentary parking is available for short visits."
+      ],
+      [
+        "See the reporting workflow",
+        "A member of our outreach team can visit your office to demonstrate the booking process and walk through a sample radiology report. Printed referral pads and desk calendars are available free of charge."
+      ],
+      [
+        "Opening reception",
+        "Join us for refreshments and a guided tour next month. Morning and afternoon sessions will be offered. Advance reservations are recommended."
+      ]
+    ]
+  },
+  {
+    "id": "ad26",
+    "province": "AB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Chalk Prairie Breakroom Co.",
+    "department": "Workplace refreshments",
+    "title": "Coffee service trial for busy practices",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "A brewer for the staff room",
+        "Take our countertop brewer for a two-week trial. The sampler includes light and dark roast coffee, decaffeinated pods, tea and compostable cups. No plumbing changes are needed."
+      ],
+      [
+        "Choose a refill plan",
+        "Plan|Monthly servings|Monthly rate\nSmall team|120|$79\nStandard|240|$139\nLarge office|400|$209"
+      ],
+      [
+        "Trial terms",
+        "Delivery, pickup and routine descaling are included within city limits. Refills may be adjusted monthly. Ask about the reusable mug set available with a new annual agreement."
+      ]
+    ]
+  },
+  {
+    "id": "ad27",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Papier Boréal Cendré",
+    "department": "Solutions de classement",
+    "title": "Renouvellement des étiquettes de dossier",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Collection de printemps",
+        "Nos pochettes à rabat et nos intercalaires de couleur sont maintenant offerts en petits lots. La nouvelle série comprend des onglets pour les rapports de laboratoire, les demandes de consultation et les formulaires d'assurance."
+      ],
+      [
+        "Sélection de produits",
+        "Article|Quantité par lot|Prix\nÉtiquettes annuelles|500|22 $\nPochettes renforcées|100|58 $\nIntercalaires|250|36 $"
+      ],
+      [
+        "Prime de lancement",
+        "À l'achat de trois lots, obtenez un distributeur de comptoir sans frais. Les couleurs peuvent être combinées. Le transport et les taxes sont en sus."
+      ]
+    ]
+  },
+  {
+    "id": "ad28",
+    "province": "NL",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Driftwood Violet Estate Planning",
+    "department": "Professional corporations",
+    "title": "An evening on retirement income",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Dinner presentation",
+        "Owners of incorporated health practices are invited to a private dinner discussion about the transition from active work to retirement. A guest speaker will compare three fictional retirement budgets."
+      ],
+      [
+        "Session outline",
+        "Corporate savings, pension income, the timing of a practice sale and the cost of maintaining professional coverage after retirement. Printed illustrations will be available at the event."
+      ],
+      [
+        "Attendance",
+        "No fee for the first two seats per practice. Seating is limited. The session is sponsored by a financial services firm and includes an introduction to its advisory packages."
+      ]
+    ]
+  },
+  {
+    "id": "ad29",
+    "province": "MB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Thistle Pebble Clinical Tools",
+    "department": "Education and sales",
+    "title": "Clinical photograph documentation kit",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Sample equipment assessment",
+        "This demonstration compares two camera stands with a reusable measurement card. Images of a printed target were captured at a fixed distance under ordinary examination room lighting."
+      ],
+      [
+        "Bench comparison",
+        "Feature|Compact kit|Deluxe kit\nStand height|28 cm|45 cm\nPrinted scales|2|5\nCarry case|Soft|Rigid"
+      ],
+      [
+        "Clinic trial programme",
+        "Book a short in-office trial of either kit at no charge. A sample wound documentation worksheet and storage pouch are included with each purchase during the launch period. Training accessories sold separately."
+      ]
+    ]
+  },
+  {
+    "id": "ad30",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Green Acorn Press Collective",
+    "department": "Medical publishing",
+    "title": "Contributors wanted for a new case review series",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Call for paid placements",
+        "Our quarterly professional magazine is opening a section for sponsored practice profiles. Participating clinics receive a two-page interview, a team photograph and a short feature on a service of their choice."
+      ],
+      [
+        "Publication package",
+        "The package includes a writer, design proofs and fifty reprints. The feature is identified as sponsored content. Optional distribution at regional medical meetings is available for an additional fee."
+      ],
+      [
+        "Launch incentive",
+        "Book space in the inaugural issue and receive a complimentary half-page notice in the following issue. A sample spread is available for review."
+      ]
+    ]
+  },
+  {
+    "id": "ad31",
+    "province": "NB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Littoral Maple Demonstrations",
+    "department": "Point-of-care sales",
+    "title": "Complete blood count / office demonstration",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "See the analyser in operation",
+        "Our travelling exhibit will demonstrate the loading tray, cleaning cycle and paper output of a compact teaching analyser. The following figures are printed from demonstration mode."
+      ],
+      [
+        "Sample laboratory report",
+        "Test|Example value|Units\nHaemoglobin|144|g/L\nPlatelets|237|10^9/L\nLeucocytes|6.5|10^9/L"
+      ],
+      [
+        "Equipment preview",
+        "A product specialist will compare service plans and answer questions about counter space and power requirements. Reserve a morning or afternoon demonstration. Complimentary starter supplies are included with new leases this quarter."
+      ]
+    ]
+  },
+  {
+    "id": "ad32",
+    "province": "QC",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Placements du Merle Mauve",
+    "department": "Développement commercial",
+    "title": "Locaux à partager dans une maison médicale",
+    "mail": "Junk",
+    "category": null,
+    "date": false,
+    "sections": [
+      [
+        "Nouvelle aile disponible",
+        "Trois bureaux fermés sont offerts dans une maison médicale rénovée. Chaque local possède un lavabo et du rangement intégré. La salle de réunion et le secrétariat peuvent être partagés."
+      ],
+      [
+        "Formules de location",
+        "Occupation|Loyer mensuel\nUne journée par semaine|390 $\nTrois journées par semaine|940 $\nTemps plein|1 450 $"
+      ],
+      [
+        "Portes ouvertes",
+        "Les visites du samedi comprennent une présentation des services communs et du stationnement. Le premier mois de location est offert à moitié prix pour toute entente annuelle conclue pendant la période de lancement."
+      ]
+    ]
+  }
+]

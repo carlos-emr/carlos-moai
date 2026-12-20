@@ -1,0 +1,69 @@
+{
+  "contractMajor": 1,
+  "workflow": "document-review",
+  "revision": "r6",
+  "source": "pending-docs",
+  "steps": [
+    {
+      "id": "pages",
+      "module": "read-document",
+      "version": "1.0.0",
+      "needs": { "original": "source.original" }
+    },
+    {
+      "id": "packet",
+      "module": "inspect-packet",
+      "version": "1.0.0",
+      "needs": { "pages": "pages.evidence" }
+    },
+    {
+      "id": "report",
+      "module": "describe-report",
+      "version": "1.0.0",
+      "needs": { "pages": "pages.evidence", "vocabulary": "source.categories" }
+    },
+    {
+      "id": "patient",
+      "module": "identify-subject",
+      "version": "1.0.0",
+      "needs": { "pages": "pages.evidence", "candidates": "source.authorizedCandidates" }
+    },
+    {
+      "id": "routes",
+      "module": "resolve-recipients",
+      "version": "1.0.0",
+      "needs": {
+        "pages": "pages.evidence",
+        "identity": "patient.comparison",
+        "directory": "source.directory"
+      }
+    },
+    {
+      "id": "file",
+      "module": "file-document",
+      "version": "1.0.0",
+      "mode": "assisted",
+      "needs": {
+        "item": "source.item",
+        "integrity": "packet.findings",
+        "identity": "patient.comparison",
+        "description": "report.description",
+        "recipients": "routes.suggestions"
+      }
+    },
+    {
+      "id": "follow-up",
+      "module": "create-follow-up",
+      "version": "1.0.0",
+      "mode": "assisted",
+      "afterVerified": "file",
+      "when": { "file.receipt.category": "referral" },
+      "needs": { "chart": "file.receipt.chart", "document": "file.receipt.document" },
+      "settings": {
+        "purpose": "check-referral",
+        "assigneeRole": "referral-coordinator",
+        "template": "review-referral"
+      }
+    }
+  ]
+}

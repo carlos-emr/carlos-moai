@@ -1,0 +1,21 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# Optional Linux x86-64 build cache when only the host can download dependencies.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p packages ai-packages
+python3 -m pip download --require-hashes --no-deps --only-binary=:all: --python-version 313 --abi cp313 \
+    --platform manylinux_2_28_x86_64 --platform manylinux_2_27_x86_64 --platform manylinux_2_17_x86_64 \
+    --platform manylinux2014_x86_64 --platform manylinux_2_34_x86_64 --platform manylinux_2_24_x86_64 \
+    -d packages -r requirements.txt
+curl --fail --silent --show-error --location https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata -o packages/eng.traineddata
+echo '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2  packages/eng.traineddata' | sha256sum -c -
+python3 -m pip download --require-hashes --no-deps --only-binary=:all: --python-version 313 -d packages -r requirements-benchmark.txt
+curl --fail --silent --show-error --location https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/fra.traineddata -o packages/fra.traineddata
+echo 'ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca  packages/fra.traineddata' | sha256sum -c -
+
+python3 -m pip download --require-hashes --no-deps --only-binary=:all: --python-version 313 --abi cp313 \
+    --platform manylinux_2_28_x86_64 --platform manylinux_2_27_x86_64 --platform manylinux_2_17_x86_64 \
+    --platform manylinux2014_x86_64 --platform manylinux_2_34_x86_64 --platform manylinux_2_24_x86_64 \
+    -d ai-packages -r requirements-ai.txt

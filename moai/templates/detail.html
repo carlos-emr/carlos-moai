@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
+{% block title %}Document review{% endblock %}
+{% block body %}
+<a class="back" href="{% if shadow %}/shadow/{% else %}/{% endif %}">← {% if shadow %}Shadow review{% else %}Worklist{% endif %}</a>
+<div class="heading"><div><h1>{% if shadow %}Case {{ doc.reference }}{% else %}{{ fields.title|default:"Document review" }}{% endif %}</h1>
+<p>{{ doc.source|capfirst }} · {{ doc.mode|capfirst }} · {{ doc.created|date:"M j, Y H:i" }}</p></div>
+<span class="pill {% if shadow and observed %}{{ result|lower }}{% else %}{{ doc.work.state }}{% endif %}">{% if shadow and observed %}{{ result }}{% else %}{{ doc.work.state|capfirst }}{% endif %}</span></div>
+{% if doc.reason %}<p class="notice error">{{ doc.reason }}</p>{% endif %}
+{% if fields.reviewComment %}
+<div class="hold"><strong>{% if shadow or doc.mode == 'preview' %}Suggested inbox comment{% else %}Inbox comment{% endif %}</strong>
+<div>{{ fields.reviewComment }}</div>
+{% if doc.source == 'carlos' %}<small>Visible in MOAI only. The CARLOS inbox is unchanged.</small>{% endif %}</div>
+{% endif %}
+{% if fields.action == 'Hold' and fields.mail == 'Patient' %}
+<div class="hold">
+{% if fields.reviewRoute %}
+<strong>Proposed provider review</strong>
+<div>Review provider · {{ fields.reviewRoute.provider }}{% if fields.reviewRoute.basis == 'mrp' %} · Patient’s verified most responsible provider{% elif fields.reviewRoute.basis == 'addressed' %} · Verified addressee{% endif %}</div>
+<div>Review recipients · {{ recipient_labels }}</div>
+<small>Keep the original in intake with the review comment. This proposal would also send an unread copy for clinical review. Delivery is unconfirmed. The chart and acknowledgement status stay unchanged.</small>
+{% else %}
+<strong>Provider confirmation needed</strong>
+<div>Staff must investigate, verify the provider and confirm delivery for clinical review. Keep the original in intake with the review comment.</div>
+{% endif %}
+</div>
+{% endif %}
+{% if doc.work.state == 'queued' or doc.work.state == 'analyzing' or doc.work.state == 'applying' or doc.work.state == 'verify' %}
+<section class="panel empty" hx-get="{{ request.path }}" hx-trigger="every 2s" hx-select="main" hx-target="main" hx-swap="outerHTML"><span class="spin"></span><h2>Processing document</h2><p>The worker will update this record. You can leave this page.</p><a href="{{ request.path }}">Refresh status</a></section>
+{% elif doc.snapshot.pending %}
+<section class="panel pad"><h2>Finish the read-only check</h2>
+<p>Use your CARLOS read grant to verify chart and provider matches. Skipping keeps the item on hold. The proposal is sealed after this step.</p>
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="version" value="{{ doc.work.version }}">
+<div class="buttons"><button name="action_name" value="directory">Check directory</button><button class="secondary" name="action_name" value="skip_directory">Finish without lookup</button></div></form>
+</section>
+{% elif media %}
+<div class="split">
+<section class="panel viewer"><div class="toolbar"><strong>Original</strong><div>{% if current > 1 %}<a href="?page={{ current|add:"-1" }}">‹ Back</a>{% endif %}
+{{ current }} / {{ media.pages }}{% if current < media.pages %} <a href="?page={{ current|add:"1" }}">Next ›</a>{% endif %}</div>
+<button class="secondary" data-zoom>Zoom in</button></div>
+<div class="canvas"><img alt="Original document, page {{ current }}" src="{% url 'page_image' doc.pk current %}"></div></section>
+<div class="stack">
+{% if shadow %}
+{% if doc.source == 'carlos' and doc.snapshot.worklist %}
+<section class="panel pad"><h2>Check CARLOS</h2><p>Read the current outcome for this exact document. A later snapshot cannot establish when staff acted.</p>
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="readback"><input type="hidden" name="version" value="{{ doc.work.version }}"><button class="secondary">Read current outcome</button></form></section>
+{% endif %}
+{% if observed %}
+<section class="panel pad"><h2>Outcome comparison</h2><p class="muted">Proposed {{ media.created|date:"H:i:s" }} · Recorded {{ observed.created|date:"H:i:s" }}</p>
+<div class="compare"><div class="label">Field</div><div class="label">MOAI</div><div class="label">{% if observed.origin == "Simulator" %}Simulation{% elif observed.origin == "Staff" %}Staff entry{% else %}CARLOS{% endif %}</div>
+{% for label,a,b,state in lines %}<div class="{{ state }}">{{ label }}{% if state != 'Match' %}<small>{{ state }}</small>{% endif %}</div><div class="{{ state }}">{{ a|default:"Unknown" }}</div><div class="{{ state }}">{{ b|default:"Unknown" }}</div>{% endfor %}</div>
+<p class="note">{{ observed.origin }} · {{ observed.reference }} · {{ observed.actor.username }}</p>
+{% if doc.observations.count > 1 %}<details><summary>Previous observations</summary>
+{% for prior in doc.observations.all %}{% if prior.pk != observed.pk %}<p>{{ prior.created|date:"M j H:i" }} · {{ prior.origin }} · {{ prior.reference }} · {% if prior.fields.action == 'Assign' %}Provider inbox{% elif prior.fields.action == 'File' %}Chart filing{% else %}{{ prior.fields.action }}{% endif %}</p>
+{% for review in prior.reviews.all %}<small>{{ review.finding }} · {{ review.actor.username }} · {{ review.note }}</small>{% endfor %}{% endif %}{% endfor %}</details>{% endif %}</section>
+<section class="panel pad"><h2>Review finding</h2>
+{% for review in observed.reviews.all %}<p class="notice">{{ review.finding|capfirst }} · {{ review.actor.username }}<small>{{ review.note }}</small></p>{% endfor %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="review"><input type="hidden" name="version" value="{{ doc.work.version }}">
+<label>Assessment<select name="finding" required><option value="">Choose a finding</option><option value="agree">Agree with MOAI</option><option value="correct">MOAI needs correction</option><option value="escalate">Escalate to supervisor</option><option value="unclear">Insufficient evidence</option></select></label>
+<label>Note<textarea name="note" rows="2" maxlength="400"></textarea></label><button>Save finding</button></form></section>
+{% endif %}
+<section class="panel pad">
+{% if observed %}<details><summary>Record a later outcome</summary><p>A new observation reopens the comparison and preserves the earlier record.</p>{% else %}
+<h2>Record the actual outcome</h2><p>Finish the independent review first. Recording the outcome reveals MOAI’s sealed proposal.</p>{% endif %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="outcome"><input type="hidden" name="version" value="{{ doc.work.version }}">
+{{ actual_form.as_div }}<button>Record and compare</button></form>{% if observed %}</details>{% endif %}</section>
+{% else %}
+<section class="panel pad"><div class="between"><h2>Proposed action</h2><span class="pill {% if fields.holds %}partial{% else %}match{% endif %}">{{ action_label }}</span></div>
+{% include 'attention.html' %}
+<dl>{% if fields.classLabel %}<dt>MOAI class</dt><dd>{{ fields.classLabel }}</dd>{% endif %}{% if fields.mail %}<dt>Mail classification</dt><dd>{% if fields.mail == 'Junk' %}Possible junk · review required{% else %}{{ fields.mail }}{% endif %}</dd>{% endif %}<dt>CARLOS type</dt><dd>{% if fields.classLabel %}{{ fields.type|default:"Unmapped" }}{% else %}{{ fields.type|default:"Unclassified" }}{% endif %}</dd>
+<dt>{% if fields.action == 'File' %}Chart{% else %}Patient match{% endif %}</dt><dd>{{ fields.chart|default:"Unconfirmed" }}</dd>
+{% if fields.action == 'Assign' %}<dt>Assigned provider</dt><dd>{{ fields.provider|default:"Unconfirmed" }}{% if fields.assignmentBasis == 'mrp' %}<small>Patient’s verified most responsible provider</small>{% elif fields.assignmentBasis == 'addressed' %}<small>Verified addressee</small>{% endif %}</dd>{% endif %}
+{% if fields.action != 'Hold' %}<dt>Recipients</dt><dd>{{ recipient_labels|default:"Unconfirmed" }}</dd>{% endif %}
+<dt>Observation date</dt><dd>{{ fields.date|default:"Unknown" }}</dd></dl>
+{% if fields.action == 'Assign' %}<p>The provider and any verified copy recipient would receive an unread document. Intake would close without a comment. The chart stays unchanged.</p>{% endif %}
+{% include 'advisories.html' %}
+{% if can_assign %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="approve"><input type="hidden" name="version" value="{{ doc.work.version }}">
+{{ correct_form.as_div }}<button>Approve simulated assignment</button><small>Only simulated provider inboxes are affected.</small></form>
+{% elif last.receipt.state == "committed" %}
+<h3>Verified simulator receipt</h3><p>{{ last.receipt.committed.title }} · {{ last.receipt.committed.date }}</p>
+{% if last.plan.action == 'Assign' %}<p>{{ last.receipt.committed.queue }} · {{ last.receipt.committed.provider }}</p>
+<small>Created unread · {{ last.receipt.createdUnreadProviderNos|join:", " }} · Chart unchanged</small>
+{% else %}<p>Historical chart filing · {{ last.receipt.committed.chart }}</p>{% endif %}
+{% elif doc.mode == 'preview' and doc.work.state == 'previewed' %}
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="finish"><input type="hidden" name="version" value="{{ doc.work.version }}"><button class="secondary">Archive preview</button></form>
+{% elif doc.work.state == "review" and not fields.reviewComment %}<p>Simulation unavailable for this approval. Review the current settings and use a new sample.</p>{% endif %}
+</section>
+{% if check %}<section class="panel pad"><h2>Office check</h2><p>Compare the original with the verified receipt. Confirming this check leaves the provider’s clinical review open.</p>
+<form method="post" action="{% url 'command' doc.pk %}">{% csrf_token %}<input type="hidden" name="action_name" value="check"><input type="hidden" name="filing" value="{{ last.pk }}"><input type="hidden" name="version" value="{{ doc.work.version }}">
+<div class="buttons"><button name="result" value="confirmed">Confirm</button><button class="secondary danger" name="result" value="correction">Flag and pause</button></div></form></section>{% endif %}
+{% endif %}
+{% if show %}
+<section class="panel pad"><h2>Evidence</h2>
+{% if fields.analysis.status == "ok" %}
+<p>First suggestion <strong>{{ fields.analysis.purpose }}</strong><small>{{ fields.analysis.model }} · Pages {{ fields.analysis.pages|join:", " }}</small>
+{% if fields.analysis.ranked|length > 1 %}<small>Other possibilities in order · {{ fields.analysis.ranked|slice:"1:"|join:", " }}</small>{% endif %}</p>
+{% with check=fields.analysis.recheck %}{% if check %}
+<p>Second reading <strong>{{ check.purpose|default:"Unavailable" }}</strong>
+<small>Page {{ check.page }} · {% if check.status == "confirmed" %}Agrees with the report structure{% elif check.status == "failed" %}Classifier failed{% else %}Disagreement remains{% endif %}</small>
+<small>{{ check.outline|join:" · " }}</small></p>
+{% endif %}{% endwith %}
+{% endif %}
+{% if fields.matchBasis %}<p>Patient identifiers matched <strong>{{ fields.matchBasis|upper }}</strong></p>{% endif %}
+{% if fields.reviewCharts %}<p>Unconfirmed chart candidates <strong>{{ fields.reviewCharts|join:", " }}</strong></p>{% endif %}
+{% with review=fields.providerReview %}{% if review %}
+<h3>Recipient check</h3>
+<p>{{ review.status|capfirst }}{% if review.selected %} · Provider {{ review.selected }}{% endif %}{% if review.copy %} · Copy to {{ review.copy }}{% endif %}</p>
+{% for mention in review.mentions %}
+<a class="evidence" href="?page={{ mention.page }}"><span>{{ mention.role|capfirst }} · {{ mention.text|default:"Unreadable" }}</span><small>Page {{ mention.page }}</small></a>
+{% endfor %}
+{% if review.candidates %}
+<ol>{% for candidate in review.candidates %}
+<li>{{ candidate.name }} ({{ candidate.providerNo }})<small>{{ candidate.method|capfirst }} · {{ candidate.score }}/100</small></li>
+{% endfor %}</ol>
+{% endif %}
+{% if review.copyCandidates %}
+<h3>Copy recipient candidates</h3>
+<ol>{% for candidate in review.copyCandidates %}
+<li>{{ candidate.name }} ({{ candidate.providerNo }})<small>{{ candidate.method|capfirst }} · {{ candidate.score }}/100</small></li>
+{% endfor %}</ol>
+{% endif %}
+{% if review.candidates or review.copyCandidates %}
+<small>Scores measure text similarity. Even a score of 100 for initials or a spelling variant cannot verify the addressee.</small>
+{% endif %}
+{% endif %}{% endwith %}
+{% if fields.holds %}<h3>Reasons for staff review</h3>{% endif %}
+{% for hold in fields.holds %}<p class="hold">{{ hold }}</p>{% endfor %}
+{% if shadow %}{% include 'attention.html' %}{% if fields.classLabel %}<p>MOAI class · {{ fields.classLabel }}</p>{% endif %}{% include 'advisories.html' %}{% endif %}
+{% for evidence in media.evidence %}
+<a class="evidence" href="?page={{ evidence.page }}"><span>{{ evidence.field }} · {{ evidence.text }}</span><small>{{ evidence.method }} · Page {{ evidence.page }}</small></a>
+{% empty %}<p>No supporting text identified.</p>{% endfor %}
+</section>
+{% endif %}
+</div></div>
+{% endif %}
+{% endblock %}

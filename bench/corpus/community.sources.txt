@@ -1,0 +1,33 @@
+Community fax references
+
+The records are fictional. These public resources informed the vocabulary and field choices. Facility names, clinical scenarios, values and document text were created for this benchmark. The image transmittals are administrative records with no attached photographs.
+
+BC PharmaCare, Adapting prescriptions
+https://www2.gov.bc.ca/gov/content/health/practitioner-professional-resources/pharmacare/initiatives/sop/adapting
+Used the distinction between adapting a prescription during a supply shortage and requesting a renewal.
+
+Pharmacy Association of Nova Scotia, Medication Reviews
+https://pans.ns.ca/medication-reviews/
+Used the local name of the basic medication review service and the focus on communication with the prescriber.
+
+Ontario Health atHome, Champlain medical referral
+https://www.ontariohealthathome.ca/blobohahprod4cd80afe1b/wp-content/uploads/2022/09/CH-Medical-Referral-Form-EN.pdf
+Used community nursing clinic versus home visit, wound dimensions, packing, supply and ostomy fields.
+
+Ontario Health atHome, Long-term care health assessment
+https://www.ontariohealthathome.ca/blobohahprod4cd80afe1b/wp-content/uploads/2025/03/OHaH-MLTCH-Health-Assessment-EN.pdf
+Used the placement coordinator workflow, equipment, responsive behaviours and medication information.
+
+Ontario Health atHome, Outpatient and community stroke rehabilitation programs
+https://www.ontariohealthathome.ca/blobohahprod4cd80afe1b/wp-content/uploads/2023/09/CH-Integrated-Bruyere-Outpatient-and-Community-Stroke-Rehabilitation-Referral.pdf
+Used discipline-specific goals, discharge documentation, language preferences and transport arrangements.
+
+Manitoba Health, Adult immunization consent form in English and French
+https://www.gov.mb.ca/health/publichealth/cdc/div/docs/5667.pdf
+https://www.gov.mb.ca/health/publichealth/cdc/div/docs/5667.fr.pdf
+Used terminology for consent, screening, lot, route, injection site and tuberculin test readings in millimetres. The fictional school notice is a separate scenario.
+
+Institut national de santé publique du Québec, Mieux vivre
+https://www.inspq.qc.ca/mieux-vivre/grossesse
+https://www.inspq.qc.ca/mieux-vivre/allaitement-biberon
+Used French terminology for preparation for birth, breastfeeding, support and follow-up.

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
+{% block title %}Shadow review{% endblock %}
+{% block body %}
+<div class="heading"><div><h1>Shadow review</h1><p>Compare inbox assignments, chart filings and holds against sealed proposals. For a retained patient fax, check who received it for clinical review.</p></div>
+<button data-open="intake"><svg><use href="#plus"/></svg>Add document</button></div>
+<div class="metrics">
+<a href="?tab=all"><span>Shadow cases</span><strong>{{ counts.total|default:0 }}</strong></a>
+<a href="?tab=match"><span>Agreements</span><strong>{{ counts.match|default:0 }} <em>/ {{ counts.comparable|default:0 }} comparable</em></strong></a>
+<a href="?tab=diff"><span>Discrepancies</span><strong>{{ counts.diff|default:0 }}</strong></a>
+<a href="?tab=waiting"><span>Awaiting outcome</span><strong>{{ counts.waiting|default:0 }}</strong></a></div>
+<div class="tabs">
+<a href="?tab=all" {% if tab == 'all' %}aria-current="page"{% endif %}>All cases</a>
+<a href="?tab=diff" {% if tab == 'diff' %}aria-current="page"{% endif %}>Discrepancies</a>
+<a href="?tab=match" {% if tab == 'match' %}aria-current="page"{% endif %}>Agreements</a>
+<a href="?tab=partial" {% if tab == 'partial' %}aria-current="page"{% endif %}>Incomplete <b>{{ counts.partial|default:0 }}</b></a>
+<a href="?tab=waiting" {% if tab == 'waiting' %}aria-current="page"{% endif %}>Awaiting outcome</a>
+<a href="?tab=open" {% if tab == 'open' %}aria-current="page"{% endif %}>Unreviewed</a>
+</div>
+<section class="panel scroll"><table>
+<thead><tr><th>Case</th><th>MOAI</th><th>Actual</th><th>Comparison</th><th>Review</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="doc" href="{% url 'detail' r.doc.pk %}"><i><svg><use href="#compare"/></svg></i><span>{{ r.doc.reference }}<small>{{ r.doc.created|date:"M j, H:i" }} · {{ r.doc.source|capfirst }}</small></span></a></td>
+<td>{% if r.observation %}{{ r.proposal|default:"Unknown" }}{% else %}Sealed{% endif %}</td>
+<td>{{ r.actual|default:"—" }}{% if r.observation %}<small>{{ r.observation.origin }}</small>{% endif %}</td>
+<td><span class="pill {{ r.key }}">{{ r.status }}</span>{% if r.diffs %}<small>{{ r.diffs|join:", " }}</small>{% endif %}</td>
+<td>{% if r.finding %}{{ r.finding.finding|capfirst }}{% elif r.observation %}Unreviewed{% else %}—{% endif %}</td>
+<td><a class="icon" aria-label="Compare {{ r.doc.reference }}" href="{% url 'detail' r.doc.pk %}"><svg><use href="#arrow"/></svg></a></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><svg><use href="#compare"/></svg><h2>No cases in this view</h2><p>Add a document in shadow mode or change the filter.</p></div></td></tr>{% endfor %}
+</tbody></table></section>
+{% include 'pagination.html' with items=rows %}
+<p class="note">{{ counts.reviewed|default:0 }} reviewed · {{ counts.pending|default:0 }} unevaluated · Local enrollments only. Arrival coverage is unknown.</p>
+{% include 'intake.html' %}
+{% endblock %}

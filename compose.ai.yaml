@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# Optional, CPU-only inference in the disconnected office worker.
+services:
+  worker:
+    environment:
+      MOAI_OCR_MODELS: /models/ocr
+      MOAI_E5_MODELS: /models/e5
+      MOAI_FOCUSED_EXCERPTS: "${MOAI_FOCUSED_EXCERPTS:-auto}"
+      MOAI_EXCERPT_PAGES: "${MOAI_EXCERPT_PAGES:-3}"
+    volumes:
+      - ./.models:/models:ro

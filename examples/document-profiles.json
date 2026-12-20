@@ -1,0 +1,15 @@
+{
+  "revision": "clinic-7",
+  "source": "pending-docs",
+  "clinicPolicies": {
+    "office": {
+      "routing": "full",
+      "includeMrp": true,
+      "exceptionOwner": "office-review"
+    }
+  },
+  "documentProfiles": {
+    "referral": { "workflow": "document-review", "revision": "r6", "policy": "office" },
+    "radiology": { "workflow": "document-review", "revision": "r6", "policy": "office" }
+  }
+}

@@ -1,0 +1,11 @@
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
+{% if fields.advisories %}
+<div class="advisories">
+  <strong>Document notes</strong>
+  <small>These notes alone do not require staff review.</small>
+  <ul>{% for note in fields.advisories %}<li>{{ note }}</li>{% endfor %}</ul>
+</div>
+{% endif %}

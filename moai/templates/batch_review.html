@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
+{% load static %}
+{% block title %}Batch document review{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'batch_review.css' %}">
+<script src="{% static 'batch_review.js' %}" defer></script>
+{% endblock %}
+{% block body %}
+<div id="batch-review">
+  <div class="between review-nav">
+    <a href="{{ links.back }}"><span aria-hidden="true">← </span>Back to batch</a>
+    <div class="inline">
+      {% if links.previous %}<a href="{{ links.previous }}">Previous PDF</a>{% endif %}
+      {% if links.next %}<a href="{{ links.next }}">Next PDF<span aria-hidden="true"> →</span></a>{% endif %}
+    </div>
+  </div>
+  <div class="heading">
+    <h1>{{ item.name }}</h1>
+    {% if item.review == "agree" %}<span class="pill match">Agreed</span>
+    {% elif item.review == "flag" %}<span class="pill partial">Flagged</span>
+    {% else %}<span class="pill">Unreviewed</span>{% endif %}
+  </div>
+  <p class="legal"><svg aria-hidden="true"><use href="#lock"/></svg>Preview only · No changes to CARLOS</p>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>
+  {% else %}
+  <noscript>Enable JavaScript for page navigation and feedback.</noscript>
+  <div class="split">
+    <section class="panel viewer" aria-label="PDF viewer">
+      <div class="toolbar">
+        <strong>PDF preview</strong>
+        <div class="inline">
+          <button class="icon" id="previous-page" aria-label="Previous page" disabled><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <select id="page-number" aria-label="Page number">
+            {% for n in pages %}<option value="{% url 'batch_page' batch.pk item.pk n %}">{{ n }}</option>{% endfor %}
+          </select>
+          <span>of {{ item.pages }}</span>
+          <button class="icon" id="next-page" aria-label="Next page" {% if item.pages == 1 %}disabled{% endif %}><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+        <button class="secondary" data-zoom>Zoom in</button>
+      </div>
+      <p class="notice error" id="page-error" role="alert" hidden>
+        This page could not be verified or loaded. Review is blocked.
+        <button id="retry-page" class="secondary">Retry page</button>
+      </p>
+      <div class="canvas" tabindex="0" id="pdf-view" aria-label="Rendered PDF page" role="region">
+        <img id="pdf-page" alt="Original PDF, page 1" src="{% url 'batch_page' batch.pk item.pk 1 %}">
+      </div>
+    </section>
+    <div class="stack">
+      <section class="panel pad">
+        <div class="between">
+          <h2>{% if fields.simulated %}Simulated proposal{% else %}Document assessment{% endif %}</h2>
+          <span class="pill {% if fields.outcome == 'assign' %}match{% elif fields.outcome != 'unchecked' %}partial{% endif %}">
+            {% if fields.outcome == "assign" %}Assign unread
+            {% elif fields.outcome == "review" %}Provider + staff review
+            {% elif intake_group == "mail" %}Mail triage
+            {% elif fields.outcome == "hold" %}Patient · staff only
+            {% else %}No routing decision{% endif %}
+          </span>
+        </div>
+        <p>{{ fields.clinic|default:"Documents only" }}</p>
+        {% include 'attention.html' %}
+        {% if fields.conditional %}
+          <p class="hold">Inbox history not checked. This proposal assumes a new, unchanged submission.</p>
+        {% elif fields.history %}<p>{{ fields.history }}</p>{% endif %}
+        {% if item.duplicate %}<p class="hold">Another selection in this batch has identical content.</p>{% endif %}
+        {% if fields.outcome == "assign" %}
+          <p>The provider would receive an unread copy and intake would close without a comment.</p>
+        {% elif fields.outcome == "review" %}
+          <p>The provider would receive an unread copy. Intake would stay open until staff resolve the processing exception.</p>
+        {% elif intake_group == "mail" %}
+          <p>The original would remain in intake for mail sorting. No provider would receive it.</p>
+        {% elif fields.outcome == "hold" %}
+          <p>The document would stay in intake for staff. No provider would receive it.</p>
+        {% endif %}
+        {% if fields.reviewComment %}<div class="hold"><strong>Suggested inbox comment</strong><br>{{ fields.reviewComment }}</div>{% endif %}
+        <dl>
+          {% if fields.recipient %}
+            <dt>Provider</dt><dd>{{ fields.recipient }}{% if fields.basisLabel %}<small>{{ fields.basisLabel }}</small>{% endif %}</dd>
+            <dt>Copy</dt><dd>{{ fields.copy|default:"None" }}</dd>
+          {% endif %}
+          <dt>Mail class</dt><dd>{% if fields.mail == "Junk" %}Possible junk{% else %}{{ fields.mail }}{% endif %}</dd>
+          {% if fields.classLabel %}<dt>MOAI class</dt><dd>{{ fields.classLabel }}</dd>{% endif %}
+          <dt>CARLOS type</dt><dd>{% if fields.classLabel %}{{ fields.type|default:"Unmapped" }}{% else %}{{ fields.type|default:"Unclassified" }}{% endif %}</dd>
+          <dt>Title</dt><dd>{{ fields.title|default:"Unavailable" }}</dd>
+          <dt>Observation date</dt><dd>{{ fields.date|default:"Unknown" }}</dd>
+          <dt>Patient match</dt><dd>{{ fields.lookup }}{% if match_basis %}<small>Matched on {{ match_basis }}</small>{% endif %}</dd>
+          {% if fields.patient %}<dt>Extracted name</dt><dd>{{ fields.patient }}</dd>{% endif %}
+          {% if fields.birth %}<dt>Date of birth</dt><dd>{{ fields.birth }}</dd>{% endif %}
+          {% if fields.health %}<dt>Health number</dt><dd>{{ fields.health }}</dd>{% endif %}
+          {% if fields.addressee %}<dt>Addressee on PDF</dt><dd>{{ fields.addressee }}</dd>{% endif %}
+        </dl>
+        {% if fields.holds %}
+        <h3>{% if fields.outcome == "unchecked" %}Outstanding checks{% elif intake_group == "mail" %}Reasons for mail triage{% else %}Reasons for staff review{% endif %}</h3>
+        <ul class="reasons">{% for hold in fields.holds %}<li>{{ hold }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% include 'advisories.html' %}
+      </section>
+      <section class="panel pad" aria-labelledby="feedback-title">
+        <h2 id="feedback-title">Your review</h2>
+        {% if reviews %}
+        <details class="history">
+          <summary>Review history ({{ reviews|length }})</summary>
+          {% for review in reviews %}
+            <div>
+              <strong>{% if review.verdict == 'flag' %}Flagged · {{ review.reason }}{% else %}Agreed{% endif %}</strong>
+              {% if review.correction %}<p>{{ review.correction }}</p>{% endif %}
+              <small>{{ review.actor.username }} · {{ review.created|date:"M j, Y H:i" }}</small>
+            </div>
+          {% endfor %}
+        </details>
+        {% endif %}
+        {% if batch.archived %}<p>This batch is archived. Reviews are read-only.</p>
+        {% else %}
+        <p>Save feedback in MOAI and {% if links.skip %}move to the next unreviewed PDF.{% else %}return to the batch.{% endif %}</p>
+        <form id="feedback" action="{% url 'batch_feedback' batch.pk item.pk %}" method="post"
+              data-item="{{ item.pk }}" data-next="{{ links.skip|default:links.back }}">
+          {% csrf_token %}
+          <input type="hidden" name="request_id" value="{{ request_id }}">
+          <input type="hidden" name="version" value="{{ item.version }}">
+          <input type="hidden" name="review_version" value="{{ item.review_version }}">
+          <fieldset disabled>
+            <div class="buttons">
+              <button type="submit" value="agree">Agree</button>
+              <button type="button" id="flag" class="secondary" aria-expanded="false" aria-controls="flag-fields">Flag issue</button>
+              {% if not item.review %}<a href="{{ links.skip|default:links.back }}">Skip</a>{% endif %}
+            </div>
+            <div id="flag-fields" hidden>
+              <label>Reason
+                <select name="reason" id="flag-reason">
+                  <option value="">Choose an issue</option>
+                  {% for reason in reasons %}<option>{{ reason }}</option>{% endfor %}
+                </select>
+              </label>
+              <label>Suggested correction (optional)
+                <textarea rows="3" maxlength="500" id="correction" name="correction"></textarea>
+              </label>
+              <button type="submit" value="flag">Save flag</button>
+            </div>
+          </fieldset>
+          <p id="saving" role="status" hidden>Saving feedback…</p>
+          <div id="feedback-error" class="notice error" role="alert" hidden>
+            <span></span>
+            <a href="{{ request.get_full_path }}" target="_blank" rel="noopener">Open current review in a new tab</a>
+          </div>
+        </form>
+        {% endif %}
+      </section>
+      <section class="panel pad" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Evidence</h2>
+        {% if fields.analysis.status == "ok" %}
+          <p>{{ fields.analysis.model }} · {{ fields.analysis.purpose|capfirst }}{% if fields.analysis.pages %} · Page{{ fields.analysis.pages|pluralize }} {{ fields.analysis.pages|join:", " }}{% endif %}</p>
+        {% elif fields.analysis.status == "disabled" %}<p>Rules only · Classifier disabled</p>
+        {% elif fields.analysis.status == "skipped" %}<p>Classifier skipped after triage</p>
+        {% else %}<p>Classifier unavailable</p>{% endif %}
+        {% for evidence in fields.evidence %}
+          <a class="evidence" href="#pdf-view" data-page="{{ evidence.page }}">
+            <span>{{ evidence.field }} · {{ evidence.text }}</span>
+            <small>Page {{ evidence.page }} · {{ evidence.method }}</small>
+          </a>
+        {% empty %}<p>No supporting text identified.</p>{% endfor %}
+      </section>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

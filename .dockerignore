@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+*
+!LICENSE
+!requirements.txt
+!manage.py
+!moai
+!moai/**
+!tests
+!tests/**
+!contracts
+!contracts/**
+!defaults
+!defaults/**
+!examples
+!examples/*.json
+!examples/*.license
+!examples/synthetic-report.pdf
+!examples/mock-clinic
+!examples/mock-clinic/**
+**/__pycache__/
+!packages
+!packages/.gitkeep
+!packages/*.whl
+!packages/eng.traineddata
+!packages/fra.traineddata
+!requirements-benchmark.txt
+!bench
+!bench/**
+bench/**/__pycache__/
+
+!requirements-ai.txt
+!ai-packages
+!ai-packages/.gitkeep
+!ai-packages/*.whl

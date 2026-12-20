@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
+{% load static %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'batch.css' %}">
+<script src="{% static 'batch.js' %}" defer></script>
+{% endblock %}
+{% block title %}Batch preview{% endblock %}
+{% block body %}
+<div class="batch-page">
+  {% csrf_token %}
+  <p class="legal"><svg><use href="#lock"/></svg>Preview only · No changes to CARLOS</p>
+  <noscript>Enable JavaScript to upload and review PDF batches.</noscript>
+  <div class="notice error" id="batch-error" role="alert" hidden></div>
+  {% block pick %}{% endblock %}
+  <div id="batch-board" data-id="{{ batch.id|default:'' }}" {% if not batch %}hidden{% endif %}>
+    <a class="back" href="/batches/#my-batches">← My batches</a>
+    <div class="heading">
+      <div><h1 id="batch-title" tabindex="-1">Batch preview</h1><p id="batch-meta"></p></div>
+      <div class="inline">
+        <button class="secondary danger" id="cancel-remaining" hidden>Cancel remaining</button>
+        <button class="secondary" id="archive-batch" hidden>Archive batch</button>
+        <a class="cta" href="/batches/">Upload PDFs</a>
+      </div>
+    </div>
+    <div class="notice" id="batch-notice" role="status" hidden></div>
+    <div class="hold" id="worker-warning" role="alert" hidden>Processing has stalled. Check the worker before relying on these results.</div>
+    <section class="panel pad">
+      <div class="between"><h2 id="batch-state">Loading batch…</h2>
+        <div class="inline"><span id="last-update" class="quiet"></span><button id="refresh-batch" class="secondary small-btn">Refresh</button></div>
+      </div>
+      <div class="batch-progress">
+        <div><span id="transfer-label"></span><progress id="transfer-progress" aria-label="File transfers"></progress><small id="transfer-note"></small></div>
+        <div><span id="process-label"></span><progress id="process-progress" aria-label="Files settled"></progress><small id="process-note"></small></div>
+      </div>
+      <div id="resume-box" class="hold" hidden>
+        <span id="resume-note">Select the original PDFs to finish uploading this batch.</span>
+        <input id="resume-files" type="file" multiple hidden accept=".pdf,application/pdf" aria-label="Reselect PDFs">
+        <button id="resume-button" class="secondary small-btn">Reselect PDFs</button>
+      </div>
+      <div id="outcomes"></div>
+      <div class="between batch-review">
+        <div><strong id="review-total"></strong><small id="review-breakdown"></small></div>
+        <a id="next-unreviewed" class="cta" target="_blank" rel="noopener" hidden>Next unreviewed <svg><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <div class="heading compact"><h2>Documents <em id="match-count"></em></h2>
+      <div class="inline">
+        <button class="secondary small-btn" id="retry-failed" hidden>Retry failed</button>
+        <button class="secondary small-btn" id="reset-filters">Clear filters</button>
+      </div>
+    </div>
+    <div id="batch-filters">
+      <label>Processing<select name="status"><option value="">All statuses</option>
+        <option value="awaiting">Awaiting upload</option><option value="uploading">Uploading</option>
+        <option value="queued">Queued</option><option value="processing">Processing</option><option value="ready">Ready</option>
+        <option value="failed">Failed</option><option value="cancelled">Cancelled</option>
+      </select></label>
+      <label>MOAI class<select name="documentClass"><option value="">All classes</option></select></label>
+      <label>CARLOS type<select name="type"><option value="">All types</option></select></label>
+      <label>Proposed action<select name="outcome"><option value="">All actions</option>
+        <option value="assign">Assign unread</option><option value="review">Provider + staff review</option>
+        <option value="staff">Patient · staff only</option><option value="mail">Mail triage</option>
+        <option value="hold">All retained without delivery</option><option value="unchecked">No decision</option>
+      </select></label>
+      <label>Checks<select name="issue"><option value="">All checks</option><option value="exception">Patient exceptions</option><option value="attention">Urgent or abnormal</option><option value="missing">Missing match</option><option value="junk">Possible junk</option></select></label>
+      <label>Your feedback<select name="review"><option value="">All reviews</option><option value="unreviewed">Unreviewed</option><option value="agree">Agree</option><option value="flag">Flagged</option></select></label>
+    </div>
+    <p class="batch-hint">Open a ready PDF in a new tab to inspect the evidence. You can review while other files process.</p>
+    <section class="panel scroll">
+      <table class="batch-table"><thead><tr><th>PDF</th><th>Processing</th><th>MOAI class</th><th>Patient</th><th id="proposal-label">Proposal</th><th>Your feedback</th></tr></thead>
+        <tbody id="batch-rows"></tbody>
+      </table>
+    </section>
+    <div class="pagination" id="batch-pagination"></div>
+  </div>
+</div>
+{% endblock %}

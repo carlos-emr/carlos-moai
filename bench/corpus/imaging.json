@@ -1,0 +1,832 @@
+[
+  {
+    "id": "img01",
+    "province": "NS",
+    "language": "en",
+    "layout": "report",
+    "facility": "Eastern Shoal Community Hospital",
+    "department": "Diagnostic Imaging / General X-ray",
+    "title": "Chest PA and lateral",
+    "category": "radiology",
+    "sections": [
+      [
+        "Reason for exam",
+        "Persistent cough. Focal crackles at the right base on examination. Question of residual airspace disease following treatment."
+      ],
+      [
+        "Comparison",
+        "Two-view chest study available on the provincial archive from six weeks earlier."
+      ],
+      [
+        "Findings",
+        "Interval clearing of the patchy opacity in the right lower lobe. A minor band of linear atelectasis persists at the right costophrenic angle. The remaining lung fields are clear. Heart size and mediastinal contours are within normal limits. No pleural fluid or pneumothorax."
+      ],
+      [
+        "Impression",
+        "Substantial interval improvement. No residual focal lobar consolidation."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "img02",
+    "province": "MB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Prairie Fen Health Centre",
+    "department": "Regional PACS / After Hours",
+    "title": "ELBOW LEFT   3 VIEWS",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "Fall on outstretched hand. Tender over the radial head with limited extension. No old films on file."
+      ],
+      [
+        "Exam",
+        "AP, lateral and oblique projections of the left elbow obtained at the community site and transmitted for interpretation."
+      ],
+      [
+        "Report",
+        "Subtle cortical step at the radial head on the oblique view. Anterior and posterior fat pads are elevated. Radiocapitellar alignment is maintained and the ulnohumeral joint is congruent. No additional fracture is visible."
+      ],
+      [
+        "Conclusion",
+        "Undisplaced radial head fracture with a small elbow joint effusion. Findings communicated to the originating emergency department."
+      ]
+    ]
+  },
+  {
+    "id": "img03",
+    "province": "YT",
+    "language": "en",
+    "layout": "results",
+    "facility": "Copper Pass Cottage Hospital",
+    "department": "Remote Reporting Service",
+    "title": "Ankle series / RIGHT",
+    "category": "radiology",
+    "sections": [
+      [
+        "History",
+        "Twisting injury while skiing yesterday. Swelling centred at the lateral malleolus. Difficulty bearing weight."
+      ],
+      [
+        "Views received",
+        "Projection|Side|Quality\nAP|Right|Satisfactory\nMortise|Right|Satisfactory\nLateral|Right|Slight rotation"
+      ],
+      [
+        "Observations",
+        "Soft tissue swelling is most pronounced laterally. The ankle mortise is maintained. Talar dome appears intact. Small well corticated ossicle adjacent to the tip of the fibula, likely related to an old injury. No acute fracture line is identified. The base of the fifth metatarsal appears intact on the included views."
+      ],
+      [
+        "Opinion",
+        "Lateral soft tissue swelling without acute osseous injury on these views."
+      ]
+    ]
+  },
+  {
+    "id": "img04",
+    "province": "NL",
+    "language": "en",
+    "layout": "report",
+    "facility": "Whitecap District General",
+    "department": "Medical Imaging / Plain Film",
+    "title": "Pelvis and left hip",
+    "category": "radiology",
+    "sections": [
+      [
+        "Clinical details",
+        "Gradual onset of left groin pain over the past year. Reduced internal rotation. Assess for degenerative change."
+      ],
+      [
+        "Technique",
+        "Standing AP pelvis and dedicated lateral view of the left hip. No prior hip examinations available for comparison."
+      ],
+      [
+        "Findings",
+        "Moderate superior joint space narrowing on the left with subchondral sclerosis and small marginal osteophytes. Mild narrowing of the contralateral hip. No collapse of the femoral head. The pubic rami are intact. The sacroiliac joints are symmetric."
+      ],
+      [
+        "Impression",
+        "Osteoarthrosis of both hips, greater on the left."
+      ]
+    ]
+  },
+  {
+    "id": "img05",
+    "province": "PE",
+    "language": "en",
+    "layout": "results",
+    "facility": "West Haven Ambulatory Centre",
+    "department": "Sonography",
+    "title": "Ultrasound report - upper abdomen",
+    "category": "radiology",
+    "sections": [
+      [
+        "Clinical indication",
+        "Intermittent postprandial right upper quadrant pain. Query gallstones. Fasting examination."
+      ],
+      [
+        "Measurements",
+        "Structure|Dimension\nLiver, midclavicular|14.6 cm\nCommon duct|4 mm\nGallbladder wall|2 mm\nRight kidney|10.8 cm"
+      ],
+      [
+        "Observations",
+        "Several mobile echogenic foci with posterior shadowing within the gallbladder, the largest measuring 9 mm. No pericholecystic fluid. Sonographic Murphy sign is negative. No intrahepatic duct dilatation. Liver echotexture is uniform. The distal pancreas is obscured by bowel gas. No right hydronephrosis. The visualized abdominal aorta is normal in calibre."
+      ],
+      [
+        "Summary",
+        "Cholelithiasis. No sonographic evidence of acute cholecystitis."
+      ]
+    ]
+  },
+  {
+    "id": "img06",
+    "province": "NB",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Centre hospitalier des Trois-Anses",
+    "department": "Service d'imagerie médicale",
+    "title": "Écho-Doppler veineux du membre inférieur droit",
+    "category": "radiology",
+    "sections": [
+      [
+        "Renseignements cliniques",
+        "Douleur et œdème du mollet droit après un long déplacement. Recherche de thrombose veineuse profonde."
+      ],
+      [
+        "Technique",
+        "Étude en mode B avec compression étagée, Doppler couleur et analyse spectrale. Comparaison des flux aux deux veines fémorales communes."
+      ],
+      [
+        "Résultats",
+        "Les veines fémorales et la veine poplitée droites sont perméables et entièrement compressibles. Le flux varie avec la respiration. Les segments visualisés des veines profondes du mollet sont libres. Petite collection liquidienne de 23 x 8 mm dans le creux poplité, sans signal Doppler interne."
+      ],
+      [
+        "Conclusion",
+        "Aucune thrombose veineuse profonde décelée. Petit kyste poplité."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "img07",
+    "province": "ON",
+    "language": "en",
+    "layout": "results",
+    "facility": "Little Moraine Imaging",
+    "department": "Community Ultrasound",
+    "title": "US neck - thyroid surveillance",
+    "category": "radiology",
+    "sections": [
+      [
+        "History",
+        "Incidental nodule of the right thyroid lobe on a prior neck study. No earlier thyroid sonogram available."
+      ],
+      [
+        "Thyroid dimensions",
+        "Lobe|Longitudinal|AP|Transverse\nRight|4.4 cm|1.5 cm|1.7 cm\nLeft|4.2 cm|1.4 cm|1.6 cm"
+      ],
+      [
+        "Targeted assessment",
+        "A 12 x 9 x 8 mm spongiform nodule is present in the lower pole of the right lobe. Smooth margins. No suspicious echogenic foci. Tiny colloid cyst in the left upper pole. The isthmus measures 3 mm. No enlarged cervical lymph nodes are seen in the surveyed chains."
+      ],
+      [
+        "Impression",
+        "Benign appearing spongiform right thyroid nodule."
+      ]
+    ]
+  },
+  {
+    "id": "img08",
+    "province": "NT",
+    "language": "en",
+    "layout": "results",
+    "facility": "North Channel Health Campus",
+    "department": "Visiting Ultrasound Service",
+    "title": "Aorta / iliac duplex follow-up",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "Surveillance of known infrarenal dilatation. Images compared with the previous examination performed at this site."
+      ],
+      [
+        "Maximal outer wall dimensions",
+        "Level|AP|Transverse|Prior AP\nProximal aorta|2.3 cm|2.4 cm|2.3 cm\nMid aorta|2.1 cm|2.2 cm|2.1 cm\nDistal aorta|3.3 cm|3.4 cm|3.3 cm"
+      ],
+      [
+        "Findings",
+        "Mild fusiform dilatation of the distal abdominal aorta ends above the bifurcation. Scattered calcified plaque. Colour flow is demonstrated throughout the lumen. The common iliac origins are normal in calibre bilaterally where seen. Bowel gas limits assessment of the distal iliac vessels."
+      ],
+      [
+        "Conclusion",
+        "Stable small infrarenal abdominal aortic aneurysm."
+      ]
+    ]
+  },
+  {
+    "id": "img09",
+    "province": "SK",
+    "language": "en",
+    "layout": "report",
+    "facility": "South Bend Regional Hospital",
+    "department": "Computed Tomography",
+    "title": "CT KUB without IV contrast",
+    "category": "radiology",
+    "sections": [
+      [
+        "Clinical question",
+        "Acute left flank pain radiating to the groin with microscopic haematuria. History of stone disease."
+      ],
+      [
+        "Protocol",
+        "Low dose unenhanced helical acquisition from the upper kidneys through the bladder. Coronal reformats reviewed."
+      ],
+      [
+        "Findings",
+        "A 3 mm calculus lies at the left ureterovesical junction. Mild upstream hydroureter and pelvicalyceal fullness. Minimal left perinephric stranding. A separate 2 mm nonobstructing calculus is present in the right lower pole. No right hydronephrosis. Urinary bladder is incompletely distended. The appendix appears normal."
+      ],
+      [
+        "Impression",
+        "Small distal left ureteric stone with mild obstruction."
+      ]
+    ]
+  },
+  {
+    "id": "img10",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Clinique du Ruisseau-Cendré",
+    "department": "Tomodensitométrie externe",
+    "title": "TDM des sinus sans injection",
+    "category": "radiology",
+    "sections": [
+      [
+        "Motif",
+        "Obstruction nasale chronique et épisodes répétés de pression faciale à gauche. Bilan avant consultation en ORL."
+      ],
+      [
+        "Protocole",
+        "Acquisition hélicoïdale en coupes fines sans contraste. Reconstructions coronales et sagittales en fenêtre osseuse."
+      ],
+      [
+        "Description",
+        "Discret épaississement muqueux au plancher des sinus maxillaires, un peu plus marqué à gauche. Les complexes ostioméataux demeurent perméables. Aucune accumulation liquidienne. Les sinus frontaux et sphénoïdaux sont bien aérés. Déviation de la cloison nasale vers la droite avec petit éperon osseux. Aucune érosion des parois sinusiennes."
+      ],
+      [
+        "Impression",
+        "Minimes changements inflammatoires des sinus maxillaires. Pas de signe de sinusite aiguë."
+      ]
+    ]
+  },
+  {
+    "id": "img11",
+    "province": "AB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Chinook Ridge Regional Centre",
+    "department": "Emergency Imaging",
+    "title": "CT pulmonary angiogram",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "New pleuritic pain and shortness of breath following a period of immobilization. Assess for embolism."
+      ],
+      [
+        "Technique",
+        "Pulmonary arterial phase following intravenous iodinated contrast. Multiplanar and maximum intensity projections reviewed. Opacification is diagnostic."
+      ],
+      [
+        "Vascular findings",
+        "Acute filling defects in two segmental arteries supplying the right lower lobe. No central saddle embolus. The right ventricle is smaller than the left. No bowing of the interventricular septum."
+      ],
+      [
+        "Other findings",
+        "Small peripheral wedge shaped opacity in the right lower lobe and trace right pleural fluid. The left lung is clear."
+      ],
+      [
+        "Critical result",
+        "Acute segmental pulmonary emboli on the right. A direct verbal report was given to the emergency team and read back at the time of interpretation."
+      ]
+    ],
+    "hold": true,
+    "cover": true
+  },
+  {
+    "id": "img12",
+    "province": "BC",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Rainshadow Screening Centre",
+    "department": "Lung Screening / Primary Care Copy",
+    "title": "Low dose CT screening result",
+    "category": "radiology",
+    "sections": [
+      [
+        "Type of examination",
+        "Return screening visit. Thin section low dose chest CT without intravenous contrast. The baseline screening images are available for comparison."
+      ],
+      [
+        "Pulmonary nodules",
+        "An unchanged 4 mm perifissural nodule is present along the right minor fissure. No new or enlarging noncalcified nodules. No enlarged mediastinal nodes. The central airways are clear."
+      ],
+      [
+        "Incidental observations",
+        "Mild apical centrilobular emphysema. No pleural effusion."
+      ],
+      [
+        "Program disposition",
+        "No concerning findings on this round of screening. The program will issue the next routine screening reminder in two years. A separate results letter is being sent to the participant."
+      ]
+    ]
+  },
+  {
+    "id": "img13",
+    "province": "ON",
+    "language": "en",
+    "layout": "report",
+    "facility": "Oakbank Community Imaging",
+    "department": "Musculoskeletal MRI",
+    "title": "MRI report / left knee",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "Medial joint line pain and intermittent locking after twisting the knee. Evaluate for meniscal injury."
+      ],
+      [
+        "Technique",
+        "Multiplanar proton density and fluid sensitive sequences. No intra-articular or intravenous contrast."
+      ],
+      [
+        "Menisci and ligaments",
+        "Horizontal tear of the posterior horn of the medial meniscus reaching the inferior articular surface. No displaced meniscal tissue. The lateral meniscus, cruciate ligaments and collateral ligaments are intact."
+      ],
+      [
+        "Cartilage and bone",
+        "Low grade chondral fissuring of the lateral patellar facet. No marrow oedema or fracture. Trace joint fluid. Extensor mechanism intact."
+      ],
+      [
+        "Impression",
+        "Horizontal tear of the posterior horn of the medial meniscus."
+      ]
+    ]
+  },
+  {
+    "id": "img14",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Hôpital du Haut-Bocage",
+    "department": "Département de radiologie",
+    "title": "IRM lombaire",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "Lombosciatalgie droite persistante avec irradiation au dos du pied. Recherche de conflit radiculaire."
+      ],
+      [
+        "Technique",
+        "Séquences sagittales T1, T2 et STIR et coupes axiales T2 centrées sur les disques lombaires. Examen sans gadolinium."
+      ],
+      [
+        "Constatations",
+        "Hauteur vertébrale conservée. Le cône médullaire se termine en regard de L1. Les trois premiers étages lombaires ne présentent pas de sténose significative."
+      ],
+      [
+        "Étages inférieurs",
+        "En L4-L5, protrusion discale sous-articulaire droite au contact de la racine L5 descendante. En L5-S1, légère arthrose facettaire bilatérale, sans rétrécissement foraminal significatif."
+      ],
+      [
+        "Conclusion",
+        "Protrusion discale droite en L4-L5 au contact de la racine L5 droite."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "img15",
+    "province": "NS",
+    "language": "en",
+    "layout": "results",
+    "facility": "Granite Quay Cardiac Centre",
+    "department": "Cardiovascular MR",
+    "title": "MR angiography of the thoracic aorta",
+    "category": "radiology",
+    "sections": [
+      [
+        "History",
+        "Serial assessment of aortic calibre. Prior cross-sectional study available for direct comparison."
+      ],
+      [
+        "Acquisition",
+        "ECG-gated cine and three-dimensional noncontrast sequences. Diameters measured perpendicular to the long axis on double oblique reformats."
+      ],
+      [
+        "Measurements",
+        "Location|Current|Prior\nSinuses of Valsalva|36 mm|36 mm\nSinotubular junction|31 mm|31 mm\nMid ascending aorta|41 mm|40 mm\nProximal arch|29 mm|29 mm\nDescending aorta|24 mm|24 mm"
+      ],
+      [
+        "Interpretation",
+        "Mild prominence of the ascending thoracic aorta with no appreciable interval change allowing for measurement variability. No dissection flap or focal narrowing. Normal branching pattern at the arch."
+      ]
+    ]
+  },
+  {
+    "id": "img16",
+    "province": "BC",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Cedar Tides Breast Centre",
+    "department": "Screening Mammography",
+    "title": "Bilateral screening mammogram - recall",
+    "category": "radiology",
+    "sections": [
+      [
+        "Reason for attendance",
+        "Routine asymptomatic screening. Standard craniocaudal and mediolateral oblique projections of each breast. Prior screening images from two years earlier available."
+      ],
+      [
+        "Findings",
+        "Scattered areas of fibroglandular density. There is a developing focal asymmetry in the upper outer left breast at middle depth, seen on both projections. No suspicious finding in the right breast."
+      ],
+      [
+        "Assessment",
+        "Incomplete assessment of the left breast. Additional spot compression views and targeted ultrasound are required."
+      ],
+      [
+        "Follow-up arrangements",
+        "The diagnostic office will contact the participant to arrange the additional views. Final assessment will follow completion of the workup."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "img17",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Centre de dépistage des Vents-Clairs",
+    "department": "Imagerie du sein",
+    "title": "Mammographie bilatérale de dépistage",
+    "category": "radiology",
+    "sections": [
+      [
+        "Contexte",
+        "Examen périodique dans le cadre du Programme québécois de dépistage du cancer du sein. Aucune plainte mammaire signalée."
+      ],
+      [
+        "Comparaison",
+        "Les clichés de la ronde précédente ont été obtenus et comparés aux incidences craniocaudales et obliques actuelles."
+      ],
+      [
+        "Lecture",
+        "Densités fibroglandulaires éparses. Quelques calcifications bénignes stables aux deux seins. Absence de masse suspecte, de distorsion architecturale ou de foyer de microcalcifications suspectes. Aucun changement significatif depuis le dernier examen."
+      ],
+      [
+        "Conclusion",
+        "Résultat bénin, BI-RADS 2. Retour au dépistage régulier dans deux ans selon les critères du programme."
+      ]
+    ]
+  },
+  {
+    "id": "img18",
+    "province": "AB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Foothill Crossing Imaging",
+    "department": "Bone Health Service",
+    "title": "Bone mineral densitometry / DXA",
+    "category": "radiology",
+    "sections": [
+      [
+        "Clinical history",
+        "Baseline study following a low trauma wrist fracture. No prior measurement available on this instrument."
+      ],
+      [
+        "Measurement summary",
+        "Region|BMD g/cm²|T-score|Z-score\nLumbar spine L1-L4|0.901|-1.3|0.1\nLeft femoral neck|0.662|-1.7|-0.4\nLeft total hip|0.811|-1.1|-0.2"
+      ],
+      [
+        "Technical comments",
+        "Positioning is satisfactory. All four lumbar vertebrae included in the analysis. No hardware overlies the measured regions. The left hip is positioned in internal rotation."
+      ],
+      [
+        "Interpretation",
+        "The lowest measured bone density is at the left femoral neck. The clinical history of fracture is relevant to risk assessment. Serial change cannot be calculated from this baseline study."
+      ]
+    ]
+  },
+  {
+    "id": "img19",
+    "province": "MB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Red Willow Medical Centre",
+    "department": "Nuclear Medicine",
+    "title": "Thyroid uptake and scan",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "Suppressed TSH and a palpable nodule on the right. Correlation with the outside thyroid sonogram."
+      ],
+      [
+        "Procedure",
+        "Oral iodine-123 followed by uptake measurements and planar anterior and oblique imaging of the neck."
+      ],
+      [
+        "Uptake measurements",
+        "Elapsed time|Measured uptake|Local interval\n6 hours|12%|5-15%\n24 hours|28%|10-30%"
+      ],
+      [
+        "Distribution",
+        "Focal increased tracer uptake at the lower pole of the right lobe corresponding in position to the dominant sonographic nodule. Relative suppression of activity elsewhere in the gland."
+      ],
+      [
+        "Impression",
+        "Hyperfunctioning right lower pole thyroid nodule with overall uptake within the local reference interval."
+      ]
+    ]
+  },
+  {
+    "id": "img20",
+    "province": "ON",
+    "language": "en",
+    "layout": "results",
+    "facility": "Pine Ferry Cardiac Diagnostics",
+    "department": "Nuclear Cardiology",
+    "title": "Myocardial perfusion SPECT",
+    "category": "radiology",
+    "sections": [
+      [
+        "Referral indication",
+        "Exertional chest pressure on hills. Baseline electrocardiogram unsuitable for exercise ECG interpretation alone."
+      ],
+      [
+        "Stress protocol",
+        "Rest and exercise technetium-99m sestamibi images were acquired with ECG gating. Exercise stopped for fatigue after adequate workload. No chest pain during the study."
+      ],
+      [
+        "Exercise data",
+        "Parameter|Rest|Peak exercise\nHeart rate|68 bpm|151 bpm\nBlood pressure|126/76 mmHg|172/80 mmHg"
+      ],
+      [
+        "Image quality",
+        "Mild diaphragmatic attenuation on supine imaging. Supplemental prone views obtained."
+      ]
+    ],
+    "cover": true,
+    "continuation": [
+      [
+        "Perfusion analysis",
+        "Mild apparent reduction in inferior wall activity on supine images resolves on prone imaging. Otherwise uniform perfusion of the left ventricular myocardium at rest and following stress. No transient ischaemic dilatation."
+      ],
+      [
+        "Gated images",
+        "Normal left ventricular wall motion and thickening. Calculated post-stress ejection fraction is 64%."
+      ],
+      [
+        "Conclusion",
+        "No scintigraphic evidence of inducible ischaemia or prior infarction."
+      ]
+    ]
+  },
+  {
+    "id": "img21",
+    "province": "NB",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Hôpital du Pont-Blanc",
+    "department": "Médecine nucléaire",
+    "title": "Scintigraphie pulmonaire de ventilation et de perfusion",
+    "category": "radiology",
+    "sections": [
+      [
+        "Renseignements",
+        "Dyspnée récente et douleur thoracique à l'inspiration. Antécédent de réaction au produit de contraste iodé."
+      ],
+      [
+        "Méthode",
+        "Acquisition tomographique après inhalation d'un aérosol marqué au technétium 99m, puis après injection intraveineuse de macroagrégats d'albumine marqués. Le cliché thoracique récent est disponible."
+      ],
+      [
+        "Résultats",
+        "Répartition homogène du traceur dans les deux champs pulmonaires à la perfusion. Légère hétérogénéité de la ventilation aux sommets. Les bases pulmonaires sont bien ventilées des deux côtés. Aucun déficit segmentaire de perfusion discordant avec la ventilation."
+      ],
+      [
+        "Conclusion",
+        "Aucun signe scintigraphique d'embolie pulmonaire aiguë."
+      ]
+    ]
+  },
+  {
+    "id": "img22",
+    "province": "SK",
+    "language": "en",
+    "layout": "report",
+    "facility": "Meadow Arch District Hospital",
+    "department": "Interventional Radiology",
+    "title": "Image-guided aspiration / left shoulder",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "Painful left shoulder arthroplasty. Sampling requested to exclude infection. Written consent and procedure pause documented."
+      ],
+      [
+        "Procedure",
+        "The joint was localized under fluoroscopy using an anterior approach. Following sterile preparation and local anaesthesia, a needle was advanced to the prosthetic neck. Intra-articular position confirmed with a small volume of contrast after aspiration."
+      ],
+      [
+        "Specimens",
+        "Three millilitres of straw coloured fluid submitted in sterile containers for cell count and culture. Microbiology findings will be issued separately."
+      ],
+      [
+        "Outcome",
+        "Successful fluoroscopically guided aspiration of the left shoulder joint. No immediate complication."
+      ]
+    ]
+  },
+  {
+    "id": "img23",
+    "province": "NT",
+    "language": "en",
+    "layout": "results",
+    "facility": "Heather Lake Regional Centre",
+    "department": "Cardiac Imaging / Outreach",
+    "title": "Transthoracic echocardiogram",
+    "category": "radiology",
+    "sections": [
+      [
+        "Question",
+        "Systolic murmur. Assess aortic valve morphology and gradients. Images acquired during the outreach visit and reviewed remotely."
+      ],
+      [
+        "Selected measurements",
+        "Variable|Value\nLV end-diastolic diameter|48 mm\nBiplane LV ejection fraction|61%\nAortic peak velocity|1.8 m/s\nMean valve gradient|7 mmHg"
+      ],
+      [
+        "Findings",
+        "Normal left ventricular size and systolic function. Right ventricular function is preserved. The aortic valve is trileaflet with mild leaflet thickening and preserved opening. No significant regurgitation. The atria are normal in size. There is no pericardial effusion."
+      ],
+      [
+        "Interpretation",
+        "Mild aortic sclerosis without haemodynamically significant stenosis. No previous study for comparison."
+      ]
+    ]
+  },
+  {
+    "id": "img24",
+    "province": "NU",
+    "language": "en",
+    "layout": "report",
+    "facility": "Tundra Sound Health Centre",
+    "department": "Visiting Diagnostic Imaging",
+    "title": "Barium swallow",
+    "category": "radiology",
+    "sections": [
+      [
+        "Indication",
+        "Intermittent sensation of solid food sticking behind the sternum. No previous oesophageal surgery."
+      ],
+      [
+        "Study details",
+        "Upright and prone fluoroscopic views of the oesophagus were obtained during swallowing of liquid barium. Spot images were transmitted with the cine loops."
+      ],
+      [
+        "Findings",
+        "Swallow initiation is satisfactory. Normal contour of the cervical oesophagus. Primary peristaltic waves clear the contrast column. Small sliding hiatus hernia. No fixed narrowing or mucosal irregularity. A 13 mm barium tablet passed into the stomach without delay."
+      ],
+      [
+        "Conclusion",
+        "Small sliding hiatus hernia. No mechanical obstruction demonstrated."
+      ]
+    ]
+  },
+  {
+    "id": "img25",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Bay Hollow Family Health Team",
+    "department": "Outpatient Booking",
+    "title": "Medical imaging requisition",
+    "category": null,
+    "sections": [
+      [
+        "Requested service",
+        "Modality|Selection|Body part\nGeneral X-ray|[X]|Both knees\nUltrasound|[ ]|--\nFluoroscopy|[ ]|--"
+      ],
+      [
+        "Views requested",
+        "Bilateral weight-bearing AP and lateral views with skyline views of the patellae. Please include the standing alignment on comparison views."
+      ],
+      [
+        "History and indication",
+        "Progressive anterior knee pain on stairs. Crepitus on examination. Query patellofemoral osteoarthritis. No recent injury and no prior knee surgery. Previous films taken elsewhere."
+      ],
+      [
+        "Booking information",
+        "Routine outpatient. Able to stand with support for short periods. Please advise the office if an alternate location is required. The reporting section is for departmental use."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "img26",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Blue Inlet Primary Care",
+    "department": "Central Intake",
+    "title": "Request for MRI / internal auditory canals",
+    "category": null,
+    "sections": [
+      [
+        "Examination requested",
+        "MRI of the internal auditory canals for asymmetric sensorineural hearing loss. Exclude a retrocochlear lesion. Audiogram available from the referring clinic."
+      ],
+      [
+        "Priority",
+        "Routine. Outpatient can travel to either regional site with advance notice."
+      ],
+      [
+        "Safety questionnaire",
+        "Screening item|Yes|No|Unknown\nPacemaker or defibrillator|[ ]|[X]|[ ]\nMetal injury to eye|[ ]|[X]|[ ]\nPrior ear surgery|[X]|[ ]|[ ]\nImplant model confirmed|[ ]|[ ]|[X]"
+      ],
+      [
+        "Additional information",
+        "Operative record has been requested from the previous hospital. Implant details will be forwarded to the MR safety desk for review before booking. No images acquired at this visit."
+      ]
+    ],
+    "date": false,
+    "hold": true,
+    "cover": true
+  },
+  {
+    "id": "img27",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "North Harbour Ambulatory Clinic",
+    "department": "Medical Day Unit",
+    "title": "Computed tomography request",
+    "category": null,
+    "sections": [
+      [
+        "Requested examination",
+        "CT abdomen and pelvis. IV contrast at radiologist discretion. Interval assessment of a previously described collection after percutaneous drainage."
+      ],
+      [
+        "Clinical information",
+        "Improving symptoms with persistent drain output. Prior CT images and the procedure record are available in the regional archive. Please compare residual cavity size."
+      ],
+      [
+        "Contrast screening",
+        "Question|Response\nKnown kidney disease|No\nDialysis|No\nPrior reaction to IV contrast|No\nRecent creatinine|78 µmol/L\nEstimated GFR|88 mL/min/1.73 m²"
+      ],
+      [
+        "Scheduling",
+        "Requested before the next surgical clinic visit. Morning appointment preferred. Protocol and appointment details to be completed by the diagnostic imaging department."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "img28",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Groupe médical des Pins-Rouges",
+    "department": "Guichet de rendez-vous",
+    "title": "Demande d'échographie abdominale",
+    "category": null,
+    "sections": [
+      [
+        "Examen demandé",
+        "Échographie de l'abdomen supérieur avec attention particulière à la vésicule et aux voies biliaires. Examen externe de priorité régulière."
+      ],
+      [
+        "Renseignements cliniques",
+        "Épisodes de douleur à l'hypochondre droit après les repas depuis trois mois. Absence de fièvre ou d'ictère. Recherche de calculs biliaires. Aucun examen antérieur disponible au dossier local."
+      ],
+      [
+        "Modalités de réservation",
+        "Rubrique|Choix\nTransport adapté|Non\nInterprète requis|Non\nDisponibilité|Avant-midi\nSite de préférence|Indifférent"
+      ],
+      [
+        "Section réservée au service",
+        "Communiquer les consignes de préparation et confirmer la plage horaire lors de la prise de rendez-vous. Aucun résultat joint à cette demande de rendez-vous."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  }
+]

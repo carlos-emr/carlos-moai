@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# Only the web service receives individually provisioned read grants.
+services:
+  web:
+    secrets:
+      - source: carlos_read
+        target: carlos.json
+secrets:
+  carlos_read:
+    file: ${MOAI_CARLOS_FILE:?Set the absolute path of the CARLOS read configuration}

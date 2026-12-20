@@ -1,0 +1,764 @@
+[
+  {
+    "id": "com01",
+    "province": "BC",
+    "language": "en",
+    "layout": "form",
+    "facility": "Juniper Inlet Pharmacy",
+    "department": "Clinical services",
+    "title": "Notification of prescription adaptation",
+    "category": "others",
+    "sections": [
+      [
+        "Change recorded",
+        "Field|Previous entry|Dispensed today\nStrength|10 mg|5 mg\nDirections|One tablet daily|Two tablets daily\nQuantity|28 tablets|56 tablets"
+      ],
+      [
+        "Reason for adaptation",
+        "The usual strength of amlodipine is on back order from both wholesalers. The daily dose remains unchanged. The patient has finished the previous supply and can identify the change in tablet appearance."
+      ],
+      [
+        "Pharmacy follow-up",
+        "The label and PharmaNet entry reflect the new strength. The patient agreed to the adaptation and repeated the revised directions. We will check stock before the next fill. No additional prescription is being requested."
+      ]
+    ]
+  },
+  {
+    "id": "com02",
+    "province": "NS",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Blue Kettle Dispensary",
+    "department": "Community pharmacist",
+    "title": "Basic Medication Review Service",
+    "category": "others",
+    "sections": [
+      [
+        "Sources checked",
+        "The patient brought the blister cards and non-prescription products to the pharmacy. We compared the medicines in use with the pharmacy profile and the list issued at discharge."
+      ],
+      [
+        "Discrepancies",
+        "The discharge list includes a calcium supplement supplied at home. The blister cards also contain calcium. The pharmacy profile still lists an inhaler the patient reports having stopped last winter."
+      ],
+      [
+        "Follow-up requested",
+        "Please confirm the intended source of calcium and the status of the inhaler before the next set of cards is prepared. The patient took home a printed list marked with these two questions."
+      ]
+    ],
+    "hold": true,
+    "age": 71
+  },
+  {
+    "id": "com03",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Aspen Coulee Pharmacy",
+    "department": "Prescription support",
+    "title": "Renewal request pending authorization",
+    "category": "others",
+    "sections": [
+      [
+        "Prescription history",
+        "Product|Last supply|Remaining repeats\nLevothyroxine 75 mcg|90 tablets|0\nCurrent directions|Once daily|Unchanged"
+      ],
+      [
+        "Supply on hand",
+        "The patient reports having six tablets left and has requested the same manufacturer. The profile shows regular pickups. We have no renewal on file and have checked for a second prescription under the same drug identification number."
+      ],
+      [
+        "Prescriber response",
+        "Please indicate renewal, change or an appointment before dispensing. If a prescription has gone to another pharmacy, advise so we can close this request. The response and signature boxes below were blank at transmission.\n[ ] Renew   [ ] Change   [ ] Visit required     Signature __________________"
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "com04",
+    "province": "QC",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Pharmacie du Havre des Pins",
+    "department": "Suivi des ordonnances",
+    "title": "Demande de précision au retour à domicile",
+    "category": "others",
+    "sections": [
+      [
+        "Bilan comparatif",
+        "La liste remise au départ de l'hôpital mentionne un seul inhalateur d'entretien. Deux dispositifs du même type figurent encore au dossier de la pharmacie. Le nouveau dispositif a été livré avec les médicaments du congé."
+      ],
+      [
+        "Écart à résoudre",
+        "Au téléphone, la personne dit avoir conservé le premier dispositif à la maison. Aucun arrêt explicite ne figure sur la feuille reçue. Le renouvellement automatique demeure en attente."
+      ],
+      [
+        "Réponse attendue",
+        "Merci de préciser le produit à maintenir et le statut de l'ancienne ordonnance. La pharmacie avisera la personne dès réception de la réponse et mettra à jour le calendrier de livraison."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "com05",
+    "province": "SK",
+    "language": "en",
+    "layout": "report",
+    "facility": "Dusty Willow Pharmacy",
+    "department": "Compliance packaging",
+    "title": "Weekly strip pack reconciliation",
+    "category": "others",
+    "sections": [
+      [
+        "Pack cycle",
+        "The next seven-day roll is due for delivery on Thursday. The home care record and dispensing profile agree on all scheduled oral medicines except the evening iron tablet."
+      ],
+      [
+        "Items outside the roll",
+        "Item|Supply location|Verification\nEye drops|Bedside basket|Bottle seen\nTopical cream|Nursing cart|On MAR\nIron tablets|Original vial|Not in roll"
+      ],
+      [
+        "Outstanding item",
+        "Iron was supplied separately during a temporary shortage of packable tablets. A full vial remains in the home. Please confirm who will administer the remaining stock and when packing is to resume. The pharmacy has not generated an additional supply."
+      ]
+    ],
+    "hold": true,
+    "age": 83
+  },
+  {
+    "id": "com06",
+    "province": "NB",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Pharmacie du Quai Bleu",
+    "department": "Service de proximité",
+    "title": "Compte rendu de la rencontre sur les inhalateurs",
+    "category": "others",
+    "sections": [
+      [
+        "Motif",
+        "La personne souhaitait revoir la technique du nouveau dispositif de poudre sèche. Elle avait apporté les deux dispositifs et la liste imprimée au dernier rendez-vous."
+      ],
+      [
+        "Vérification en pharmacie",
+        "Lors du premier essai avec le modèle de démonstration, le levier de chargement est demeuré à mi-course. Au deuxième essai, la personne a chargé le dispositif et repéré le compteur de doses sans aide. Le rôle de chaque inhalateur a été revu."
+      ],
+      [
+        "Suite",
+        "Un rappel téléphonique est prévu après le prochain renouvellement. Aucun changement de produit ni de posologie n'a été apporté au dossier de la pharmacie."
+      ]
+    ]
+  },
+  {
+    "id": "com07",
+    "province": "ON",
+    "language": "en",
+    "layout": "report",
+    "facility": "Willow Fen Home Services",
+    "department": "Community nursing clinic",
+    "title": "Wound care progress and supply request",
+    "category": "others",
+    "sections": [
+      [
+        "Right lateral ankle",
+        "Measure|Previous visit|Current visit\nLength|2.8 cm|2.4 cm\nWidth|1.6 cm|1.4 cm\nDepth|0.3 cm|0.2 cm\nPacking|None|None"
+      ],
+      [
+        "Dressing change",
+        "Small amount of serous drainage on the removed foam. Surrounding skin intact. The patient demonstrated the steps for protecting the dressing while bathing. Visits are taking place at the nursing clinic rather than at home."
+      ],
+      [
+        "Supply request",
+        "The clinic has confirmed the delivery address. Current stock covers the next two changes. The community supply order expires this week. Please review the proposed extension of nursing visits and indicate whether a new authorization will be sent."
+      ]
+    ],
+    "cover": true,
+    "hold": true,
+    "age": 62
+  },
+  {
+    "id": "com08",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Grey Orchard Care Coordination",
+    "department": "Placement services",
+    "title": "Long-term care application addendum",
+    "category": "others",
+    "sections": [
+      [
+        "Information outstanding",
+        "The health assessment arrived with the current medication list. The equipment and responsive behaviours sections need clarification before the placement coordinator can complete the file."
+      ],
+      [
+        "Equipment in use",
+        "Equipment|Current arrangement\nWheelchair|Manual, on loan\nTransfer aid|Stand assist with one helper\nPressure cushion|Personal supply"
+      ],
+      [
+        "Care needs",
+        "The evening care notes describe resistance during bathing. The family reports that offering a choice of times has helped. Please record the frequency, triggers and successful approaches on the assessment. The care team also needs confirmation of the transfer aid required overnight."
+      ]
+    ],
+    "age": 87,
+    "hold": true
+  },
+  {
+    "id": "com09",
+    "province": "NL",
+    "language": "en",
+    "layout": "memo",
+    "facility": "North Tern Community Care",
+    "department": "Home support coordination",
+    "title": "Change to home support schedule",
+    "category": "others",
+    "sections": [
+      [
+        "Previous arrangement",
+        "A morning visit was scheduled every weekday for personal care and meal preparation. The family provided weekend coverage. The client preferred to complete the evening routine without assistance."
+      ],
+      [
+        "Change agreed at review",
+        "The client has asked to move the Friday visit to Saturday to coincide with the community bus schedule. The family can cover the Friday morning routine. Weekly hours remain unchanged."
+      ],
+      [
+        "Service record",
+        "The revised schedule has been entered in the home support roster. The first Saturday visit will include a check that access to the building has been arranged. This copy is for the primary care record."
+      ]
+    ],
+    "age": 76
+  },
+  {
+    "id": "com10",
+    "province": "QC",
+    "language": "fr",
+    "layout": "report",
+    "facility": "Point de service du Ruisseau Gris",
+    "department": "Soutien à domicile",
+    "title": "Suivi infirmier après une stomie",
+    "category": "others",
+    "sections": [
+      [
+        "Retour à domicile",
+        "La première visite a eu lieu à domicile après le congé de chirurgie. Le matériel de départ comprenait trois sacs vidables et deux barrières cutanées. Le feuillet de commande était incomplet."
+      ],
+      [
+        "Autonomie",
+        "La vidange du sac a été faite sans aide. Pour la découpe de la barrière, la personne a eu besoin d'un rappel sur la façon de reporter le gabarit. La peau autour de la stomie était intacte au changement."
+      ],
+      [
+        "Organisation des soins",
+        "La prochaine visite permettra de reprendre la découpe et de compléter la commande. Le suivi en stomothérapie est déjà inscrit au calendrier."
+      ]
+    ],
+    "age": 64
+  },
+  {
+    "id": "com11",
+    "province": "MB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Prairie Alder Personal Care Home",
+    "department": "Resident care unit",
+    "title": "Post-fall nursing communication",
+    "category": "others",
+    "sections": [
+      [
+        "Event",
+        "Staff witnessed a slide from the edge of the bed to the floor during a transfer. No head contact was observed. Another staff member attended and assisted with assessment before the resident returned to the chair."
+      ],
+      [
+        "Observations",
+        "Item|Initial check|Repeat check\nBlood pressure|132/76 mmHg|128/74 mmHg\nPulse|78/min|74/min\nDiscomfort reported|None|None"
+      ],
+      [
+        "Follow-up",
+        "The shift lead reviewed the transfer plan with staff and documented the event in the home record. Family notification is complete. The physiotherapy team has been asked to check bed height and usual transfer technique."
+      ]
+    ],
+    "age": 88,
+    "hold": true
+  },
+  {
+    "id": "com12",
+    "province": "MB",
+    "language": "en",
+    "layout": "form",
+    "facility": "West Cottonwood Health Unit",
+    "department": "Adult immunization",
+    "title": "Record of vaccine administration",
+    "category": "others",
+    "sections": [
+      [
+        "Clinic encounter",
+        "The adult screening questions were reviewed at the mobile clinic. The client provided consent for the pneumococcal vaccine only. A second vaccine discussed during the visit was deferred at the client's request."
+      ],
+      [
+        "Dose administered",
+        "Product|Dose|Route|Site|Lot\nPneu-C-20|0.5 mL|IM|Left deltoid|TEST-P20"
+      ],
+      [
+        "Clinic record",
+        "The client remained in the waiting area during the observation period. No immediate reaction was reported at the end of the observation period. The dose has been entered in the provincial record. This copy confirms the administered product only and replaces the earlier appointment slip."
+      ]
+    ],
+    "age": 68
+  },
+  {
+    "id": "com13",
+    "province": "MB",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Bureau de santé des Saules Argentés",
+    "department": "Vaccination en milieu scolaire",
+    "title": "Avis de consentement incomplet",
+    "category": "others",
+    "sections": [
+      [
+        "Document reçu",
+        "Le formulaire remis par l'école porte une signature au verso. Les cases de consentement et de refus pour le vaccin contre le VPH sont toutes les deux cochées. La rubrique sur les allergies est vide."
+      ],
+      [
+        "Décision à la séance",
+        "Aucune dose n'a été administrée. La fiche de vaccination ne comporte ni numéro de lot ni site d'injection pour cette séance. Une copie vierge a été remise dans une enveloppe fermée."
+      ],
+      [
+        "Suivi",
+        "L'équipe scolaire attend une confirmation de la décision avant de réserver une place à la séance de rattrapage."
+      ]
+    ],
+    "age": 11,
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "com14",
+    "province": "PE",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Red Shoal Public Health",
+    "department": "Immunization records",
+    "title": "Review of out-of-province vaccine record",
+    "category": "others",
+    "sections": [
+      [
+        "Record supplied",
+        "The family brought a paper vaccine card from another province to the community clinic. Two entries are legible and include the product, date and administering clinic. A third line is partly obscured by a stamp."
+      ],
+      [
+        "Registry comparison",
+        "The first two doses were already visible in the provincial record. The third entry cannot be distinguished from a return appointment. It has not been entered as a dose."
+      ],
+      [
+        "Action outstanding",
+        "The family has requested a clearer copy from the former clinic. Please forward any original administration record held in the primary care chart. No vaccine was given at this visit."
+      ]
+    ],
+    "hold": true,
+    "age": 7
+  },
+  {
+    "id": "com15",
+    "province": "YT",
+    "language": "en",
+    "layout": "results",
+    "facility": "Little Tamarack Health Centre",
+    "department": "Public health nursing",
+    "title": "Tuberculin skin test reading",
+    "category": "others",
+    "sections": [
+      [
+        "Reason for attendance",
+        "A reading was requested for a workplace screening form. The consent entry was checked at reception. Placement details were confirmed from the signed entry in the public health clinic record. The client returned to the same centre for the reading."
+      ],
+      [
+        "Placement and reading",
+        "Test|Route|Site|Interval|Induration\nTST|ID|Left forearm|52 hours|0 mm"
+      ],
+      [
+        "Documentation",
+        "The measured transverse diameter of induration was entered in millimetres. The clinic retained the signed screening form and provided a copy of the measurement. Occupational clearance was not assessed at this visit. No immunization was administered."
+      ]
+    ],
+    "age": 28
+  },
+  {
+    "id": "com16",
+    "province": "BC",
+    "language": "en",
+    "layout": "report",
+    "facility": "Moss Point Midwifery",
+    "department": "Shared maternity care",
+    "title": "Antenatal visit summary at 28 weeks",
+    "category": "others",
+    "sections": [
+      [
+        "Interval history",
+        "Fetal movement felt daily. The home log includes seven readings. The prenatal education session is booked and the couple has received the hospital registration package. The patient brought a home blood pressure log for comparison with the clinic readings."
+      ],
+      [
+        "Visit measurements",
+        "Gestation|Blood pressure|Fundal height|Fetal heart rate\n28 weeks + 3 days|112/68 mmHg|28 cm|144/min"
+      ],
+      [
+        "Continuity of care",
+        "The midwifery clinic will follow the pending glucose screening result and update the antenatal record at the next visit. The hospital copy is awaiting confirmation of the preferred contact for labour support."
+      ]
+    ],
+    "age": 32
+  },
+  {
+    "id": "com17",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Maison de naissance du Lac d'Argile",
+    "department": "Suivi après la naissance",
+    "title": "Visite à domicile et soutien à l'allaitement",
+    "category": "others",
+    "sections": [
+      [
+        "Objet de la visite",
+        "Au quatrième jour après la naissance, la mère a demandé de l'aide pour la mise au sein. Elle signale une sensibilité au début des tétées, surtout du côté gauche. Elle souhaite poursuivre l'allaitement."
+      ],
+      [
+        "Tétée observée",
+        "Avec un coussin sous le bras, la mère a pu rapprocher le bébé et reprendre la mise au sein. Des déglutitions étaient audibles. La mère a décrit une diminution de l'inconfort pendant la tétée."
+      ],
+      [
+        "Prochain contact",
+        "Un appel de suivi est prévu demain. La pesée du bébé est consignée séparément dans son propre dossier."
+      ]
+    ],
+    "age": 29
+  },
+  {
+    "id": "com18",
+    "province": "NT",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Birch Crossing Health Centre",
+    "department": "Maternity travel coordination",
+    "title": "Prenatal travel arrangements outstanding",
+    "category": "others",
+    "sections": [
+      [
+        "Planning note",
+        "The maternity unit has acknowledged receipt of the prenatal summary. The provisional arrival window overlaps a community air service change. The original booking request did not indicate whether an escort would be travelling."
+      ],
+      [
+        "Booking status",
+        "Item|Status\nOutbound flight|Seat held\nLodging|Awaiting confirmation\nEscort approval|Information missing"
+      ],
+      [
+        "Information requested",
+        "Please confirm the intended travel window and the need for an escort on the medical travel paperwork. The coordinator will contact the family when the itinerary is final. The seat hold is provisional and does not confirm admission to the maternity unit."
+      ]
+    ],
+    "hold": true,
+    "age": 27
+  },
+  {
+    "id": "com19",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Ash Harbour Rehabilitation",
+    "department": "Outpatient stroke team",
+    "title": "Community rehabilitation intake update",
+    "category": "others",
+    "sections": [
+      [
+        "Intake completed",
+        "The patient has returned home following an inpatient rehabilitation stay. The discharge summary was received. The physiotherapy record arrived separately and has been linked to the same intake."
+      ],
+      [
+        "Goals identified",
+        "Discipline|Goal for first visit\nPT|Outdoor walking with a cane\nOT|Meal preparation with one hand\nSLP|Telephone conversation practice"
+      ],
+      [
+        "Scheduling",
+        "The patient prefers morning visits and can attend the clinic with accessible transit. A home visit is requested for the kitchen assessment. Consent to discuss appointment times with the designated support person was confirmed during intake."
+      ]
+    ],
+    "age": 69,
+    "cover": true
+  },
+  {
+    "id": "com20",
+    "province": "AB",
+    "language": "en",
+    "layout": "report",
+    "facility": "Ridge Fern Physiotherapy",
+    "department": "Musculoskeletal rehabilitation",
+    "title": "Discharge from physiotherapy",
+    "category": "others",
+    "sections": [
+      [
+        "Course of care",
+        "Six visits followed a right ankle sprain. At intake, stair descent required a rail and walking tolerance was about ten minutes. The patient is now walking to work and has resumed regular shifts."
+      ],
+      [
+        "Functional measures",
+        "Test|Intake|Discharge\nSingle leg stance|7 s|28 s\nKnee to wall distance|4 cm|9 cm\nContinuous walking|10 min|35 min"
+      ],
+      [
+        "Disposition",
+        "The patient demonstrated the home exercises independently and has a written copy of the progression used in clinic. No additional appointments are booked. A brief end-of-care summary was also provided to the patient."
+      ]
+    ]
+  },
+  {
+    "id": "com21",
+    "province": "NB",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Centre du Sentier des Grives",
+    "department": "Ergothérapie en milieu scolaire",
+    "title": "Bilan fonctionnel en classe",
+    "category": "others",
+    "sections": [
+      [
+        "Demande de l'école",
+        "L'équipe souhaitait connaître les obstacles à la copie au tableau et à l'organisation du matériel. Le parent a autorisé la transmission du bilan à la clinique."
+      ],
+      [
+        "Essais en classe",
+        "Lors de la copie d'une phrase, l'élève perdait souvent sa place en passant du tableau au cahier. Avec un modèle posé sur le pupitre, la phrase a été copiée sans aide. Un repère de couleur a facilité le rangement des cahiers."
+      ],
+      [
+        "Suite du suivi",
+        "Les deux outils seront essayés en classe pendant trois semaines. Le personnel enseignant consignera le temps de réalisation et le nombre de rappels."
+      ]
+    ],
+    "age": 9
+  },
+  {
+    "id": "com22",
+    "province": "NS",
+    "language": "en",
+    "layout": "results",
+    "facility": "Salt Reed Hearing Centre",
+    "department": "Audiology",
+    "title": "Hearing aid follow-up and repair record",
+    "category": "others",
+    "sections": [
+      [
+        "Device check",
+        "The client brought both devices to the appointment. The right instrument was cutting out when the battery door moved. The left instrument passed the listening check. Both earmoulds were inspected and the tubing was replaced."
+      ],
+      [
+        "Service log",
+        "Side|Finding|Disposition\nRight|Battery contact loose|Sent for repair\nLeft|Faint output|Restored after tubing change"
+      ],
+      [
+        "Loan equipment",
+        "A loan instrument was fitted on the right using the previous programme settings. The client demonstrated insertion and removal before leaving. The service desk will arrange collection when the repaired device returns. No hearing thresholds were measured during this visit."
+      ]
+    ],
+    "age": 78
+  },
+  {
+    "id": "com23",
+    "province": "SK",
+    "language": "en",
+    "layout": "report",
+    "facility": "West Bluestem Nutrition Centre",
+    "department": "Diabetes education",
+    "title": "Follow-up with registered dietitian",
+    "category": "others",
+    "sections": [
+      [
+        "Food record review",
+        "A three-day food record covered two work shifts and a day off. The first meal was often delayed on workdays. The patient described difficulty finding a break during the morning delivery route."
+      ],
+      [
+        "Goals chosen in session",
+        "The patient identified two portable breakfast options and plans to pack one before each early shift. A smaller insulated bag will fit in the available cab space. Labels on two usual drinks were compared during the session."
+      ],
+      [
+        "Return visit",
+        "A telephone visit is arranged in four weeks to review the revised meal record. The educator did not adjust any prescriptions."
+      ]
+    ]
+  },
+  {
+    "id": "com24",
+    "province": "BC",
+    "language": "en",
+    "layout": "photo",
+    "facility": "Cedar Mirror Outreach",
+    "department": "Community dermatology imaging",
+    "title": "Skin image transfer record",
+    "category": "photo",
+    "sections": [
+      [
+        "Image set",
+        "View|Site|Scale\nOverview|Right posterior shoulder|None\nClose view|Pigmented area at shoulder|10 mm marker\nOblique view|Same site|None"
+      ],
+      [
+        "Capture notes",
+        "The patient's position was recorded for repeat views. The shoulder was photographed against a plain background. The first close view was repeated because glare obscured the edge of the marked area. Only the replacement view was retained in the transmitted series."
+      ],
+      [
+        "Transfer confirmation",
+        "Consent for clinical use was recorded at the visit. Three colour files were deposited in the secure image repository under one encounter. This transmission sheet contains no diagnostic opinion or printed image."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "com25",
+    "province": "QC",
+    "language": "fr",
+    "layout": "photo",
+    "facility": "Clinique des Prés de Lin",
+    "department": "Soins de plaies",
+    "title": "Bordereau de transmission des clichés",
+    "category": "photo",
+    "sections": [
+      [
+        "Repérage",
+        "Deux clichés du talon gauche sont versés au dossier de soins de plaies. Le premier montre le pied en entier pour situer la zone. Le second montre le bord de la plaie avec une réglette graduée en millimètres."
+      ],
+      [
+        "Conditions de prise de vue",
+        "Le pansement a été retiré avant les prises de vue. Les deux fichiers portent la même mention de latéralité. Le consentement à la prise et au partage des images pour les soins est consigné."
+      ],
+      [
+        "Acheminement",
+        "Les fichiers couleur sont accessibles dans le répertoire clinique sécurisé. Le présent bordereau accompagne le dépôt sans reproduire les images."
+      ]
+    ],
+    "age": 73
+  },
+  {
+    "id": "com26",
+    "province": "AB",
+    "language": "en",
+    "layout": "photo",
+    "facility": "Bearberry Surgical Centre",
+    "department": "Postoperative image desk",
+    "title": "Incision images received through portal",
+    "category": "photo",
+    "sections": [
+      [
+        "Upload record",
+        "The patient submitted two images of the left forearm incision through the surgical follow-up portal. One shows the forearm from wrist to elbow. The second shows the central portion of the incision at closer range."
+      ],
+      [
+        "Image quality",
+        "The close view is in focus. The overview is underexposed at the wrist. There is no measurement scale in either frame. The original files were retained without colour correction."
+      ],
+      [
+        "Review status",
+        "The series has been placed in the surgical review queue. This notice confirms receipt only. The surgical team has not yet added an interpretation."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "com27",
+    "province": "ON",
+    "language": "en",
+    "layout": "photo",
+    "facility": "Quartz Orchard Eye Centre",
+    "department": "Retinal imaging service",
+    "title": "Fundus photography transfer slip",
+    "category": "photo",
+    "sections": [
+      [
+        "Series description",
+        "Eye|Field|Quality\nOD|Disc centred|Readable\nOD|Macula centred|Readable\nOS|Disc centred|Readable\nOS|Macula centred|Repeat retained"
+      ],
+      [
+        "Acquisition notes",
+        "Colour fundus photographs were acquired at the community screening site. The operator checked the side marker on each image. A blink obscured the initial left macular field. The repeat capture replaced the original frame in the set submitted for grading."
+      ],
+      [
+        "Transmission record",
+        "Four fields were accepted by the reading centre. The images remain in the retinal screening system. The grading result will follow separately after review. No assessment of retinopathy is recorded on this sheet."
+      ]
+    ],
+    "age": 58
+  },
+  {
+    "id": "com28",
+    "province": "NU",
+    "language": "en",
+    "layout": "photo",
+    "facility": "Snow Berry Community Clinic",
+    "department": "Remote skin service",
+    "title": "Photograph set awaiting site confirmation",
+    "category": "photo",
+    "sections": [
+      [
+        "Materials received",
+        "Two close views and one orientation view were uploaded together. The paper body map identifies the outer right leg. The marker visible in the orientation view indicates the left side. The close views have no side markers."
+      ],
+      [
+        "Exception recorded",
+        "The image clerk retained the original files in the restricted intake area and requested confirmation from the submitting clinic. No change has been made to the body map or image labels."
+      ],
+      [
+        "Next step",
+        "The set is awaiting a corrected site designation before transfer to the clinical image archive. This slip records the discrepancy for follow-up."
+      ]
+    ],
+    "hold": true
+  },
+  {
+    "id": "com29",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Cattail Grove Pharmacy",
+    "department": "Practice liaison",
+    "title": "Seasonal clinic hours for referring offices",
+    "category": null,
+    "sections": [
+      [
+        "Holiday coverage",
+        "The dispensary will close at noon on the last business day before the holiday. The front counter will reopen on the next regular business day. Prescription deliveries to retirement residences will leave earlier than usual."
+      ],
+      [
+        "Office reminder",
+        "Please use the usual secure channel for individual prescription renewals. The general enquiries line cannot accept verbal changes from an unidentified caller. A pharmacist will return messages when the dispensary reopens."
+      ],
+      [
+        "Distribution",
+        "This circular was sent to all referring practices in the delivery area. No individual prescription or chart attachment accompanies the notice."
+      ]
+    ],
+    "hold": true,
+    "date": false,
+    "mail": "Office"
+  },
+  {
+    "id": "com30",
+    "province": "QC",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Centre de services du Val de Brume",
+    "department": "Vaccination saisonnière",
+    "title": "Avis de changement de local",
+    "category": null,
+    "sections": [
+      [
+        "Organisation des séances",
+        "Les prochaines séances de vaccination auront lieu dans la salle communautaire située au rez-de-chaussée. L'entrée principale est accessible aux personnes à mobilité réduite. Les heures d'ouverture restent les mêmes."
+      ],
+      [
+        "Information aux cliniques",
+        "Le stationnement est accessible par la même entrée. Les rendez-vous déjà réservés sont maintenus. Merci de remplacer l'ancienne affiche dans les salles d'attente et de retirer les feuillets qui indiquent le local de l'étage."
+      ],
+      [
+        "Diffusion générale",
+        "Cet avis s'adresse à l'ensemble des cliniques du secteur. Aucune liste de rendez-vous ni fiche individuelle de vaccination ne fait partie de cet envoi."
+      ]
+    ],
+    "hold": true,
+    "date": false,
+    "mail": "Office"
+  }
+]

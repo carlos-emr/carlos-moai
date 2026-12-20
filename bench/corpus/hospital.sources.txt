@@ -1,0 +1,35 @@
+Canadian inpatient and emergency document references
+
+The facilities, encounter narratives, clinical values and forms in hospital.json are fictional. Public resources informed terminology and field selection. The local document categories are benchmark labels. They do not represent government coding instructions or a clinically validated care pathway.
+
+Canadian Institute for Health Information, Discharge Abstract Database data elements
+https://www.cihi.ca/sites/default/files/document/dad-data-elements-2026-2027-en.pdf
+Admission, service transfer, discharge destination and intervention fields informed the inpatient notices and operative records in hos05, hos10, hos11, hos14 and hos18.
+
+Canadian Institute for Health Information, National Ambulatory Care Reporting System data elements
+https://www.cihi.ca/sites/default/files/document/nacrs-data-elements-2026-2027-en.pdf
+Mode of arrival, triage, presenting complaint, emergency intervention and discharge disposition informed hos03, hos07 and hos15.
+
+Institut canadien d’information sur la santé, Éléments de données du Système national d’information sur les soins ambulatoires
+https://www.cihi.ca/sites/default/files/document/nacrs-data-elements-2026-2027-fr.pdf
+French terminology for triage, visits and emergency care informed hos04.
+
+BC Cancer, Colonoscopy Reporting Form
+https://www.bccancer.bc.ca/screening/Documents/Colonoscopy-Reporting-Form-Page01.pdf
+https://www.bccancer.bc.ca/screening/Documents/Colonoscopy-Reporting-Form-Page02.pdf
+Bowel preparation segments, extent of examination, withdrawal time and separate records of specimen site, removal and retrieval informed hos02.
+
+Ontario Health, Transitions Between Hospital and Home
+https://ontariohealth.ca/clinical/quality-standards/transitions-hospital-home
+Medication reconciliation, community supports, equipment and follow-up arrangements informed hos01, hos16, hos19 and hos21.
+
+University Health Network OpenLab, Patient Oriented Discharge Summary resources
+https://pods-toolkit.uhnopenlab.ca/resources/
+https://pods-toolkit.uhnopenlab.ca/wp-content/uploads/2019/03/PODS_filling.pdf
+https://pods-toolkit.uhnopenlab.ca/wp-content/uploads/2019/03/SAMPLE4_LHIN_Template_HF.docx
+Plain language, home care planning and symptom monitoring informed the distinction between a clinician summary in hos01 and patient discharge information in hos25.
+
+Yukon Hospitals, Dawson City and Watson Lake community emergency services
+https://yukonhospitals.ca/en/dawson-city-community-hospital/programs-and-services/emergency-services-dcch
+https://yukonhospitals.ca/en/watson-lake-community-hospital/programs-and-services/emergency-services-wlch
+Community emergency triage and nursing assessment informed hos03. The simulated encounters do not describe the services or patients of any particular facility.

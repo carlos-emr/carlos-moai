@@ -1,0 +1,90 @@
+{% extends 'batch.html' %}
+{% comment %}
+SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+SPDX-License-Identifier: AGPL-3.0-only
+{% endcomment %}
+{% block title %}My batches{% endblock %}
+{% block pick %}
+<div id="batch-picker">
+  <div class="heading">
+    <div><h1>Upload PDFs</h1><p>Choose fictional documents to check how MOAI would handle them.</p></div>
+    <a href="#my-batches">My batches ↓</a>
+  </div>
+  {% if uploads_enabled == False %}
+    <div class="hold" role="status">New uploads are paused. You can still review existing results.</div>
+  {% endif %}
+  <section class="panel pad">
+    <div class="picker">
+      <div>
+        <div id="drop-zone" class="drop-zone">
+          <svg aria-hidden="true"><use href="#batch"/></svg>
+          <h2>Drop PDFs here</h2>
+          <p>Up to 25 MiB and 100 pages per PDF</p>
+          <input id="pdf-files" type="file" multiple hidden accept=".pdf,application/pdf" aria-label="Choose PDFs">
+          <button type="button" id="choose-files" class="secondary"><svg><use href="#plus"/></svg>Choose PDFs</button>
+        </div>
+        <div id="selection" hidden>
+          <ol class="file-list" id="selected-files" aria-label="Selected files"></ol>
+          <div id="selection-nav" class="inline"></div>
+        </div>
+      </div>
+      <div>
+        <fieldset id="check-options">
+          <legend>Preview settings</legend>
+          <label class="check-option">
+            <input type="radio" name="preview-mode" value="documents" id="documents-only" checked>
+            <span>Documents only<small>Read each PDF and suggest a document type. No directory checks.</small></span>
+          </label>
+          <label class="check-option">
+            <input type="radio" name="preview-mode" value="mock" id="mock-clinic" {% if not clinics %}disabled{% endif %}>
+            <span>Test with mock clinic<small>{% if clinics %}Match fictional patients and providers to preview inbox routing.{% else %}Mock data unavailable. Ask the administrator to check the installed fixtures.{% endif %}</small></span>
+          </label>
+          <div id="clinic-settings" hidden>
+            <label>Mock clinic
+              <select id="clinic-choice">
+                {% for c in clinics %}<option value="{{ c.id }}" data-version="{{ c.version }}" data-size="{{ c.size }}">{{ c.label }}</option>{% endfor %}
+              </select>
+            </label>
+            <small id="clinic-meta"></small>
+            <small>Copy the most responsible provider (MRP) · {% if copy_mrp %}On{% else %}Off{% endif %}</small>
+          </div>
+        </fieldset>
+        {% if samples %}
+        <details class="samples">
+          <summary>Download fictional examples</summary>
+          <p>Upload these samples with the 15-provider clinic or mixed clinics.</p>
+          {% for name,label in samples.items %}<a href="{% url 'batch_sample' name %}" download><svg><use href="#file"/></svg> {{ label }}</a>{% endfor %}
+        </details>
+        {% endif %}
+      </div>
+    </div>
+    <div id="preparing" hidden><progress id="prepare-progress" aria-label="File preparation"></progress></div>
+    <div class="submit-row">
+      <div><strong id="selection-total" role="status">No files selected</strong><small id="selection-note">Files stay on this device until you start the preview.</small></div>
+      <div class="inline">
+        <button id="cancel-selection" class="secondary" type="button" disabled>Cancel</button>
+        <button id="start-preview" type="button" disabled {% if uploads_enabled == False %}data-paused{% endif %}>Start preview <svg><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <div class="heading compact" id="my-batches"><h2>My batches</h2>
+    <label class="inline"><input id="show-archived" type="checkbox"> Show archived</label>
+  </div>
+  <section class="panel scroll">
+    <table id="batch-history">
+      <thead><tr><th>Batch</th><th>Preview</th><th>Ready</th><th>Failed</th><th>Cancelled</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for b in batches %}
+      <tr {% if b.archived %}data-archived hidden{% endif %}>
+        <td><a href="{% url 'batch' b.id %}">Batch {{ b.id|slice:":8"|upper }}<small>{{ b.created }}</small></a></td>
+        <td>{% if b.mode == 'documents' %}Documents only{% else %}Simulated · {{ b.clinic }}{% endif %}</td>
+        <td>{{ b.counts.ready }} / {{ b.total }}</td><td>{{ b.counts.failed }}</td><td>{{ b.counts.cancelled }}</td>
+        <td>{% if b.archived %}Archived<small>{{ b.retention }}</small>{% elif b.cancelled %}Cancelled{% elif b.counts.awaiting %}Awaiting upload{% elif b.stalled %}Check worker{% elif b.counts.uploading %}Uploading{% elif b.counts.processing or b.counts.queued %}Processing{% elif b.counts.failed %}Check failures{% else %}Finished{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="empty" id="no-batches" {% if batches %}hidden{% endif %}><svg><use href="#file"/></svg><h3>No batches in this view</h3><p>Your saved previews will appear here.</p></div>
+  </section>
+</div>
+{% endblock %}

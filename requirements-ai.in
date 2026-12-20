@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+pydantic==2.14.4
+rapidfuzz==3.14.7
+spacy==3.8.21
+onnxruntime==1.32.0
+opencv-python-headless==4.14.0.94
+PyYAML==6.0.5
+sentencepiece==0.2.3

@@ -1,0 +1,47 @@
+Canadian imaging fax conventions
+
+The following public references informed the fictional examples. The cases use original wording, invented facilities, invented findings and synthetic measurements. No patient reports, logos or form artwork are included. The category labels describe the intended document workflow. They do not certify clinical accuracy.
+
+Sinai Health, Medical Imaging Referrals
+https://www.sinaihealth.ca/areas-of-care/medical-imaging/medical-imaging-referrals
+The distinction between general imaging, CT and MRI requests, fax submission, body region, priority and clinical indications informed img25 through img28.
+
+Sinai Health, General medical imaging request
+https://www.sinaihealth.ca/media/18136/download?inline
+The blank form separates requested examination from clinical history. Used for the general booking form in img25.
+
+Sinai Health, CT request
+https://www.sinaihealth.ca/media/18126/download?inline
+The blank form includes renal function, dialysis history, prior contrast reaction, creatinine and estimated GFR. Used for img27.
+
+Sinai Health, MRI request
+https://www.sinaihealth.ca/media/18131/download?inline
+The blank form includes orbital metal exposure, implants, operative records and device identification. Used for img26.
+
+Nova Scotia Health, Diagnostic Imaging
+https://www.nshealth.ca/diagnostic-imaging
+Regional service descriptions informed the mix of plain film, ultrasound, CT, MRI and nuclear medicine studies.
+
+HealthLink BC, Bone Density
+https://www.healthlinkbc.ca/healthwise/bone-density
+DXA, site selection and separate T-score and Z-score columns informed img18.
+
+HealthLink BC, Thyroid Scan
+https://www.healthlinkbc.ca/healthwise/thyroid-scan
+Thyroid tracer distribution and uptake measurements informed img19.
+
+HealthLink BC, Cardiac Perfusion Scan
+https://www.healthlinkbc.ca/healthwise/cardiac-perfusion-scan
+Rest and exercise acquisition and the comparison of perfusion images informed img20.
+
+BC Cancer, Understanding Your Results, lung screening
+https://www.bccancer.bc.ca/screening/lung/how-it-works/understanding-your-results
+Low dose screening, the primary care copy and the two-year recall for an unremarkable screen informed img12.
+
+BC Cancer, Understanding Your Results, breast screening
+https://www.bccancer.bc.ca/screening/breast/how-it-works/understanding-your-results
+The distinction between a recall for additional imaging and a completed diagnostic assessment informed img16.
+
+Gouvernement du Québec, Programme québécois de dépistage du cancer du sein
+https://www.quebec.ca/sante/conseils-et-prevention/depistage-et-offre-de-tests-de-porteur/programme-quebecois-de-depistage-du-cancer-du-sein
+French screening terminology and the regular two-year interval informed img17.

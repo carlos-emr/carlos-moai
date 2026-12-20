@@ -1,0 +1,851 @@
+[
+  {
+    "id": "off01",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Silver Elm Work Health",
+    "department": "Work reintegration desk",
+    "title": "Functional abilities update / FAF",
+    "category": "insurance",
+    "sections": [
+      [
+        "Job demands supplied by employer",
+        "The receiving clerk unloads bins, scans labels and places cartons on shelving. A seated label station is available on the day shift. Both workplace parties have discussed a graduated schedule."
+      ],
+      [
+        "Abilities for modified duties",
+        "Activity | Present capacity | Frequency\nFloor to waist lift | 5 kg | Occasional\nAbove shoulder reach | Avoid | Both arms\nStanding | Up to 20 min | Alternate with sitting"
+      ],
+      [
+        "WSIB claim communication",
+        "The worker has signed the release for functional information. The employer copy excludes the diagnosis and the fee section. Please confirm the expected duration of restrictions at the next review."
+      ]
+    ],
+    "cover": true
+  },
+  {
+    "id": "off02",
+    "province": "AB",
+    "language": "en",
+    "layout": "results",
+    "facility": "Prairie Fold Physiotherapy",
+    "department": "Occupational rehabilitation",
+    "title": "WCB claim / PT progress C534",
+    "category": "insurance",
+    "sections": [
+      [
+        "Work status",
+        "The worker remains attached to the pre-injury job. Transitional duties at the dispatch desk are available for four hours per shift. The main barrier is prolonged use of the foot pedal."
+      ],
+      [
+        "Functional change",
+        "Measure | At intake | Current\nWalking tolerance | 6 min | 18 min\nStair descent | Step to | Reciprocal with rail\nShift attendance | Off work | 4 h per day"
+      ],
+      [
+        "Episode of care",
+        "Six of eight approved visits have been used. Return to regular hours is anticipated within the authorized episode. The discharge summary will follow the last visit. No request for an extension accompanies this copy."
+      ]
+    ]
+  },
+  {
+    "id": "off03",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Bureau du Canal Fictif",
+    "department": "Assurance automobile",
+    "title": "Nouvelle incapacité après une reprise",
+    "category": "insurance",
+    "sections": [
+      [
+        "Dossier d’indemnisation",
+        "La personne assurée avait repris ses activités habituelles après une première période d’incapacité liée à un accident de la route. Elle signale une recrudescence des symptômes depuis la reprise du travail en entrepôt."
+      ],
+      [
+        "Pièces demandées",
+        "Pour étudier la demande de rechute auprès de la SAAQ, il manque un rapport médical qui décrit les changements observés et le lien possible avec les blessures initiales. La copie du constat a déjà été versée au dossier."
+      ],
+      [
+        "Suivi administratif",
+        "Une lettre explicative accompagne la demande. La décision sur le remplacement du revenu demeure en attente."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off04",
+    "province": "ON",
+    "language": "en",
+    "layout": "form",
+    "facility": "Fallow Lake Mutual",
+    "department": "Statutory accident benefits",
+    "title": "OCF-3 / Disability certificate",
+    "category": "insurance",
+    "sections": [
+      [
+        "Application status",
+        "A claim for accident benefits is open. The file contains the applicant declaration and the employment confirmation. The disability section on the first copy was cropped below the question on essential tasks."
+      ],
+      [
+        "Items to complete",
+        "Section | Review needed\nRegular employment | Essential job duties affected\nDaily routine | Change since collision\nDuration | Expected period of impairment"
+      ],
+      [
+        "Provider certification",
+        "A recent treatment estimate is already on file. The adjuster requires the missing response and the certifying practitioner’s signature before assessing the income replacement benefit. The enclosed copy marks the incomplete fields."
+      ]
+    ],
+    "hold": true,
+    "cover": true,
+    "date": false
+  },
+  {
+    "id": "off05",
+    "province": "MB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Lakeglass Assurance Society",
+    "department": "Group disability adjudication",
+    "title": "Short term disability / initial statement",
+    "category": "insurance",
+    "sections": [
+      [
+        "Member authorization",
+        "The employee has released information relevant to this claim for weekly indemnity benefits. The occupational description lists prolonged standing and repeated lifting from a conveyor. The employer has reported the first day of absence."
+      ],
+      [
+        "Outstanding details",
+        "Please document when the restrictions first interfered with the essential duties and how long they are expected to persist. A statement of attendance by itself does not describe functional loss."
+      ],
+      [
+        "Scope",
+        "The signed consent applies to this absence only. A separate request will follow if an independent assessment is needed. The employer receives a decision letter without medical particulars."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off06",
+    "province": "NS",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Saltgrass Group Benefits",
+    "department": "Long term disability unit",
+    "title": "Partial return to work approved",
+    "category": "insurance",
+    "sections": [
+      [
+        "Coverage decision",
+        "The graduated schedule submitted by the rehabilitation coordinator is accepted under the group plan. Partial disability payments will be recalculated using reported earnings at the end of each pay period."
+      ],
+      [
+        "Approved work pattern",
+        "Stage | Hours per day | Days per week\nOne | 3 | 3\nTwo | 4 | 4\nThree | 6 | 4"
+      ],
+      [
+        "Plan review",
+        "The case manager will obtain gross earnings from payroll. If the next stage is deferred, the file will require an updated statement of functional capacity. Continued eligibility will be reviewed once the trial is complete."
+      ]
+    ],
+    "date": false
+  },
+  {
+    "id": "off07",
+    "province": "PE",
+    "language": "en",
+    "layout": "form",
+    "facility": "Bracken Shore Benefit Support",
+    "department": "Income security applications",
+    "title": "CPP disability / medical report request",
+    "category": "insurance",
+    "sections": [
+      [
+        "Application already submitted",
+        "The applicant has completed the non-medical portion of the Canada Pension Plan disability application. The medical report identified as ISP-2519 is still outstanding. The signed consent is with the intake documents."
+      ],
+      [
+        "Evidence for review",
+        "Please describe the course of the principal conditions, response to previous treatment and effects on regular attendance. Include examples of activities that could not be sustained even with reduced hours or changes to the workstation."
+      ],
+      [
+        "Administrative note",
+        "A prior workers’ compensation decision is included for context. The federal benefit application requires its own assessment of work capacity and prognosis."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off08",
+    "province": "NB",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Mutuelle des Îlots Fictifs",
+    "department": "Assurance collective",
+    "title": "Médicament à autorisation spéciale",
+    "category": "insurance",
+    "sections": [
+      [
+        "Avis de couverture",
+        "La demande de remboursement a été reçue sous le régime collectif. Le numéro d’identification du médicament correspond à une teneur différente de celle indiquée sur le formulaire. Le renouvellement est suspendu durant cette vérification."
+      ],
+      [
+        "Renseignements manquants",
+        "Élément | État du dossier\nProduit demandé | Teneur à confirmer\nTraitements antérieurs | Historique reçu\nSignature | Présente"
+      ],
+      [
+        "Retour du formulaire",
+        "Le pharmacien peut confirmer la teneur déjà délivrée. Une demande de correction a été jointe au dossier. La franchise et la participation de la personne assurée demeurent celles du contrat."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off09",
+    "province": "SK",
+    "language": "en",
+    "layout": "form",
+    "facility": "Stubble Field Claims Service",
+    "department": "Injury rehabilitation benefits",
+    "title": "Travel expenses for insured care",
+    "category": "insurance",
+    "sections": [
+      [
+        "Mileage review",
+        "The claimant has submitted travel expenses for three appointments outside the home community following a vehicle collision. Two entries agree with the clinic attendance record. One receipt shows a parking time after the office closed."
+      ],
+      [
+        "Travel log extract",
+        "Trip | Distance claimed | Attendance\nFirst | 168 km | Confirmed\nSecond | 168 km | Confirmed\nThird | 172 km | Verification pending"
+      ],
+      [
+        "Outstanding item",
+        "Only confirmation of the third attendance is requested. The expense file already contains the original receipts. No clinical opinion is required to complete the travel benefit review."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off10",
+    "province": "BC",
+    "language": "en",
+    "layout": "report",
+    "facility": "Fir Echo Claim Services",
+    "department": "Workplace hearing claims",
+    "title": "Hearing loss claim / additional history",
+    "category": "insurance",
+    "sections": [
+      [
+        "Claim review",
+        "An application for workplace hearing loss benefits includes a recent audiogram and a list of noisy workplaces. The earliest test on file was performed after the worker left the mill. The file examiner is trying to establish an earlier baseline."
+      ],
+      [
+        "Extent of authorization",
+        "The authorization covers prior audiometry, hearing aid fittings and ear surgery relevant to the claim. It excludes unrelated primary care encounters."
+      ],
+      [
+        "Possible prior records",
+        "The worker recalls a mobile hearing test while employed on the night shift. Please indicate whether that record was transferred to the office when the occupational service closed."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off11",
+    "province": "NL",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Breakwater North Benefits",
+    "department": "Individual health plans",
+    "title": "Prior authorization for home equipment",
+    "category": "insurance",
+    "sections": [
+      [
+        "Benefit determination",
+        "A trial rental of the prescribed positive airway pressure device has been approved for the plan member. The eligible charge is limited to the rental period shown in the approval notice. Supplies are adjudicated separately under the equipment benefit."
+      ],
+      [
+        "After the trial",
+        "For a purchase request, the equipment provider will submit an itemized quotation and a usage summary. A second copy of the sleep study is unnecessary."
+      ],
+      [
+        "Coordination",
+        "The spouse’s plan remains secondary. The member has been asked to retain receipts and the original explanation of benefits."
+      ]
+    ],
+    "date": false
+  },
+  {
+    "id": "off12",
+    "province": "QC",
+    "language": "fr",
+    "layout": "form",
+    "facility": "Assurances du Versant Fictif",
+    "department": "Invalidité collective",
+    "title": "Déclaration complémentaire / invalidité",
+    "category": "insurance",
+    "sections": [
+      [
+        "Retour progressif interrompu",
+        "La reprise à temps partiel a pris fin à la deuxième semaine. Le dossier de prestations indique des difficultés à maintenir la cadence de la chaîne de montage malgré des pauses supplémentaires."
+      ],
+      [
+        "Capacités à préciser",
+        "Tâche | Durée observée | Adaptation essayée\nTravail debout | 15 minutes | Tapis au sol\nAssemblage assis | 30 minutes | Table ajustable"
+      ],
+      [
+        "Examen de la demande",
+        "Le formulaire initial ne couvre que la première période d’absence. La déclaration complémentaire doit préciser les limitations qui persistent et la date prévue de la prochaine évaluation. La décision sur la prolongation reste en suspens."
+      ]
+    ],
+    "cover": true,
+    "hold": true
+  },
+  {
+    "id": "off13",
+    "province": "ON",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Hollow Birch Law Office",
+    "department": "Civil litigation",
+    "title": "Witness attendance / Form 53A",
+    "category": "legal",
+    "sections": [
+      [
+        "Hearing arrangements",
+        "A courtesy copy of the summons to witness is enclosed for the treating clinician’s calendar. The proceeding is scheduled for an in-person hearing. Counsel has arranged personal service separately, including the attendance money for one day."
+      ],
+      [
+        "Documents identified in the schedule",
+        "The schedule lists the original encounter notes for the week following the incident and the corresponding work status certificate. Counsel has asked whether the paper originals are held off site."
+      ],
+      [
+        "Availability",
+        "The hearing coordinator needs advance notice of any scheduling conflict. No release of the chart by return fax is requested."
+      ]
+    ],
+    "hold": true,
+    "date": false,
+    "cover": true
+  },
+  {
+    "id": "off14",
+    "province": "BC",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Tidepost Legal Services",
+    "department": "Supreme Court civil files",
+    "title": "Subpoena to witness / Form 25",
+    "category": "legal",
+    "sections": [
+      [
+        "Service note",
+        "The process server has provided a copy of a subpoena in a civil action concerning a fall. The appearance is listed for the morning session at the registry shown on the original. The witness is expected to speak to the first assessment."
+      ],
+      [
+        "Schedule of records",
+        "Item | Description\nA | Contemporaneous clinical entries\nB | Handwritten diagram of the injury\nC | Record of telephone follow-up"
+      ],
+      [
+        "Records handling",
+        "The exhibit list describes the clinic originals. Counsel has asked that the custodian retain the documents together until the appearance instructions have been confirmed."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "off15",
+    "province": "QC",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Étude du Pont de Verre Fictif",
+    "department": "Litige civil",
+    "title": "Citation à comparaître et pièces",
+    "category": "legal",
+    "sections": [
+      [
+        "Avis du cabinet",
+        "Une copie de courtoisie de la citation à comparaître est jointe à cet envoi. Le témoignage demandé concerne les limitations consignées après une chute dans un escalier. Les modalités de signification sont traitées séparément."
+      ],
+      [
+        "Pièces visées",
+        "Le bordereau mentionne les notes manuscrites de la première visite et une attestation de retour au travail. Le document original porte un ajout en marge dont la copie au dossier judiciaire est peu lisible."
+      ],
+      [
+        "Disponibilité",
+        "Une conférence de gestion doit préciser la durée du témoignage. La transmission du dossier complet ne fait pas partie de cette demande."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "off16",
+    "province": "MB",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Creekstone Prairie Counsel",
+    "department": "Personal injury practice",
+    "title": "Authorization for chart excerpts",
+    "category": "legal",
+    "sections": [
+      [
+        "Mandate",
+        "We act for the injured party in a civil claim. Our client signed a limited authority covering the first three visits after a bicycle collision. A copy accompanies this letter. The signature on the earlier general release has been withdrawn."
+      ],
+      [
+        "Material sought",
+        "Please advise whether the encounter notes include a separate body diagram or an addendum dictated later. The request extends to those items only where they form part of the specified visits."
+      ],
+      [
+        "Fees",
+        "The law office would appreciate an estimate of retrieval and copying fees before preparation of the package. The client has asked for an inventory of the material provided."
+      ]
+    ],
+    "hold": true,
+    "date": false,
+    "cover": true
+  },
+  {
+    "id": "off17",
+    "province": "NS",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Wharf Lantern Law Office",
+    "department": "Estates and trusts",
+    "title": "Estate file / capacity evidence",
+    "category": "legal",
+    "sections": [
+      [
+        "Representation",
+        "The estate trustee has instructed counsel to determine what records remain from the period when a codicil was signed. The enclosure contains an extract from the will. The copy of the grant of probate referred to in our index is missing."
+      ],
+      [
+        "Narrow request",
+        "The request concerns notes describing orientation or decision making during the two visits closest to the execution of the codicil. No retrospective expert opinion has been requested."
+      ],
+      [
+        "Outstanding authority",
+        "The firm will supply the missing proof of appointment separately. This letter initially seeks confirmation of the custodian’s documentation requirements."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "off18",
+    "province": "YT",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Fireweed Ridge Counsel",
+    "department": "Preservation notices",
+    "title": "Preservation of electronic entries",
+    "category": "legal",
+    "sections": [
+      [
+        "Notice of possible proceedings",
+        "A dispute concerns the timing of a telephone message and subsequent appointment at the clinic. Counsel requests preservation of the relevant entries while the parties determine whether a claim will be filed."
+      ],
+      [
+        "Materials identified",
+        "The notice refers to the original telephone slip, the appointment history and amendment information for the encounter. A printed chart alone may omit the time at which an entry was corrected."
+      ],
+      [
+        "Scope of this notice",
+        "This is a preservation request. No consent for production accompanies it. A separate request for disclosure may follow after the parties clarify the scope of the dispute."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "off19",
+    "province": "NB",
+    "language": "fr",
+    "layout": "letter",
+    "facility": "Cabinet du Quai Fictif",
+    "department": "Contentieux du travail",
+    "title": "Contestation de la décision de prestations",
+    "category": "legal",
+    "sections": [
+      [
+        "Représentation au tribunal",
+        "Le cabinet représente la partie appelante dans un dossier de prestations contestées. La question en litige porte sur la différence entre deux descriptions des tâches habituelles. L’autorisation signée vise uniquement la période de reprise du travail."
+      ],
+      [
+        "Précisions demandées",
+        "La première note mentionne une reprise à horaire réduit. La note suivante indique que le poste avait changé entre les visites. Nous souhaitons savoir si la description révisée des tâches figurait alors au dossier."
+      ],
+      [
+        "Honoraires",
+        "Un devis distinct est demandé pour toute opinion écrite qui dépasserait la reproduction des notes existantes."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "off20",
+    "province": "AB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Sandhill Quill Legal Clinic",
+    "department": "Disclosure review",
+    "title": "Production under a court order",
+    "category": "legal",
+    "sections": [
+      [
+        "Order summary supplied by counsel",
+        "The signed court order provides for production of a limited set of medical records to an independent reviewer. The endorsement narrows the period described in the original application. A copy of the endorsement is attached behind the schedule."
+      ],
+      [
+        "Production inventory",
+        "Record set | Status\nVisit notes | Included in schedule\nPrescription history | Restricted period\nCollateral correspondence | Separate review"
+      ],
+      [
+        "Point for clarification",
+        "One attachment bears a different exhibit number from the one listed in the order. Counsel is seeking clarification before the clerk assembles the disclosure package."
+      ]
+    ],
+    "hold": true,
+    "date": false
+  },
+  {
+    "id": "off21",
+    "province": "ON",
+    "language": "en",
+    "layout": "history",
+    "facility": "Seven Pines Family Practice Archive",
+    "department": "Closed practice files",
+    "title": "Historical chart / cumulative profile",
+    "category": "oldchart",
+    "sections": [
+      [
+        "Source of entries",
+        "The former practice exported the cumulative profile and selected encounter notes when the physician retired. These entries reflect the last version in the paper chart before the switch to electronic records."
+      ],
+      [
+        "Problem register",
+        "Year | Problem | Last recorded status\n2014 | Seasonal rhinitis | Spring symptoms\n2017 | Right ankle sprain | Returned to sport\n2020 | Elevated office BP | Home log reviewed"
+      ],
+      [
+        "Allergies and adverse effects",
+        "The paper cover records nausea with codeine. A subsequent entry distinguishes this from a drug allergy. The old prescription list is included in the archive for reconciliation at the new practice."
+      ]
+    ],
+    "date": false,
+    "cover": true,
+    "continuation": [
+      [
+        "Extract from progress notes",
+        "2017. Review of ankle injury after six weeks. Swelling had settled and the previous range of movement had returned. The patient had resumed skating."
+      ],
+      [
+        "Home measurements",
+        "2020. A handwritten log recorded morning values from 118/74 to 132/82 mmHg. The cuff was compared with the office unit at a nursing visit."
+      ],
+      [
+        "Index note",
+        "The transfer includes these excerpts and a scanned medication sheet. Original paper volumes remain with the designated records custodian."
+      ]
+    ]
+  },
+  {
+    "id": "off22",
+    "province": "QC",
+    "language": "fr",
+    "layout": "history",
+    "facility": "Groupe médical du Ruisseau Fictif",
+    "department": "Archives cliniques",
+    "title": "Transfert du dossier antérieur",
+    "category": "oldchart",
+    "sections": [
+      [
+        "Sommaire du dossier papier",
+        "Ces extraits proviennent du dossier fermé lors du déménagement. La feuille de problèmes et les dernières notes infirmières ont été numérisées séparément. Les renseignements décrivent la situation à la dernière visite dans le groupe."
+      ],
+      [
+        "Antécédents consignés",
+        "Année | Motif | Évolution\n2011 | Fracture du poignet | Consolidée\n2016 | Migraine | Journal des épisodes\n2019 | Douleur au genou | Physiothérapie terminée"
+      ],
+      [
+        "Médication au départ",
+        "La dernière liste imprimée mentionne un inhalateur au besoin. Une annotation manuscrite indique que le renouvellement avait été fait ailleurs. La pharmacie n’avait pas encore confirmé la liste au moment du transfert."
+      ]
+    ],
+    "date": false
+  },
+  {
+    "id": "off23",
+    "province": "NT",
+    "language": "en",
+    "layout": "history",
+    "facility": "Blue Drift Community Health Archive",
+    "department": "Continuity of care",
+    "title": "Prior nursing station records",
+    "category": "oldchart",
+    "sections": [
+      [
+        "Paper volume B",
+        "The enclosed entries were copied from an older community health chart after a move to another service area. The immunization card had been kept in a separate envelope. A transcription of the legible entries appears below."
+      ],
+      [
+        "Selected entries",
+        "Year | Service | Chart entry\n2013 | Injury clinic | Wound check complete\n2015 | Immunization | Tetanus booster recorded\n2018 | Hearing screen | Repeat booked"
+      ],
+      [
+        "Archive note",
+        "The hearing screen worksheet was filed later in the same volume. Its margin is worn and the serial number of the equipment is unreadable. There is no current appointment request in the package."
+      ]
+    ],
+    "date": false,
+    "cover": true
+  },
+  {
+    "id": "off24",
+    "province": "SK",
+    "language": "en",
+    "layout": "history",
+    "facility": "Horizon Grain Medical Archive",
+    "department": "Records conversion unit",
+    "title": "Legacy EMR export / inactive chart",
+    "category": "oldchart",
+    "sections": [
+      [
+        "Conversion remarks",
+        "The export contains a selection of signed entries from the retired system. The field labelled active below reflects the status on the last day of use. No prescriptions were renewed during conversion."
+      ],
+      [
+        "Reconciled list at closure",
+        "Item | Historical status | Source\nVitamin D | Active | Self report\nNasal spray | Seasonal | Renewal log\nIron supplement | Stopped | Phone note"
+      ],
+      [
+        "Earlier encounters",
+        "A visit for fatigue in 2018 led to a short course of iron. A later telephone entry records that it was stopped after a follow-up visit. The household history section was blank in the old system."
+      ]
+    ],
+    "date": false
+  },
+  {
+    "id": "off25",
+    "province": "PE",
+    "language": "en",
+    "layout": "history",
+    "facility": "Red Dune Records Custody",
+    "department": "Retired physician files",
+    "title": "Transfer of records / volume two",
+    "category": "oldchart",
+    "sections": [
+      [
+        "Accession note",
+        "This packet continues a transfer initiated by the patient on moving practices. The first volume contained the demographic sheet and correspondence index. This volume contains the former physician’s summary and selected progress entries."
+      ],
+      [
+        "Historical summary",
+        "The past history lists a remote appendectomy, episodic low back pain and corrective lenses for distance vision. Work restrictions recorded after a lifting injury were discontinued after a successful return to regular duties."
+      ],
+      [
+        "Follow-up register",
+        "The last entry records a reminder for preventive care. The result of that visit was recorded in a later system and is outside the period of this paper volume."
+      ]
+    ],
+    "date": false,
+    "cover": true
+  },
+  {
+    "id": "off26",
+    "province": "BC",
+    "language": "en",
+    "layout": "report",
+    "facility": "Coast Lantern Records Cooperative",
+    "department": "Practice transition service",
+    "title": "Archived prenatal and postpartum chart",
+    "category": "oldchart",
+    "sections": [
+      [
+        "Transferred episode",
+        "The former family practice retained a separate maternity file. These records were located after the main chart had been forwarded. The pregnancy and postpartum episode was closed several years before the current transfer request."
+      ],
+      [
+        "Archived appointments",
+        "Visit | Entry from paper log\nIntake | Prior history reviewed\nThird trimester | Birth preferences discussed\nPostpartum | Six week check complete"
+      ],
+      [
+        "Contents supplied",
+        "The abstract includes the prenatal flow sheet and postpartum review. A delivery summary in the file is a carbon copy with a faint lower margin. Newborn records were stored under a separate chart and are excluded."
+      ]
+    ],
+    "date": false
+  },
+  {
+    "id": "off27",
+    "province": "NL",
+    "language": "en",
+    "layout": "history",
+    "facility": "Cove Lantern Family Medicine",
+    "department": "Off-site paper storage",
+    "title": "Old chart / scanned flow sheets",
+    "category": "oldchart",
+    "sections": [
+      [
+        "Legacy data",
+        "The diabetic care sheet was stored behind the paper problem list. The values transcribed below belong to the last three completed review cycles in the archived volume and predate the electronic chart."
+      ],
+      [
+        "Annual review extract",
+        "Year | HbA1c | BP | Foot screen\n2016 | 6.9% | 132/76 | Done\n2017 | 7.1% | 128/74 | Done\n2018 | 6.8% | 130/78 | Done"
+      ],
+      [
+        "Abstractor comments",
+        "The 2017 entry had been corrected in ink and countersigned on the original. The exported summary uses the corrected figure. The pocket containing older eye care correspondence has been scanned with this batch."
+      ]
+    ],
+    "date": false,
+    "continuation": [
+      [
+        "Correspondence index",
+        "The letters in this section describe annual eye examinations in the community. The office recorded receipt in a paper log and attached a copy of each letter to the flow sheet."
+      ],
+      [
+        "Last paper entry",
+        "A recall card was mailed before the office changed systems. No response was recorded in this volume."
+      ]
+    ]
+  },
+  {
+    "id": "off28",
+    "province": "NS",
+    "language": "en",
+    "layout": "form",
+    "facility": "Bayfield Glass Health Centre",
+    "department": "Access and disclosure",
+    "title": "Personal request for copies",
+    "category": "others",
+    "sections": [
+      [
+        "Applicant selection",
+        "[X] Personal access    [ ] Third party access    [ ] Estate request\nThe applicant is requesting a copy for personal use before a move. The signature has been witnessed at the registration desk."
+      ],
+      [
+        "Records requested",
+        "Only the emergency visit summary and the corresponding discharge instructions are requested. The applicant has marked the visit month and the site on the original form. The remainder of the chart falls outside the request."
+      ],
+      [
+        "Delivery preference",
+        "Pickup in person with identification is preferred. The applicant has requested an estimate if the copying charge exceeds the amount discussed at registration."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off29",
+    "province": "QC",
+    "language": "fr",
+    "layout": "memo",
+    "facility": "Clinique fictive du Lac de Verre",
+    "department": "Accès à l’information",
+    "title": "Rectification demandée par la personne",
+    "category": "others",
+    "sections": [
+      [
+        "Objet de la demande",
+        "Une erreur a été signalée dans le compte rendu de suivi remis à la personne lors de sa visite. Le texte indique la main gauche alors que la feuille de soins mentionne la main droite."
+      ],
+      [
+        "Document fourni",
+        "Une copie du compte rendu porte un cercle autour de la mention en cause. La personne a joint une courte explication et demande une confirmation écrite du résultat de la vérification."
+      ],
+      [
+        "Cheminement",
+        "Le service des archives a enregistré la demande. La vérification par le professionnel responsable demeure en attente. La version signée du compte rendu figure toujours au dossier."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off30",
+    "province": "NU",
+    "language": "en",
+    "layout": "letter",
+    "facility": "Frost Arch Community Clinic",
+    "department": "Care coordination",
+    "title": "Travel support / appointment verification",
+    "category": "others",
+    "sections": [
+      [
+        "Purpose of correspondence",
+        "The traveller has a follow-up appointment outside the home community. The clinic has reserved an interpreter and confirmed that the appointment must occur in person. The travel office requires the scheduled visit length to arrange the return flight."
+      ],
+      [
+        "Escort arrangements",
+        "A request for a non-medical escort remains under review. The booking clerk has recorded that ground transport between the airport and the clinic will be needed."
+      ],
+      [
+        "Outstanding detail",
+        "Please confirm whether the assessment will occupy the morning only or whether a second visit will be needed the next day. This affects the overnight accommodation booking."
+      ]
+    ],
+    "date": false
+  },
+  {
+    "id": "off31",
+    "province": "ON",
+    "language": "en",
+    "layout": "memo",
+    "facility": "Elm Hollow File Services",
+    "department": "Document recovery",
+    "title": "Partial submission / enclosure missing",
+    "category": null,
+    "sections": [
+      [
+        "Scan operator note",
+        "Only the reverse side of a duplex enclosure was captured. The scanned side contains general instructions and two unchecked boxes. The heading and the reason for submission were on the missing side."
+      ],
+      [
+        "Text visible below the fold",
+        "[ ] Original attached    [ ] Certified copy to follow\nPlease complete the applicable portion before returning this sheet. Leave unused portions blank and retain the receipt for your files."
+      ],
+      [
+        "Resend status",
+        "The originating office has been asked for a complete copy. No signed declaration or description of the underlying request can be read on the available image."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  },
+  {
+    "id": "off32",
+    "province": "MB",
+    "language": "en",
+    "layout": "form",
+    "facility": "Meadow Slip Document Exchange",
+    "department": "Intake exceptions",
+    "title": "Routing slip / conflicting enclosures",
+    "category": null,
+    "sections": [
+      [
+        "Control log",
+        "The outside slip identifies two unrelated attachments. The envelope contains a blank divider and the routing slip only. The tracking label on the divider belongs to a different batch than the code on the outside slip."
+      ],
+      [
+        "Sections visible",
+        "Entry | Status\nA | Missing original\nB | Unreadable routing code\nC | No selection marked"
+      ],
+      [
+        "Action already taken",
+        "A replacement package has been requested from the originating site. The unit clerk cannot determine which service prepared the enclosure. The duplicate copy held at reception has the same blank fields."
+      ]
+    ],
+    "date": false,
+    "hold": true
+  }
+]
