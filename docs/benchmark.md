@@ -64,6 +64,22 @@ python scripts/check_batches.py
 python scripts/check_batches.py --cases benchmark-runs/web-faxes
 ```
 
+### Website trial results
+
+The Chromium trial used local E5, enhanced OCR, mixed mock clinics and MRP copies. All **930 PDFs** finished. The signed-in viewer returned all **1,101 pages**. We verified each original and rendered page by digest. The website matched the separate image-only benchmark on mail class, type, date, patient, recipients, intake disposition and comment for every file. No clinical document, shadow observation, filing or simulated delivery was created.
+
+| Proposed outcome | PDFs |
+| --- | ---: |
+| Assign unread and close intake | 155 |
+| Retain in intake and send for unread provider review | 499 |
+| Retain for staff only | 273 |
+| Withhold a decision because the submission changed | 3 |
+| **Total** | **930** |
+
+Against the fictional answer key, **659 of 708** expected patients matched, with **zero incorrect patient matches**. The proposed type was correct for **543 of 615** documents with an expected type. Agreement with a separate run measures reproducibility. These results cover 310 fictional narratives rendered three ways and do not establish clinical accuracy.
+
+The trial included reconnecting after an interrupted upload. A missing settings import initially stopped 704 attempts before OCR. After fixing it, we used **Retry failed** on the website to process the accepted originals without uploading them again. The counts above describe final results. Separate batches tested cancellation during upload and OCR, including late responses, while preserving finished results and feedback.
+
 ## Provider inbox assignments
 
 The current suite, `ca-fax-5`, checks two outcomes separately. **Did the right provider receive an unread item?** **Can staff close intake?** An assignment closes intake without a comment. A clinical fax that still needs staff attention can reach a provider while remaining in intake with one comment. The mock checks the original, the primary recipient, all copies, intake status, chart ownership and acknowledgement independently of the plan. A chart reference verifies patient identity.
