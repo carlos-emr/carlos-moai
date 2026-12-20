@@ -39,6 +39,7 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <div id="cards" class="cards"></div>
 <h2>Unread delivery to providers</h2>
 <p id="delivery"></p>
+<p id="intake"></p>
 <p id="destinations"></p>
 <small id="advice"></small>
 <h2>Document classes and inbox flags</h2>
@@ -74,7 +75,7 @@ span.warn{color:#9a401e;background:#fcf0e7}td.title{max-width:300px;min-width:21
 <p id="comments" hidden></p>
 <p id="readings" hidden></p>
 <div class="filters">
-<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="attention">Attention detected</option><option value="abnormal">Flagged in inbox</option><option value="flagDiff">Attention or flag difference</option><option value="classDiff">Class difference</option><option value="mapped">Class mapped to others</option><option value="advised">Assigned with advisories</option><option value="metadata">Assigned with type or date differences</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock assignment</option><option value="miss">Missed assignment</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Field difference</option><option value="exact">All fields match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
+<select aria-label="Issue" id="issue"><option value="all">All results</option><option value="exception">Patient exceptions</option><option value="extra">Eligible but retained after delivery</option><option value="mail">Mail triage</option><option value="attention">Attention detected</option><option value="abnormal">Flagged in inbox</option><option value="flagDiff">Attention or flag difference</option><option value="classDiff">Class difference</option><option value="mapped">Class mapped to others</option><option value="advised">Assigned with advisories</option><option value="metadata">Assigned with type or date differences</option><option value="recheck">Second readings</option><option value="confirmed">Confirmed on second reading</option><option value="disagree">Unresolved model disagreement</option><option value="triage">Skipped after triage</option><option value="unsafe">Incorrect mock assignment</option><option value="miss">Missed assignment</option><option value="junk">Missed junk</option><option value="false">False junk flag</option><option value="diff">Field difference</option><option value="exact">All fields match</option><option value="decode">Decode failures</option><option value="regressed">Regressions</option><option value="fixed">Fixed cases</option></select>
 <select aria-label="Unread provider delivery" id="unread"><option value="">All delivery outcomes</option><option value="assigned">Delivered on assignment</option><option value="review">Staff hold with unread delivery</option><option value="undelivered">Undelivered patient fax</option><option value="misdelivered">Incorrect delivery</option><option value="mrp">All MRP fallbacks</option><option value="different-mrp">MRP instead of named addressee</option><option value="assigned-mrp">Assigned to MRP</option><option value="review-mrp">Staff hold with MRP delivery</option></select>
 <select aria-label="MOAI class" id="documentClass" hidden><option value="">All MOAI classes</option></select>
 <select aria-label="Expected patient type" id="patientType"><option value="">All expected CARLOS types</option></select>
@@ -127,6 +128,8 @@ $('patientFilings').innerHTML=Object.entries(run.patientTypes).map(([key,s])=>{
  return '<tr><td><b>'+esc(label)+'</b></td>'+values.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>'
 }).join('')
 $('delivery').textContent=stats.assignments+' completed assignments · '+stats.review_deliveries+' retained for staff with unread delivery · '+stats.undelivered_patients+' undelivered patient faxes · '+stats.incorrect_deliveries+' incorrect deliveries · '+stats.unread_copies+' unread copies · '+stats.chart_writes+' chart writes · '+stats.acknowledgements+' acknowledgements'
+const intake=stats.intake_groups
+$('intake').textContent=(intake.review+intake.staff)+' patient exceptions · '+intake.review+' with provider delivery · '+intake.staff+' without delivery · '+intake.mail+' in mail triage · '+intake.unchecked+' changed submissions left untouched. The answer key allowed closure on '+stats.eligible_retained_after_delivery+' of the '+intake.review+' delivered exceptions.'
 $('destinations').textContent='Of the correctly routed faxes, '+stats.assignment_basis.addressed+' went directly to the named recipient and '+stats.assignment_basis.mrp+' to the patient’s most responsible provider (MRP). Staff holds also delivered '+stats.review_basis.addressed+' to the named recipient and '+stats.review_basis.mrp+' to the MRP. In '+stats.mrp_instead_of_addressee+' cases the MRP differed from the named addressee in the answer key. Each fax counts once, regardless of copies.'
 $('advice').textContent='Of '+stats.assignments+' completed assignments, '+stats.assigned_with_advisories+' carried advisories and '+stats.assigned_metadata_differences+' had a type or date difference against the answer key. Advisories alone do not keep intake open.'
 $('classes').textContent=stats.class_correct+' of '+stats.class_expected+' independently labelled classes matched · '+stats.mapped_to_others+' specific classes mapped to others'
@@ -225,6 +228,8 @@ const hasAdvice=r=>r.actual.action==='Assign'&&r.advisories?.length
 const metadata=r=>r.actual.action==='Assign'&&r.different.some(k=>k==='category'||k==='date')
 const disagreement=r=>[...r.holds,...(r.advisories||[])].some(s=>s==='Classifier and report evidence disagree'||s==='Classifier and document heading disagree')
 const issue={all:r=>true,attention:r=>Boolean(r.attention),abnormal:r=>r.delivery.abnormal,
+ exception:r=>['review','staff'].includes(r.intakeGroup),mail:r=>r.intakeGroup==='mail',
+ extra:r=>r.intakeGroup==='review'&&r.expected.action==='Assign',
  flagDiff:r=>r.different.includes('attention')||r.different.includes('abnormal'),
  classDiff:r=>r.different.includes('documentClass'),
  mapped:r=>r.documentClass&&r.documentClass!=='others'&&r.actual.category==='others',
@@ -238,7 +243,7 @@ function detail(r){
  body+='<p><b>'+(d.inIntake?'Retained in intake':'Intake completed')+'</b></p>'
  if(r.documentClass||r.expectedClass)body+='<p><b>MOAI class</b> · '+esc(r.documentClass||'Unclassified')+' · Expected '+esc(r.expectedClass||'No class annotated')+' · CARLOS type '+esc(r.actual.category||'Unclassified')+'</p>'
  if(r.attention||r.expectedAttention||d.abnormal)body+='<p><b>Attention</b> · '+esc(r.attention||'None')+' · Expected '+esc(r.expectedAttention||'None')+' · Inbox abnormal flag '+(d.abnormal?'set':'not set')+'</p>'
- if(r.staffReason)body+='<p><b>Expected staff task</b> · '+esc(r.staffReason)+'</p>'
+ if(r.staffReason)body+='<p><b>Expected packet exception</b> · '+esc(r.staffReason)+'</p>'
  if(r.holds.length)body+='<p><b>Reasons to keep intake open</b> · '+esc(r.holds.join(' · '))+'</p>'
  if(r.advisories?.length)body+='<p><b>Advisories</b> · '+esc(r.advisories.join(' · '))+'</p>'
  if(d.provider)body+='<p>Provider '+esc(d.provider)+' · '+esc(basisLabels[r.deliveryBasis]||'Unknown destination basis')+'</p>'

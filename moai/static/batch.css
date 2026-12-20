@@ -63,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 #process-progress::-webkit-progress-value { background:#42629d }
 #process-progress::-moz-progress-bar { background:#42629d }
 #outcomes {
-  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:1px solid var(--edge);
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-block:1px solid var(--edge);
   padding:18px 0; margin-bottom:16px; font-size:13px; font-weight:550; color:var(--muted)
 }
 #outcomes > div { padding:0 20px; display:grid; gap:6px; align-content:space-between; border-left:1px solid var(--edge) }
@@ -102,6 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 @media(max-width:1100px){
   .batch-table td,.batch-table th { padding-inline:10px }
   .batch-page .pad { padding:18px }
+  #outcomes > div { padding-inline:10px }
   #batch-filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
   #batch-filters select { padding-inline:7px; font-size:13px }
 }
@@ -139,5 +140,5 @@ SPDX-License-Identifier: AGPL-3.0-only
   .batch-table td:nth-child(4)::before { content:"Patient" }
   .batch-table td:nth-child(5)::before { content:"Proposal" }
   .batch-table td:nth-child(6) { grid-column:span 2 }
-  .batch-table td:nth-child(6)::before { content:"Staff review"; display:inline; margin-right:10px }
+  .batch-table td:nth-child(6)::before { content:"Your feedback"; display:inline; margin-right:10px }
 }

@@ -115,7 +115,7 @@ def model_version():
         raise AnalysisError("Batch preview requires local E5 or rules-only processing.")
     ocr = "enhanced" if os.environ.get("MOAI_OCR_MODELS") else "standard"
     mode, pages = inference.excerpt_settings()
-    return f"{__version__}/inbox-v3/{engine}/{ocr}/{mode}/{pages}"
+    return f"{__version__}/inbox-v4/{engine}/{ocr}/{mode}/{pages}"
 
 
 class MockDirectory:

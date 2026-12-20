@@ -104,6 +104,14 @@ def summary(batch, statuses=None):
     }
 
 
+def intake_group(plan):
+    """Split undelivered patient faxes from mail triage without changing the saved decision."""
+    outcome = plan.get("outcome", "")
+    if outcome == "hold":
+        return "staff" if plan.get("mail") == "Patient" else "mail"
+    return outcome
+
+
 def rows(batch):
     items = []
     for row in batch.items.all():
@@ -128,6 +136,7 @@ def rows(batch):
                     and row.error != BAD_FILE
                 ),
                 review=row.review,
+                intakeGroup=intake_group(plan),
                 markAbnormal=bool(plan.get("markAbnormal")),
                 issue=plan.get("mail") == "Patient" and not plan.get("chart"),
                 **{

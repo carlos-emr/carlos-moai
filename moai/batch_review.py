@@ -62,9 +62,12 @@ def _navigation(batch, item, params):
     }
 
     def matches(row):
+        # The original hold filter still covers both undelivered groups.
+        if "outcome" in filters and filters["outcome"] not in (row["outcome"], row["intakeGroup"]):
+            return False
         if any(
             row[key] != filters[key]
-            for key in ("status", "outcome", "documentClass", "type")
+            for key in ("status", "documentClass", "type")
             if key in filters
         ):
             return False
@@ -75,6 +78,8 @@ def _navigation(batch, item, params):
         elif review and row["review"] != review:
             return False
         issue = filters.get("issue")
+        if issue == "exception":
+            return row["intakeGroup"] in ("review", "staff")
         if issue == "attention":
             return bool(row["attention"])
         if issue == "missing":
@@ -121,6 +126,7 @@ def detail(request, pk, item):
         "match_basis": ", ".join(factors[key] for key in basis if key in factors),
         "batch": batch,
         "item": row,
+        "intake_group": batches.intake_group(row.result),
         "links": _navigation(batch, row, request.GET),
         "fields": row.result,
         "reviews": row.feedback.select_related("actor").order_by("-version"),

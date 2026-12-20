@@ -27,7 +27,9 @@ One explicit, verified CC can receive a copy. Without a separate CC, MOAI copies
 
 Supervisors can [map document classes](docs/running.md#document-type-mapping) to the clinic’s active CARLOS types. For example, lab and imaging requisitions can share `others` until the clinic chooses a more specific type. The preview shows both the class and the mapped type.
 
-A question, urgent request or amended report can go straight to the provider. The mock uses the [CARLOS abnormal flag](docs/carlos.md#document-attention) to draw attention to explicit urgent, critical or abnormal wording on a verified delivery. MOAI shows the reason and keeps uncertain metadata in **Document notes**. A separate office task, missing content or unresolved safety issue keeps the fax in intake with one brief comment. When safe, the provider still receives it unread while staff resolve the issue.
+**Follow-up belongs to the provider.** A booking, callback, prescription question, records request, signature request or pending report can travel in the same unread assignment. The provider decides what to do next. MOAI never performs the requested action. The mock uses the [CARLOS abnormal flag](docs/carlos.md#document-attention) for explicit urgent, critical or abnormal wording on verified delivery.
+
+Only a processing exception keeps a patient fax open for staff. Examples include a missing page, conflicting recipients or an unconfirmed patient. The mock adds one brief comment when safe and can deliver an unread copy to a verified provider while the exception stays open. The website separates those cases from office correspondence, possible junk and uncertain mail.
 
 Only the [mock CARLOS benchmark](docs/benchmark.md) exercises provider delivery while retaining the intake item. Preview and shadow make no writes. For a connected CARLOS document the comment stays in MOAI. [Native comments can change routing](docs/carlos-driver.md#review-comments).
 

@@ -63,14 +63,15 @@ SPDX-License-Identifier: AGPL-3.0-only
       <label>CARLOS type<select name="type"><option value="">All types</option></select></label>
       <label>Proposed action<select name="outcome"><option value="">All actions</option>
         <option value="assign">Assign unread</option><option value="review">Provider + staff review</option>
-        <option value="hold">Staff only</option><option value="unchecked">No decision</option>
+        <option value="staff">Patient · staff only</option><option value="mail">Mail triage</option>
+        <option value="hold">All retained without delivery</option><option value="unchecked">No decision</option>
       </select></label>
-      <label>Checks<select name="issue"><option value="">All checks</option><option value="attention">Urgent or abnormal</option><option value="missing">Missing match</option><option value="junk">Possible junk</option></select></label>
-      <label>Staff review<select name="review"><option value="">All reviews</option><option value="unreviewed">Unreviewed</option><option value="agree">Agree</option><option value="flag">Flagged</option></select></label>
+      <label>Checks<select name="issue"><option value="">All checks</option><option value="exception">Patient exceptions</option><option value="attention">Urgent or abnormal</option><option value="missing">Missing match</option><option value="junk">Possible junk</option></select></label>
+      <label>Your feedback<select name="review"><option value="">All reviews</option><option value="unreviewed">Unreviewed</option><option value="agree">Agree</option><option value="flag">Flagged</option></select></label>
     </div>
     <p class="batch-hint">Open a ready PDF in a new tab to inspect the evidence. You can review while other files process.</p>
     <section class="panel scroll">
-      <table class="batch-table"><thead><tr><th>PDF</th><th>Processing</th><th>MOAI class</th><th>Patient</th><th id="proposal-label">Proposal</th><th>Staff review</th></tr></thead>
+      <table class="batch-table"><thead><tr><th>PDF</th><th>Processing</th><th>MOAI class</th><th>Patient</th><th id="proposal-label">Proposal</th><th>Your feedback</th></tr></thead>
         <tbody id="batch-rows"></tbody>
       </table>
     </section>

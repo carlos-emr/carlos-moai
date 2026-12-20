@@ -100,6 +100,30 @@ def save(viewer, verdict, stale=False):
     viewer.close()
 
 
+def check_intake_groups(page, items):
+    """Check the counts and filters against the underlying simulated decisions."""
+    totals = Counter()
+    for row in items:
+        group = row["outcome"]
+        if group == "hold":
+            group = "staff" if row["mail"] == "Patient" else "mail"
+        assert row["intakeGroup"] == group
+        totals[group] += 1
+    for group in ("assign", "review", "staff", "mail", "unchecked"):
+        expect(page.locator(f'#outcomes [data-group="{group}"] strong')).to_have_text(
+            str(totals[group])
+        )
+        page.select_option("#batch-filters select[name=outcome]", group)
+        expect(page.locator("#match-count")).to_have_text(f"{totals[group]} of {len(items)}")
+    page.click("#reset-filters")
+    page.select_option("#batch-filters select[name=issue]", "exception")
+    expect(page.locator("#match-count")).to_have_text(
+        f"{totals['review'] + totals['staff']} of {len(items)}"
+    )
+    page.click("#reset-filters")
+    print("PASS patient exceptions and mail triage", totals)
+
+
 def review(page):
     submissions = []
 
@@ -125,6 +149,12 @@ def review(page):
     assert letter["recipient"] == "Dr. Sarah MacDonald" and not letter["copy"]
     assert files["flyer.pdf"]["mail"] == "Junk"
     assert files["packet.pdf"]["lookup"] == "Conflicting patient details"
+    check_intake_groups(page, current["items"])
+    mail = open_pdf(page, files["flyer.pdf"])
+    expect(mail.get_by_text("Reasons for mail triage", exact=True)).to_be_visible()
+    expect(mail.get_by_text("Reasons for staff review", exact=True)).to_have_count(0)
+    expect(mail.get_by_text("Suggested inbox comment", exact=True)).to_be_visible()
+    mail.close()
     viewer = open_pdf(page, letter)
     expect(viewer.get_by_text("Patient’s MRP", exact=True)).to_be_visible()
     expect(viewer.get_by_text("Suggested inbox comment", exact=True)).to_have_count(0)
@@ -262,6 +292,11 @@ def compare_results(items, clinic_data, path):
             "copy": ", ".join(names[row["rosterSize"], p] for p in copies),
             "outcome": outcome,
         }
+        if "intakeGroup" in item:
+            group = outcome
+            if outcome == "hold":
+                group = "staff" if actual["mail"] == "Patient" else "mail"
+            visible["intakeGroup"] = group
         if "documentClass" in row:
             visible.update(
                 documentClass=row["documentClass"],
@@ -320,6 +355,7 @@ def full(page, directory, batch_id, timeout, results=None):
     assert any(r["outcome"] == "assign" for r in items)
     if results:
         compare_results(items, clinic_data, results)
+    check_intake_groups(page, items)
     # Several MOAI classes may share a CARLOS type. Both filters must apply.
     by_type = Counter(
         (r["documentClass"], r["type"]) for r in items if r.get("documentClass") and r["type"]

@@ -57,7 +57,8 @@ SPDX-License-Identifier: AGPL-3.0-only
           <span class="pill {% if fields.outcome == 'assign' %}match{% elif fields.outcome != 'unchecked' %}partial{% endif %}">
             {% if fields.outcome == "assign" %}Assign unread
             {% elif fields.outcome == "review" %}Provider + staff review
-            {% elif fields.outcome == "hold" %}Staff review
+            {% elif intake_group == "mail" %}Mail triage
+            {% elif fields.outcome == "hold" %}Patient · staff only
             {% else %}No routing decision{% endif %}
           </span>
         </div>
@@ -70,7 +71,9 @@ SPDX-License-Identifier: AGPL-3.0-only
         {% if fields.outcome == "assign" %}
           <p>The provider would receive an unread copy and intake would close without a comment.</p>
         {% elif fields.outcome == "review" %}
-          <p>The provider would receive an unread copy. Intake would stay open for staff to follow up.</p>
+          <p>The provider would receive an unread copy. Intake would stay open until staff resolve the processing exception.</p>
+        {% elif intake_group == "mail" %}
+          <p>The original would remain in intake for mail sorting. No provider would receive it.</p>
         {% elif fields.outcome == "hold" %}
           <p>The document would stay in intake for staff. No provider would receive it.</p>
         {% endif %}
@@ -92,7 +95,7 @@ SPDX-License-Identifier: AGPL-3.0-only
           {% if fields.addressee %}<dt>Addressee on PDF</dt><dd>{{ fields.addressee }}</dd>{% endif %}
         </dl>
         {% if fields.holds %}
-        <h3>{% if fields.outcome == "unchecked" %}Outstanding checks{% else %}Reasons for staff review{% endif %}</h3>
+        <h3>{% if fields.outcome == "unchecked" %}Outstanding checks{% elif intake_group == "mail" %}Reasons for mail triage{% else %}Reasons for staff review{% endif %}</h3>
         <ul class="reasons">{% for hold in fields.holds %}<li>{{ hold }}</li>{% endfor %}</ul>
         {% endif %}
         {% include 'advisories.html' %}

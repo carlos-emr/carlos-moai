@@ -39,17 +39,19 @@ The bundled read-only directory includes clinics with 15, 25, 40, 60 and 100 fic
 >
 > 28 of 640 ready results reviewed · 25 agreed · 3 flagged · 612 unreviewed &nbsp; · &nbsp; **Next unreviewed**
 
-| PDF | Type | Patient | Simulated proposal | Staff review |
+| PDF | MOAI class | Patient | Simulated proposal | Your feedback |
 | --- | --- | --- | --- | --- |
 | Fax 001.pdf | Imaging | Confirmed | Assign unread to Dr. Roy, copy Dr. Chen | Agree |
 | Fax 002.pdf | Unclassified | Confirmed | Assign unread to the patient’s MRP only | Flagged |
 | Fax 003.pdf | Lab | Conflicting DOB | Retain for staff, no provider delivery | Unreviewed |
-| Fax 004.pdf | Possible junk | Not applicable | Retain for staff | Unreviewed |
+| Fax 004.pdf | Possible junk | Not applicable | Mail triage | Unreviewed |
 | Fax 005.pdf | Consultation | Confirmed | Retain for missing pages, send unread to Dr. Roy for review | Unreviewed |
 
-**Ready** means the analysis is available. A ready proposal can still recommend holding the fax. Show separate totals for proposed assignments, holds with provider review, staff-only holds and documents without a routing decision. Show reasons for incomplete checks. Never count failures or cancellations as holds. A batch finishes only when every selection is ready, failed or cancelled. Summarize outstanding failures and cancellations even when processing has stopped.
+**Ready** means the analysis is available. A ready proposal can still recommend holding the fax. Show separate totals for assignments, patient exceptions with provider delivery, patient exceptions without delivery, mail triage and documents without a routing decision. Show reasons for incomplete checks. Never count failures or cancellations as holds. A batch finishes only when every selection is ready, failed or cancelled. Summarize outstanding failures and cancellations even when processing has stopped.
 
-**Read the proposal and document notes separately.** A provider reviews each unread assignment, including an assignment to the patient’s MRP. **Document notes** can flag an uncertain type, title or service date. **Provider + staff review** means a specific task or safety issue keeps intake open while the provider also receives an unread copy. Agreeing with a proposal only records feedback.
+**Read the proposal and document notes separately.** A provider reviews each unread assignment, including an assignment to the patient’s MRP. **Document notes** can flag an uncertain type, title, service date or possible follow-up. A booking or signature request alone can go straight to the provider. Agreeing with a proposal only records feedback.
+
+**Checks → Patient exceptions** combines **Provider + staff review** and **Patient · staff only**. The first group has a safe provider route while a processing exception keeps intake open. The second group has no proposed delivery. **Mail triage** covers office correspondence, possible junk and unclear mail. The original stays available. A changed revision has **No decision** and receives no comment. The same label applies when a patient fax has no directory check in documents-only mode.
 
 Open a proposal to compare **MOAI class** with the clinic’s [mapped document type](running.md#document-type-mapping). **Checks → Urgent or abnormal** finds explicit attention signals even when patient matching failed. The detail view explains whether a verified delivery would set the CARLOS abnormal flag. The signal alone creates no staff task or intake comment.
 

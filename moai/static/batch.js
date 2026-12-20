@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-only
   const secure = !!window.crypto?.subtle && !!crypto.randomUUID;
   const states = {awaiting:"Awaiting upload", uploading:"Uploading", queued:"Queued",
     processing:"Processing", ready:"Ready", failed:"Failed", cancelled:"Cancelled"};
-  const actions = {assign:"Assign unread", review:"Provider + staff review", hold:"Retain · Staff only", unchecked:"No decision"};
+  const actions = {assign:"Assign unread", review:"Provider + staff review", staff:"Patient · staff only", mail:"Mail triage", unchecked:"No decision"};
   const files = new Map();
   const sending = new Set();
   const filters = [...byId("batch-filters").querySelectorAll("select")];
@@ -436,6 +436,8 @@ SPDX-License-Identifier: AGPL-3.0-only
     return filters.every(field => {
       const value = field.value;
       if (!value) return true;
+      if (field.name === "outcome") return row.intakeGroup === value || row.outcome === value;
+      if (field.name === "issue" && value === "exception") return ["staff", "review"].includes(row.intakeGroup);
       if (field.name === "issue" && value === "attention") return Boolean(row.attention);
       if (field.name === "issue") return value === "missing" ? row.issue : row.mail === "Junk";
       if (field.name === "review" && value === "unreviewed") return row.status === "ready" && !row.review;
@@ -479,7 +481,7 @@ SPDX-License-Identifier: AGPL-3.0-only
     const kind = cell(row.classLabel || row.type || (row.mail === "Junk" ? "Possible junk" : row.mail === "Patient" ? "Unclassified" : row.mail) || "—");
     if (row.classLabel) kind.append(text("small", "CARLOS · " + (row.type || "Unmapped")));
     cell(row.lookup || "—");
-    const proposed = cell(actions[row.outcome] || "—");
+    const proposed = cell(actions[row.intakeGroup] || "—");
     if (row.attention) proposed.append(text("small", row.attention.toUpperCase() +
       (row.markAbnormal ? " · Flag abnormal" : " · No flag sent"), "danger"));
     if (row.recipient) proposed.append(text("small", row.recipient));
@@ -573,8 +575,9 @@ SPDX-License-Identifier: AGPL-3.0-only
     const outcomes = byId("outcomes");
     outcomes.replaceChildren();
     for (const [value, label] of Object.entries(actions)) {
-      const count = rows.filter(r => r.status === "ready" && r.outcome === value).length;
+      const count = rows.filter(r => r.status === "ready" && r.intakeGroup === value).length;
       const metric = text("div", label);
+      metric.dataset.group = value;
       metric.append(text("strong", count));
       outcomes.append(metric);
     }

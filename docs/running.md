@@ -57,7 +57,9 @@ In the mock, the provider reviews the unread assignment. Verified delivery close
 
 Urgent questions and amended reports follow the same provider route. **Checks → Urgent or abnormal** in the batch list shows detected signals, including cases with no safe delivery. Open the PDF to see the wording and whether the mock would set [the document flag](carlos.md#document-attention). Keep the clinic’s urgent-result procedures in place.
 
-A separate office task, missing content or conflicting instructions keeps intake open with one comment. The provider can still receive an unread copy for review when safe. An unresolved CC limits that delivery to the verified addressee. Provider delivery alone never clears the staff task.
+A request for a booking, callback, signature, records or a prescription goes to the clinician. The same applies to a notice that a result will follow. The provider decides on follow-up. MOAI takes no action on the request itself.
+
+Use **Checks → Patient exceptions** to find processing problems. Missing pages, conflicting enclosures or unsafe recipient instructions keep intake open with one comment where safe. A verified provider can still receive an unread copy for review. An unresolved CC limits that delivery to the verified addressee. Delivery alone never clears a processing exception.
 
 If the patient is unconfirmed, the required provider is unavailable or delivery is unsafe, escalate to staff. Do not substitute a clinic-wide covering clinician or office account. Office mail, junk and uncertain packets stay with staff. Preview, shadow and the connected CARLOS pilot do not deliver these items.
 

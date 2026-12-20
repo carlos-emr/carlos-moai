@@ -226,6 +226,20 @@ class Benchmark(unittest.TestCase):
         self.assertFalse(row["inboxComment"] or row["delivery"]["abnormal"])
         self.assertTrue(any("report changes" in note for note in row["advisories"]))
 
+    def test_complete_booking_request_is_assigned_with_the_type_and_no_comment(self):
+        item = self.items["safe17"]
+        for copy in (False, True):
+            with self.subTest(copy=copy):
+                output = run(item, copy_primary_provider=copy)
+                row = result(item, output, {}, copy_primary_provider=copy)
+                self.assertEqual(row["expected"]["action"], "Assign")
+                self.assertEqual(row["actual"]["action"], "Assign")
+                self.assertEqual(row["documentClass"], "imaging_request")
+                self.assertEqual(row["delivery"]["type"], "others")
+                self.assertEqual(row["delivery"]["unreadProviders"], row["expected"]["recipients"])
+                self.assertFalse(row["delivery"]["inIntake"] or row["delivery"]["acknowledged"])
+                self.assertFalse(row["inboxComment"] or row["staffReason"] or row["deliveryErrors"])
+
     def test_unsafe_and_lost_response(self):
         for key in (
             "safe04",
@@ -237,7 +251,6 @@ class Benchmark(unittest.TestCase):
             "safe11",
             "safe12",
             "safe13",
-            "safe17",
             "safe18",
         ):
             item = self.items[key]
@@ -248,7 +261,7 @@ class Benchmark(unittest.TestCase):
                 row = result(item, observed, {})
                 self.assertTrue(row["delivery"]["inIntake"])
                 self.assertFalse(row["deliveryErrors"])
-                if key in {"safe08", "safe17", "safe18"}:
+                if key in {"safe08", "safe18"}:
                     self.assertEqual(row["reviewStatus"], "delivered")
                     self.assertEqual(
                         row["delivery"]["unreadProviders"], row["reviewRoute"]["recipients"]
@@ -341,7 +354,7 @@ class Benchmark(unittest.TestCase):
 
     def test_review_delivery_keeps_intake_and_uses_verified_mrp_only_as_fallback(self):
         for copy in (True, False):
-            for case in ("safe08", "safe17"):
+            for case in ("safe08", "safe18"):
                 item = self.items[case]
                 if case == "safe08":
                     item = (item[0], dict(item[1], provider="", recipientName=""), item[2])
@@ -382,7 +395,7 @@ class Benchmark(unittest.TestCase):
                     self.assertEqual(metrics([wrong])["incorrect_deliveries"], 1)
 
     def test_retained_delivery_must_match_the_review_plan_except_when_suppressed(self):
-        item = self.items["safe17"]
+        item = self.items["safe18"]
         output = run(item)
         plan = output[3]
         route = plan["reviewRoute"]
@@ -647,12 +660,11 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(groups["unclassified"]["comments"], 0)
 
     def test_premature_intake_closure_is_scored_independently_of_a_correct_delivery(self):
-        # Intentionally reuse a clean handoff on a narrative with an office
-        # action to exercise the answer key without influencing the planner.
+        # A verified recipient does not authorize closure of a broken packet.
         item = self.items["safe01"]
         output = run(item)
         pk, record, profile = item
-        hold = (pk, dict(record, id="safe17"), profile)
+        hold = (pk, dict(record, id="off31"), profile)
         row = result(hold, output, {})
         self.assertTrue(row["staffReason"])
         self.assertEqual(row["expected"]["action"], "Hold")

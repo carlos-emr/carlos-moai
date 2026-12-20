@@ -202,6 +202,44 @@ class BatchReview(TestCase):
         self.assertEqual(links["next"], links["skip"])
         self.assertIn("documentClass=referral", links["back"])
 
+    def test_navigation_separates_patient_exceptions_from_mail_and_feedback(self):
+        items = []
+        for position, (outcome, mail) in enumerate(
+            [
+                ("hold", "Office"),
+                ("assign", "Patient"),
+                ("hold", "Patient"),
+                ("hold", "Junk"),
+                ("unchecked", "Patient"),
+            ],
+            2,
+        ):
+            items.append(
+                BatchItem.objects.create(
+                    batch=self.batch,
+                    position=position,
+                    status="ready",
+                    result=dict(self.result, outcome=outcome, mail=mail),
+                )
+            )
+        self.assertEqual(
+            [row["intakeGroup"] for row in batches.rows(self.batch)],
+            ["review", "mail", "assign", "staff", "mail", "unchecked"],
+        )
+        for query, expected in (
+            ("issue=exception", items[2]),
+            ("outcome=staff", items[2]),
+            ("outcome=mail", items[0]),
+            ("outcome=hold", items[0]),
+        ):
+            with self.subTest(query=query):
+                links = self.client.get(self.url + "?" + query).context["links"]
+                self.assertIn(f"{expected.pk}/?{query}", links["next"])
+                self.assertEqual(links["skip"], links["next"])
+        self.assertNotIn(
+            "next", self.client.get(self.url + "?outcome=mail&issue=exception").context["links"]
+        )
+
     def test_lost_reply_stale_tabs_and_explicit_revision(self):
         agreed = self.client.post(self.feedback, self.payload)
         self.assertEqual(agreed.status_code, 200)

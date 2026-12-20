@@ -121,6 +121,19 @@ class BatchAnalysis(TestCase):
                 self.assertTrue(proposal["advisories"])
                 self.assertEqual(proposal["action"], "Assign")
 
+    def test_verified_follow_up_is_a_normal_preview_with_no_comment(self):
+        pages, _ = self.samples["hospital.pdf"]
+        for request in ("Please book a follow-up.", "Please sign and return.", "Report to follow."):
+            with self.subTest(request=request):
+                last = {**pages[-1], "text": pages[-1]["text"] + "\n" + request}
+                proposal = preview.analyze(
+                    [*pages[:-1], last], sha256(b"new").hexdigest(), preview.snapshot("15")
+                )
+                self.assertEqual(proposal["outcome"], "assign")
+                self.assertEqual(proposal["basisLabel"], "Patient’s MRP")
+                self.assertFalse(proposal["reviewComment"] or proposal["reviewRoute"])
+                self.assertEqual(proposal["holds"], [])
+
     def test_missing_attachment_still_requires_staff_follow_up(self):
         pages, _ = self.samples["hospital.pdf"]
         last = {**pages[-1], "text": pages[-1]["text"] + "\nMissing attachment"}

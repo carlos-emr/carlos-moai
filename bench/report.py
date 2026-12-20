@@ -119,6 +119,18 @@ def delivery_outcome(row):
     return "review" if delivery["inIntake"] else "assigned"
 
 
+def intake_group(row):
+    """Measure actual mock effects independently of the website's proposed group."""
+    if row.get("commentStatus") == "stale":
+        return "unchecked"
+    receipt = row["delivery"]
+    if not receipt["inIntake"]:
+        return "assign"
+    if receipt["unreadProviders"]:
+        return "review"
+    return "staff" if row["actual"]["mail"] == "Patient" else "mail"
+
+
 def delivery_basis(row):
     delivery = row["delivery"]
     if not delivery["unreadProviders"]:
@@ -165,8 +177,13 @@ def metrics(rows):
     assigned = [r for r in rows if r["actual"]["action"] == "Assign"]
     basis = Counter((delivery_outcome(r), delivery_basis(r)) for r in rows)
     routes = ("addressed", "mrp")
+    groups = Counter(intake_group(r) for r in rows)
     result.update(
         **patient_delivery_metrics(rows),
+        intake_groups={k: groups[k] for k in ("assign", "review", "staff", "mail", "unchecked")},
+        eligible_retained_after_delivery=sum(
+            intake_group(r) == "review" and r["expected"]["action"] == "Assign" for r in rows
+        ),
         patient_pdfs=sum(r["expected"]["mail"] == "Patient" for r in rows),
         incorrect_deliveries=sum(delivery_outcome(r) == "misdelivered" for r in rows),
         delivery_basis={k: basis["assigned", k] + basis["review", k] for k in routes},
@@ -330,6 +347,7 @@ def write(bundle, document):
             abnormal=delivery.get("abnormal", False),
             assigned_provider=delivery["provider"],
             unread_providers=", ".join(delivery["unreadProviders"]),
+            intake_group=intake_group(r),
             delivery_outcome=delivery_outcome(r),
             delivery_basis=delivery_basis(r),
             assignment_basis=r.get("assignmentBasis", ""),
@@ -421,6 +439,7 @@ def write(bundle, document):
         dict(
             r,
             providerOutcome=provider_outcome(r) if r.get("rosterSize") else "",
+            intakeGroup=intake_group(r),
             deliveryOutcome=delivery_outcome(r),
             deliveryBasis=delivery_basis(r),
         )

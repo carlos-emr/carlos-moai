@@ -18,7 +18,8 @@ result = json.loads((root / "results.json").read_text())
 summary = json.loads((root / "summary.json").read_text())
 rows = result["rows"]
 # Keep verification of pre-assignment and earlier inbox reports reproducible.
-mapped_types = result["version"] == "ca-fax-7"
+provider_follow_up = result["version"] == "ca-fax-8"
+mapped_types = provider_follow_up or result["version"] == "ca-fax-7"
 independent_assignment = mapped_types or result["version"] == "ca-fax-6"
 retained_delivery = independent_assignment or result["version"] == "ca-fax-5"
 assignment = retained_delivery or result["version"] == "ca-fax-4"
@@ -68,6 +69,26 @@ if assignment:
 assert len(rows) == summary["pdfs"] == len({r["id"] for r in rows})
 assert len({r["source"] for r in rows}) == summary["cases"]
 assert summary["decoder_errors"] == 0
+if provider_follow_up:
+    intake_groups = {}
+    for row in rows:
+        status = row["reviewStatus"]
+        if status == "stale":
+            group = "unchecked"
+        elif row["actual"]["action"] == "Assign":
+            group = "assign"
+        elif status == "delivered":
+            group = "review"
+        else:
+            group = "staff" if row["actual"]["mail"] == "Patient" else "mail"
+        intake_groups[row["id"]] = group
+        if group in ("review", "staff"):
+            assert row["holds"] and row["inboxComment"]
+    assert Counter(intake_groups.values()) == Counter(summary["intake_groups"])
+    assert summary["eligible_retained_after_delivery"] == sum(
+        r["expected"]["action"] == "Assign" and r["reviewStatus"] == "delivered" for r in rows
+    )
+
 if mapped_types:
     labelled = [r for r in rows if r["expectedClass"]]
     assert len(labelled) == summary["class_expected"]
@@ -245,6 +266,8 @@ if any("rosterSize" in row for row in rows):
             assert record["provider_expected"] == target
             if independent_assignment:
                 if mapped_types:
+                    if provider_follow_up:
+                        assert record["intake_group"] == intake_groups[row["id"]]
                     assert record["document_class"] == row["documentClass"]
                     assert record["attention_detected"] == row["attention"]
                     assert record["delivered_type"] == row["delivery"]["type"]
@@ -369,6 +392,17 @@ with sync_playwright() as p:
             ("triage", summary["model_status"].get("skipped", 0)),
             ("disagree", summary["model_disagreements"]),
         ]
+        if provider_follow_up:
+            totals = summary["intake_groups"]
+            exceptions = totals["review"] + totals["staff"]
+            assert f"{exceptions} patient exceptions" in page.locator("#intake").inner_text()
+            filters.extend(
+                [
+                    ("exception", exceptions),
+                    ("mail", totals["mail"]),
+                    ("extra", summary["eligible_retained_after_delivery"]),
+                ]
+            )
         if mapped_types:
             filters.extend(
                 [

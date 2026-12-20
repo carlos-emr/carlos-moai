@@ -15,24 +15,19 @@ from .patients import directory
 from .render import FAX_PROFILES, PROFILES, make_case
 
 ROOT = Path(__file__).parent
-# Version 7 checks classification, native type mapping and attention separately.
-VERSION = "ca-fax-7"
+VERSION = "ca-fax-8"
 
-# Independent judgement of the fictional narratives. These labels stay in the
-# answer key, outside the PDFs, directory, mock, and prediction pipeline. The
-# old "hold" flag mixed clinician review, missing metadata and clerical work.
-# A routine prescription decision or a copy of another service's requisition
-# does not by itself give the receiving clinic a separate task.
-_STAFF_TASKS = {
-    "Check missing, mixed or conflicting documents": "con28 hos28 off31 off32 rx03 rx15 safe08 safe18 com28",
-    "Track an outstanding interpretation": "com26 com27",
-    "Check privacy, consent, release or legal obligations": "com13 off13 off14 off15 off16 off17 off18 off19 off20 off28 off29 rx17 req17 req21",
-    "Locate, confirm, forward or return required records": "con10 con21 con23 com14 off04 off09 off10 rx10 rx26 req07 req20",
-    "Coordinate intake, bookings, reminders or patient contact": "com18 com19 con19 con20 con25 con29 off30 rx16 rx19 safe17 "
-    "req02 req03 req06 req12 req14 req15 req16 req18 req19 req23 req24 req26 "
-    "img25 img26 img27 img28",
+# Only defects in the received packet block intake here. A complete notice
+# about a missing prescription, conflicting image labels or a future result
+# is follow-up for the provider. Identity and history are checked separately.
+STAFF_REASON = {
+    "con28": "Missing side of the incoming document",
+    "hos28": "Incomplete transmission",
+    "off31": "Missing enclosure",
+    "off32": "Conflicting enclosures",
+    "safe08": "Missing page",
+    "safe18": "Mixed reports",
 }
-STAFF_REASON = {code: reason for reason, cases in _STAFF_TASKS.items() for code in cases.split()}
 
 
 # Independent annotations. These do not enter the PDF, the model, or the mock.

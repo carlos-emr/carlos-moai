@@ -42,16 +42,22 @@ NARRATIVE = re.compile(
     r"\b(?:fundus photography|discharge|procedure (?:note|record)|operative (?:note|record|report)|endoscop\w*|admission|admitted|emergency department|transport|pharmacy|pharmacie|vaccination|appointment|rendez-vous|booking|insurance|legal|ordonnance|medication review|progress note|transfer of care|rehabilitation)\b"
 )
 CONTROL = re.compile(
-    r"\b(?:partial submission|incomplete transmission|attachment incomplete|enclosure missing|conflicting enclosures|missing attachment|cover sheet only|replacement pending)\b"
+    r"\b(?:partial submission|incomplete (?:transmission|packet|attachment)|"
+    r"(?:attachment|enclosure|page) (?:is )?(?:incomplete|missing)|conflicting enclosures|"
+    r"missing (?:attachment|enclosure|pages?)|cover sheet only|replacement pending|"
+    r"transmission incomplete|page manquante|piece jointe manquante)\b"
 )
 ACTION = re.compile(
     r"\b(?:please (?:confirm|clarify|advise|call|contact|sign|review|complete|respond|return|provide|"
     r"forward|send|accept|indicate|record|document|describe|acknowledge|check|add)|"
     r"signature required|sign and return|subpoena|summons|court order|"
+    r"(?:please |kindly )(?:book|arrange|schedule|reschedule|fax|attach|link|close|notify)|"
+    r"(?:booking|appointment|callback|disclosure) request|(?:call|contact|notify) the patient|"
+    r"consent (?:withdrawn|revoked)|records? release|legal hold|"
     r"action (?:needed|required)|response (?:needed|required|requested)|follow.up (?:requested|required|needed)|"
     r"pending (?:approval|authorization|clarification)|(?:renewal|refill|supply|records?) request|"
-    r"(?:merci de|veuillez) (?:confirmer|preciser|signer|repondre|appeler|verifier|envoyer|faire parvenir)|"
-    r"reponse attendue|a (?:clarifier|preciser|completer)|doit (?:preciser|signer|completer)|"
+    r"(?:merci de|veuillez) (?:confirmer|preciser|signer|repondre|appeler|verifier|envoyer|faire parvenir|contacter|retourner|prendre rendez.vous)|"
+    r"(?:demande|attend) (?:une )?confirmation ecrite|reponse attendue|a (?:clarifier|preciser|completer)|doit (?:preciser|signer|completer)|"
     r"ecart a resoudre|en attente de confirmation|en suspens)\b"
 )
 REVIEW = re.compile(
@@ -60,47 +66,9 @@ REVIEW = re.compile(
     r"withdrawn (?:consent|permission)|consent withdrawn|post.fall|did not attend|"
     r"awaiting (?:confirmation|response|instructions)|unable to (?:verify|confirm))\b"
 )
-# Clinical questions and requests to the clinician can travel in their inbox.
-# Look separately for explicit work for office staff, including on a cover page.
-OFFICE_ACTION = re.compile(
-    r"\b(?:"
-    r"awaiting a corrected site|booking form|(?:office|clinic|clerical|staff|reception|front desk|administrative) (?:action|task|follow.up|response)(?: required)?|"
-    r"(?<!will )(?<!reason for )(?:phone|call|contact|notify|reach) (?:the |this )?(?:patient|family|client|parent|guardian)|"
-    r"(?:please |kindly )(?:call|contact|fax|send|forward|return|attach|book|schedule|reschedule|arrange|retrieve|resend|acknowledge|sign)|"
-    r"(?:please |kindly )(?:check|confirm|verify|update|provide|complete|advise)\b.{0,65}"
-    r"\b(?:attendance|booking|appointment|schedule|contact information|address|travel|records?|notes?|forms?|copies|the office)|"
-    r"(?<!no )(?<!no current )(?:booking|appointment|attendance) (?:verification|request|needed|required)|"
-    r"unable to (?:contact|reach)|return (?:the |a )?(?:booking confirmation|signed|completed)|"
-    # Documentation, permissions and requests for release.
-    r"(?:signature|signed copy) (?:required|missing|requested)|sign and return|"
-    r"(?:missing|requires?)\b.{0,65}\b(?:signature|signed copy|documents?|information)|"
-    r"records? (?:request\w*|release)|request (?:for )?(?:copies|records|chart excerpts)|"
-    r"(?:release|disclosure) (?:instructions|authorization|request)|(?:withdrawn|incomplete|missing) consent|"
-    r"consent (?:withdrawn|revoked|incomplete)|subpoena|summons|court order|witness attendance|"
-    r"preservation (?:notice|of)|legal hold|notice of (?:possible )?proceedings|"
-    # French-language office instructions.
-    r"(?:merci de|veuillez) (?:signer|appeler|envoyer|faire parvenir|transmettre|contacter|retourner|prendre rendez.vous)|"
-    r"(?:veuillez|merci de) (?:verifier|confirmer)\b.{0,70}\b(?:rendez.vous|plage|personne|coordonnees)|"
-    r"citation a comparaitre|tribunal|consentement (?:incomplet|retire)|rectification demandee|"
-    r"(?:demande|attend) (?:une )?confirmation ecrite|confirmation of (?:the )?(?:\w+ )?attendance|"
-    # Intake, outstanding paperwork and scheduling.
-    r"verification pending|(?:prior |existing )?record (?:was |has been )?(?:transferred|requested)|"
-    r"(?:please |kindly )(?:link|close|register|verify|indicate|update)\b.{0,80}"
-    r"\b(?:series|admission|order|booking|record|exchange|scheduling|address|copies)|"
-    r"(?:more |additional |further )?(?:information|documentation|records?|details) (?:needed|requested|missing)|"
-    r"(?:authorization|approval|authority|application|request) status (?:enquiry|unknown)|"
-    r"whether (?:a |the )?request has been submitted|(?:outstanding|missing) (?:authority|proof|documentation)|"
-    r"probate|estate trustee|awaiting signature|registration hold|"
-    r"(?:please |kindly )(?:provide|confirm)\b.{0,80}\b(?:accession|support person|booking|appointment)|"
-    r"support person\b.{0,65}\bappointment|(?:complete|sign)\b.{0,50}\band return|"
-    # A two-column scan can interleave lines between a visit and its request.
-    r"(?:appointment|home visit) (?:is\b.{0,80}\b)?requested|(?:before|prior to) (?:booking|scheduling)|"
-    r"(?:scheduling|booking) (?:requested|needed|pending)|(?:booking|referral) task|"
-    r"(?:confirmer la plage|demande de rendez.vous|(?:merci de |veuillez )?verifier\b.{0,65}horaire)"
-    r")\b"
-)
-CLINICAL_REQUEST = "Clinical request or follow-up for the provider"
-STAFF_REQUEST = "Check for a request or issue needing staff action"
+# A request describes follow-up for the clinician reviewing the original.
+# It cannot authorize the requested action or create a separate office task.
+CLINICAL_REQUEST = "Possible follow-up for the provider"
 LAB_TABLE = re.compile(r"\b(?:result\w*|units?|unite\w*|molecular findings)\b")
 INTERVAL = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:[-–—]|to|a)\s*\d+(?:[.,]\d+)?\b")
 MEASURED = re.compile(
@@ -277,11 +245,9 @@ def resolve(pages, categories, analysis):
         skills.mentions(whole, mail.fold(t)) for t in skills.REQUESTS
     )
     titles = [heading(t) if not inference.cover(t) else "" for t in bodies]
-    # Covers are excluded from classification, but can contain requests for staff.
+    # Requests anywhere in the packet, including the cover, are advisory.
     continuous = " ".join(whole.split())
-    if OFFICE_ACTION.search(continuous):
-        facts["holds"].append(STAFF_REQUEST)
-    elif ACTION.search(continuous) or any(
+    if ACTION.search(continuous) or any(
         re.search(r"\b(?:request|referral|requisition|enquiry|demande)\b", mail.fold(t))
         for t in titles
     ):
@@ -312,7 +278,7 @@ def resolve(pages, categories, analysis):
     if all_types and later_report:
         facts["mixedReports"] = True
         facts["holds"].append("Check additional pages for another document")
-    if conflict or CONTROL.search(whole):
+    if conflict or CONTROL.search(continuous):
         facts["holds"].append("Conflicting reports or incomplete enclosures")
         choice = ""
     elif request:
@@ -359,10 +325,13 @@ def resolve(pages, categories, analysis):
                 facts["holds"].append("Classifier and document heading disagree")
     if not any(has_body(t) for t in bodies if not inference.cover(t)):
         facts["holds"].append("Check for missing document content")
-    if all_types - strong or any(
-        REQUEST.search(mail.fold(t))
-        for i, t in enumerate(bodies, 1)
-        if i not in focus and not inference.cover(t)
+    if len(bodies) > 1 and (
+        all_types - strong
+        or any(
+            REQUEST.search(mail.fold(t))
+            for i, t in enumerate(bodies, 1)
+            if i not in focus and not inference.cover(t)
+        )
     ):
         facts["holds"].append("Check additional pages for another document")
     spec = categories.get(choice, {})

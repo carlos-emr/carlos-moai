@@ -219,7 +219,7 @@ class ProviderReview(SimpleTestCase):
         self.assertEqual(unresolved["action"], "Hold")
         self.assertEqual(unresolved["reviewRoute"]["recipients"], ["82"])
 
-    def test_staff_escalation_survives_mrp_fallback_and_uncertain_metadata(self):
+    def test_only_processing_exceptions_survive_mrp_fallback_and_uncertain_metadata(self):
         client = directory()
         client.provider_directory.return_value = ROSTER, "102"
         report = REPORT.replace("Copy to D1", "To: É. Roy").replace("2026-04-15", "---")
@@ -227,18 +227,22 @@ class ProviderReview(SimpleTestCase):
         self.assertTrue(urgent["markAbnormal"])
         self.assertEqual((urgent["action"], urgent["recipients"]), ("Assign", ["102"]))
         self.assertFalse(review_comment(urgent))
-        for issue, expected in (
-            ("Please call the patient.", "staff action"),
-            ("Missing attachment", "attachments"),
-        ):
-            with self.subTest(issue=issue):
-                plan = analyze(packet(report + "\n" + issue), client=client)
-                self.assertEqual(plan["action"], "Hold")
+        for request in ("Please call the patient.", "Results pending", "Please sign and return."):
+            with self.subTest(request=request):
+                plan = analyze(packet(report + "\n" + request), client=client)
+                self.assertEqual((plan["action"], plan["recipients"]), ("Assign", ["102"]))
                 self.assertIn("Confirm the observation date", plan["advisories"])
-                self.assertEqual(
-                    plan["reviewRoute"], {"basis": "mrp", "provider": "102", "recipients": ["102"]}
-                )
-                self.assertIn(expected, review_comment(plan))
+                self.assertFalse(review_comment(plan))
+                self.assertNotIn("reviewRoute", plan)
+        held = analyze(
+            packet(report + "\nPlease call the patient.\nMissing attachment"), client=client
+        )
+        self.assertEqual(held["action"], "Hold")
+        self.assertIn("Confirm the observation date", held["advisories"])
+        self.assertEqual(
+            held["reviewRoute"], {"basis": "mrp", "provider": "102", "recipients": ["102"]}
+        )
+        self.assertIn("attachments", review_comment(held))
 
     def test_inactive_direct_provider_or_required_copy_blocks_completion(self):
         client = directory()
@@ -260,7 +264,7 @@ class ProviderReview(SimpleTestCase):
         letter = REPORT.replace("D1", "Dr. Kate Patel")
         for held in [
             letter + "\nCritical result\nMissing attachment",
-            letter + "\nPlease call the patient.",
+            letter + "\nPlease call the patient.\nPage missing.",
             letter + "\nAttachment incomplete.",
         ]:
             result = analyze(packet(held), client=client)

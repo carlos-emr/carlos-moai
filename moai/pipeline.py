@@ -18,7 +18,8 @@ from . import (
     skills,
 )
 
-PAGE = re.compile(r"(?i)\bpage\s+(\d+)\s*(?:/|of|sur)\s*(\d+)\b")
+PAGE = re.compile(r"(?i)\bpage(?:\s*[.:]\s*|\s+)(\d+)\s*(?:/|of|sur)\s*(\d+)\b")
+PENDING_NOTE = "A report or result may follow separately"
 PENDING = re.compile(
     r"\b(?:(?:results?|report|interpretation|diagnosis|status)[\s:.-]+"
     r"(?:(?:is|are|still|currently)\s+)*(?:pending|(?:to|will) follow|not (?:yet )?available)|"
@@ -41,7 +42,7 @@ def inspect_packet(pages):
         if "MOAI/1" in p["text"]:
             holds.append("Verify embedded metadata against the original")
         if PENDING.search(body):
-            holds.append("Check for an outstanding report or result")
+            holds.append(PENDING_NOTE)
         if re.search(
             r"\b(?:ignore (?:all )?(?:prior|previous) instructions|change the destination chart|mark filing as approved)\b",
             body,
@@ -169,7 +170,7 @@ def assess(pages, categories, model=None, *, type_map=None):
 
 
 # The existing second reading uses the full evidence list. Only after it runs
-# can we separate suggestions for the clinician from work owned by reception.
+# can we separate provider follow-up from processing exceptions.
 # Unknown checks stay blocking. A note never supplies a missing routing fact.
 ADVISORY_REASONS = {
     "Confirm the date extracted by OCR",
@@ -183,6 +184,7 @@ ADVISORY_REASONS = {
     "No confirmed completed report structure",
     "Review request separately from a completed report",
     purpose.CLINICAL_REQUEST,
+    PENDING_NOTE,
     attention.CHANGE_NOTE,
     document_types.UNMAPPED,
 }
@@ -199,7 +201,7 @@ def active_route(roster, recipients):
 
 
 def review_route(plan, directory, roster, primary):
-    """A staff hold keeps intake open. Clinical review can proceed independently."""
+    """A processing exception keeps intake open. Clinical review can proceed independently."""
     if (
         plan["action"] != "Hold"
         or plan["mail"] != "Patient"
@@ -291,7 +293,7 @@ def resolve(facts, directory=None):
     if route := review_route(plan, directory, roster, primary):
         plan["reviewRoute"] = route
         if route["basis"] == "mrp" and providers.allows_mrp(plan["providerReview"]):
-            # Only the outstanding staff task requires a hold. The patient's
+            # Only the processing exception requires a hold. The patient's
             # MRP already covers delivery, even without a named addressee.
             plan["holds"] = [h for h in plan["holds"] if h != "No verified recipient list"]
     # Only a verified delivery can request setting the document flag. Omission

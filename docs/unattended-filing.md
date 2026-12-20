@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 **Automatic mode sends an eligible document to the provider’s inbox for review.** The clinic authorizes a profile in advance. MOAI verifies the patient, assigns the original unread to the approved recipients and creates an office check locally. Assignment makes no change to the patient’s chart. Clinical review and acknowledgement remain with the care team. The office check cannot sign a result or mark a provider's inbox item read.
 
-All nine CARLOS patient types and enabled clinic types can qualify. A routine clinical question goes to the verified clinician, even if the document type or observation date is uncertain. A separate signature and return requirement keeps intake open for staff. A completed transfer receives no comment.
+All nine CARLOS patient types and enabled clinic types can qualify. A routine clinical question goes to the verified clinician, even if the document type or observation date is uncertain. The receiving clinician handles requests for signatures, returns, records, bookings and other follow-up. A completed transfer receives no comment.
 
 The mock exercises this policy and the website previews it. The trusted simulator keeps its fixture, approval and complete metadata checks. Only the mock exercises provider delivery while retaining the original in intake. Live CARLOS access remains read-only.
 
@@ -46,7 +46,7 @@ The clinic decides how much evidence to review. MOAI imposes no minimum document
 | Source | Stable item and revision, intact original, one eligible membership, known ownership and disposition. No conflicting claim, refile, suspected duplicate or unresolved effect. | Hold and investigate the item history |
 | Packet | Complete readable pages, one patient and one coherent document, no contradictory text or conflicting destinations | Quarantine unsafe files or request manual review |
 | Patient | `confirmed` under PAT-01–03, one active chart, sufficient exact identifiers, all supplied identifiers consistent and no competing record | Hold for identity review |
-| Staff work | No outstanding administrative action, missing content or unresolved safety issue | Retain intake with the specific task and check provider delivery separately |
+| Processing | All required checks completed successfully, with no missing content or unresolved safety issue | Retain intake with the specific exception and check provider delivery separately |
 | Routing | A verified addressee with at most one authorized copy, or only the patient’s verified MRP under the [fallback rules](running.md#provider-copies). Preserve existing routes. | Retain intake and check the clinical review route separately |
 | Execution | Current profile authorization, active grant, healthy storage and audit, valid lease, any clinic-selected limits and all required adapter guarantees | Prevent dispatch and show the reason |
 | Native commit | Atomic population check, stable source and chart facts, active mappings, permission, conditional write, replay protection and verifiable result | Review a proven refusal or reconcile an uncertain effect |
