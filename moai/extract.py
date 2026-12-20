@@ -62,6 +62,7 @@ def main():
         source = "Text"
         checks = []
         panel = {}
+        fax = {}
         if sum(c.isalpha() for c in text) < 30:
             from tesserocr import PyTessBaseAPI
 
@@ -74,6 +75,7 @@ def main():
                 # -I removes the script directory. Only allow the packaged sibling module.
                 if str(Path(__file__).resolve().parent) not in sys.path:
                     sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import fax_checks
                 import region_ocr
 
                 scan = region_ocr.straighten(image)
@@ -84,6 +86,8 @@ def main():
                 panel = region_ocr.patient_readings(api, scan, directory, models)
             source = "OCR"
         text = "\n".join(row.strip() for row in text.splitlines() if row.strip())
+        if models and source == "OCR":
+            fax = region_ocr.fax_evidence(api, scan, models, fax_checks.requested(text, index))
         total += len(text) + sum(map(len, panel.get("readings", ())))
         if total > 500000 or len(text) > MAX_TEXT:
             raise ValueError("length")
@@ -98,7 +102,7 @@ def main():
                 output.write_bytes(encoded.getbuffer())
         else:
             image.convert("RGB").save(output, quality=88)
-        result.append(dict(text=text, method=source, regions=checks))
+        result.append(dict(text=text, method=source, regions=checks, **fax))
         if panel:
             result[-1]["patientPanel"] = panel
     if not result:

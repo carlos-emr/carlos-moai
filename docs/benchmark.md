@@ -77,39 +77,45 @@ The browser check compares the PDF digests, proposed actions, patient confirmati
 
 ### Website trial results
 
-**628 of 930 faxes would close intake with an unread provider assignment**, up from 451. An additional 26 would reach a provider while staff resolve a processing exception. Across both runs the same 654 of 732 patient faxes reached the same providers with the same 422 extra copies. All previous completed assignments stayed complete.
+**637 of 930 faxes would close intake with an unread provider assignment**, up from 628. All nine previously eligible faxes held for uncertain page numbers or recipients now close. Every previous assignment stayed complete. The same 654 of 732 patient faxes reached a provider.
 
-| Proposed outcome | Previous policy | Current policy |
+| Proposed outcome | Before the OCR update | With the OCR update |
 | --- | ---: | ---: |
-| Assign unread and close intake without a comment | 451 | 628 |
-| Patient exception with unread provider delivery | 203 | 26 |
+| Assign unread and close intake without a comment | 628 | 637 |
+| Patient exception with unread provider delivery | 26 | 17 |
 | Patient exception without delivery | 75 | 75 |
 | Mail triage | 198 | 198 |
 | No decision because the submission changed | 3 | 3 |
 | **Total** | **930** | **930** |
 
-The previous dashboard grouped 75 patient exceptions and 198 mail items as 273 staff-only holds. The table separates them in both runs. This comparison pairs the same PDFs by digest across two versions of the answer key.
+Both runs used the same `ca-fax-8` answer key, PDFs, patient directories and rosters. MOAI completed **637 of 684 eligible assignments (93.1%)**. All 47 eligible faxes still open lacked a confirmed patient. The benchmark filter **Eligible but retained after delivery** returned zero results.
 
-Of the **177 additional assignments**, 167 had been held for possible office work and four for a pending result. Three more had punctuation beside a readable page number. In the remaining three, a weak heading on a single-page fax had suggested an additional document.
+#### Which scans changed
+
+Select **Page and recipient OCR checks** in the benchmark to inspect the 11 faxes that used [additional image evidence](document-processing.md#fax-page-and-recipient-checks). The report and CSV identify the pages. The website links the evidence to the original page.
+
+| Additional evidence | Faxes | Effect |
+| --- | ---: | --- |
+| Page number and total recovered from the fax header | 6 | Closed intake. The original OCR had missed or misread a stamp. |
+| Single C in an A/B/C table mistaken for a copy instruction | 4 | Restored four verified addressees. Two faxes closed. Two had conflicting enclosures and stayed open. |
+| Repeated name split differently across pages | 1 | Closed intake with the verified MRP alone. The printed name had no exact roster match. |
+
+The four table cases previously went only to the MRP. The named provider now receives the original and the MRP receives a copy. Extra copies rose from 422 to 426. The remaining 926 faxes kept the same recipients. The update changed no patient match, document class, native type, date or abnormal flag.
 
 #### Why intake stayed open
 
-**Patient exceptions** selects 101 faxes in the website and the benchmark. The provider can deal with a booking, signature, prescription question, records request or pending report from the original document. These requests alone no longer keep intake open.
+**Patient exceptions** selects 92 faxes. A provider can still receive an unread item while staff resolve a packet defect.
 
 | Reason | With provider delivery | Without delivery |
 | --- | ---: | ---: |
 | Missing, incomplete or conflicting enclosures | 11 | 0 |
 | Missing page or mixed reports | 6 | 0 |
-| Unreadable page sequence | 6 | 0 |
-| Apparent recipient conflict | 3 | 0 |
 | Patient unconfirmed | 0 | 72 |
 | Duplicate | 0 | 3 |
 
-Each row counts a fax once. An unconfirmed patient takes precedence over a packet defect. Of the 72 faxes without a confirmed patient, 24 deliberately lack a unique, active match. Of the 26 delivered exceptions, **17** had a packet defect in the answer key. The other **nine** had uncertain page numbering or recipient text after OCR. Use **Eligible but retained after delivery** in the benchmark to inspect these nine PDFs.
+Each row counts a fax once. All **18** scans with known packet defects stayed open. One also lacked a verified patient and appears under **Patient unconfirmed**. Of the 72 faxes without a confirmed patient, 24 deliberately lack a unique, active match.
 
-The updated key permits 684 assignments, up from 516. MOAI completed **628 of 684 (91.8%)**. Of the 56 eligible faxes still open, 47 lacked a confirmed patient and nine had the scan issues above. No fax with a required hold closed intake.
-
-**Mail triage** covers 99 pieces of office correspondence and 99 junk faxes. MOAI marked 81 as office mail, 68 as possible junk and 49 as uncertain. All 68 junk flags were correct. The mock recorded one comment for each of the 101 patient exceptions and 198 mail items. Completed assignments and changed submissions received none.
+**Mail triage** covers 99 pieces of office correspondence and 99 junk faxes. MOAI marked 81 as office mail, 68 as possible junk and 49 as uncertain. All 68 junk flags were correct. The mock recorded one comment for each of the 92 patient exceptions and 198 mail items. Completed assignments and changed submissions received none.
 
 #### MOAI classes and CARLOS types
 
@@ -127,7 +133,7 @@ An earlier comparison identified **91 unclassified faxes** that reached a provid
 | Clinical photograph | 1 | `photo` |
 | Unclassified mixed reports | 2 | None |
 
-All 91 still have a provider destination. Under the current policy 76 would close intake. Thirteen have a packet defect and two have uncertain page numbers.
+All 91 still have a provider destination. With the page numbers recovered on two scans, 78 would close intake. The 13 with packet defects remain open.
 
 Across the full set, **292 PDFs** retained a more specific MOAI class while mapping to `others`. Filter **MOAI class** and **CARLOS type** separately on the website. The benchmark dashboard also offers a class filter. The CSV records the class, proposed category and delivered native type separately. A [clinic mapping](running.md#document-type-mapping) can change the target for future batches.
 
@@ -142,16 +148,20 @@ A clinical question, priority wording or report amendment alone follows the prov
 #### Accuracy and limits
 
 - The mock confirmed **659 of 708** expected patients, with zero incorrect patient selections. The scorer found no unauthorized recipients, premature intake closures, chart writes or acknowledgements under this policy.
-- Of 654 provider handoffs, 422 went to a verified addressee and 232 to the patient’s MRP alone. In **76** MRP cases the key named a different addressee. Of those, 69 completed intake and seven also went to staff. See **MRP instead of named addressee** in the benchmark dashboard.
-- Of 628 completed assignments, 407 had document notes. **48** differed from the answer key on metadata. The type alone differed on 38, the date alone on nine and both on one. For example, MOAI labelled a notice about uploaded incision photographs (`com26-001-standard-fax`) as radiology. The key expected `photo`. Use **Assigned with type or date differences** to inspect these cases.
+- Of 654 provider handoffs, 426 went to a verified addressee and 228 to the patient’s MRP alone. In **72** MRP cases the key named a different addressee. Of those, 70 completed intake and two also went to staff. See **MRP instead of named addressee** in the benchmark dashboard.
+- Of 637 completed assignments, 414 had document notes. **49** differed from the answer key on metadata. The type alone differed on 38, the date alone on ten and both on one. For example, MOAI labelled a notice about uploaded incision photographs (`com26-001-standard-fax`) as radiology. The key expected `photo`. Use **Assigned with type or date differences** to inspect these cases.
 
 #### Verification
 
 Chromium submitted all **930 PDFs** through the website with mixed mock clinics. The workers ran fresh OCR on **1,101 image-only pages**. All previews finished without a failed attempt. The authenticated viewer returned every page. A separate check verified the stored originals and rendered page digests.
 
-The offline benchmark (`ca-fax-8`, revision `5931200352bf`) reran E5 and the mock adapter with earlier OCR matched to the same PDF digests. The website results matched that run, including patient, date, class, native type, attention signal, flag, provider, copies, intake decision, document notes and comment. The website produced no clinical work item, filing, simulator effect or shadow observation.
+The offline comparison (`ca-fax-8`, revision `1779be1b2104`) reran E5 and the mock adapter on the same PDF digests. It reused prior OCR where the decoder requested no new region and decoded the 119 PDFs with candidate regions again. The fresh website run matched the benchmark on patient, date, class, type, signal, flag, recipients, intake decision, evidence from the new checks, document notes and comment. No clinical work item, filing, simulator effect or shadow observation was created by the preview.
 
-Separate browser trials covered many-to-one mappings, an explicit opt-out, frozen previews, review, interrupted transfers, changed bytes, single and bulk cancellation and read-only archives. In an earlier interruption test, cancellation during OCR stopped 803 unfinished files and preserved 127 completed previews and their reviews.
+The [paired scan tests](../bench/test_fax_checks.py) render each of the nine affected faxes again with one deliberate change. Six indicate an absent sheet, two contain a genuine two-letter CC marker and one names a different clinician on the next page. The tests require the local enhanced OCR weights.
+
+We also submitted the nine pairs through the website using the corresponding mock clinic for each pair. All nine intact faxes closed intake. All nine altered faxes stayed open for the relevant reason. Eight still had a safe provider route. One also lacked a confirmed patient. The altered scans are outside the scored 930.
+
+A separate website cancellation stopped 688 unfinished files and preserved 242 completed previews. The comparison above uses a new batch processed to completion.
 
 The comparison uses 310 fictional narratives rendered three ways. Agreement between runs measures reproducibility. It does not establish clinical accuracy or authorize live assignments.
 

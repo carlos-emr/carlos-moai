@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 CARLOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Optional CPU OCR for labelled dates and patient panels detected by Tesseract."""
+"""Bounded local rereads of dates, patient panels, fax stamps and routing fields."""
 
 import hashlib
 import re
@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 import yaml
-from PIL import Image
+from PIL import Image, ImageOps
 from tesserocr import PSM, RIL, PyTessBaseAPI
 
 cv2.setNumThreads(1)
@@ -230,3 +230,150 @@ def corroborate(api, image, root, *, panel=False):
         if len(regions) >= 12 or not it.Next(RIL.WORD):
             break
     return regions
+
+
+def _header(image, root):
+    """Read a compact corner stamp, discarding isolated specks and horizontal rules."""
+    width, height = image.size
+    corner = image.crop((width * 3 // 4, 0, width, height // 20)).convert("L")
+    if not (80 <= corner.width <= 800 and 18 <= corner.height <= 180):
+        return {}
+    pixels = np.asarray(corner)
+    # Try light and dark strokes. A different numeric reading is never a vote.
+    counts = set()
+    for threshold in (165, 110):
+        ink = (pixels < threshold).astype("uint8")
+        rule = np.ones((1, max(22, corner.width // 10)), "uint8")
+        ink[cv2.morphologyEx(ink, cv2.MORPH_OPEN, rule) > 0] = 0
+        _, parts, stats, _ = cv2.connectedComponentsWithStats(ink)
+        noise = (stats[:, 4] < 7) | (stats[:, 3] < 3) | (stats[:, 2] > 45) | (stats[:, 3] > 40)
+        noise[0] = True
+        cleaned = pixels.copy()
+        cleaned[noise[parts]] = 255
+        bounds = Image.fromarray((cleaned < 170).astype("uint8")).getbbox()
+        if not bounds:
+            continue
+        x, y, right, bottom = bounds
+        if not 3 * (bottom - y) < right - x < 12 * (bottom - y):
+            continue
+        region = (
+            Image.fromarray(cleaned)
+            .crop(
+                (
+                    max(0, x - 6),
+                    max(0, y - 6),
+                    min(right + 6, corner.width),
+                    min(bottom + 6, corner.height),
+                )
+            )
+            .convert("RGB")
+        )
+        reads = {name: read_crop(region, name, root) for name in ("paddle", "doctr")}
+        for text in reads.values():
+            counts.update((int(i), int(n)) for i, n in re.findall(r"(\d+)/(\d+)", text))
+        if len(counts) > 1:
+            return {}
+        if all(s.casefold().startswith("page") for s in reads.values()):
+            return reads
+    return {}
+
+
+def _table_mark(words, image, root):
+    """A single glyph in an aligned A/B/C column can look like a second CC."""
+    if len(words) != 3 or [w[0] for w in words[:2]] != ["A", "B"]:
+        return ""
+    (_, a, u, ar, _), (_, b, v, br, _), (_, x, y, right, bottom) = words
+    size = max(ar - a, br - b)
+    if not (0 < size <= 90 and 0 < right - x <= 2 * size and 0 < bottom - y <= 3 * size):
+        return ""
+    if not (
+        u < v < y
+        and abs(x - a) <= size / 2
+        and abs(x - b) <= size / 2
+        and abs((y - v) - (v - u)) <= size
+    ):
+        return ""
+    glyph = image.crop((x, y, right, bottom)).convert("L")
+    ink = (np.asarray(glyph) < 175).astype("uint8")
+    count, _, stats, _ = cv2.connectedComponentsWithStats(ink)
+    if count < 2:
+        return ""
+    tight = Image.fromarray(255 - ink * 255).crop(Image.fromarray(ink).getbbox())
+    crop = ImageOps.expand(tight, 2, 255).convert("RGB")
+    mark = read_crop(crop, "paddle", root).casefold()
+    # Connected component zero is the background. Only a single narrow
+    # glyph can clear a possible CC. Two glyphs can raise a new concern.
+    if count == 2 and stats[1, 2] <= size * 1.25 and mark == "c":
+        return "C"
+    if count > 2 and (mark == "cc" or read_crop(crop, "doctr", root).casefold() == "cc"):
+        return "CC"
+    return ""
+
+
+def _dropout(crop):
+    """A missing scan line crosses the entire number, possibly at a slight skew."""
+    ink = np.asarray(crop.convert("L")) < 165
+    h, w = ink.shape
+    if not (8 <= h <= 60 and h < w <= 300):
+        return False
+    for slope in range(-(h // 4), h // 4 + 1):
+        offsets = np.rint(np.linspace(0, slope, w)).astype(int)
+        rows = np.arange(2 - offsets.min(), h - 2 - offsets.max())
+        if (~ink[rows[:, None] + offsets, np.arange(w)].any(axis=1)).any():
+            return True
+    return False
+
+
+def fax_evidence(api, image, root, requested):
+    """Bind optional rereads to their original words. Preserve all first-pass text."""
+    stamp, candidate, table = requested
+    result = {}
+    header = _header(image, root) if stamp else {}
+    if header:
+        result["faxHeader"] = header
+    if not (candidate or table or header):
+        return result
+    it = api.GetIterator()
+    if it is None:
+        return result
+    starts = []
+    name = None
+    for _ in range(4000):
+        first = it.IsAtBeginningOf(RIL.TEXTLINE)
+        if not it.Empty(RIL.WORD):
+            word = it.GetUTF8Text(RIL.WORD).strip()
+            x, y, right, bottom = it.BoundingBox(RIL.WORD)
+            if first:
+                line = it.GetUTF8Text(RIL.TEXTLINE).strip()
+                name = candidate if candidate and line.endswith(candidate[0]) else None
+                if table:
+                    starts = [*starts[-2:], (word, x, y, right, bottom)]
+                    if line == table[1] and word == line.split()[0]:
+                        mark = _table_mark(starts, image, root)
+                        if mark == "C" and word == "Cc":
+                            result["tableLabel"] = line
+                        elif mark == "CC" and word != "Cc":
+                            result["possibleCopy"] = True
+            digits = (
+                header
+                and x >= image.width * 3 // 4
+                and bottom <= image.height // 20
+                and re.fullmatch(r"\d\d/\d\d", word)
+            )
+            if (
+                (digits or (name and word == name[2] and len(word) <= 32))
+                and 4 < bottom - y <= 90
+                and 3 < right - x <= 400
+            ):
+                m = max(2, round((bottom - y) * 0.14))
+                crop = image.crop((x - m, y - m, right + m, bottom + m)).convert("RGB")
+                reads = [read_crop(crop, engine, root) for engine in ("paddle", "doctr")]
+                if digits:
+                    dropout = _dropout(image.crop((x, y, right, bottom)))
+                    header.update(raw=word, dropout=dropout, digits=reads)
+                else:
+                    result["copyName"] = dict(original=name[1], readings=reads)
+                    name = None
+        if not it.Next(RIL.WORD):
+            break
+    return result

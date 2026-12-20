@@ -9,6 +9,7 @@ from . import (
     attention,
     dates,
     document_types,
+    fax_checks,
     identity,
     inference,
     mail,
@@ -18,7 +19,7 @@ from . import (
     skills,
 )
 
-PAGE = re.compile(r"(?i)\bpage(?:\s*[.:]\s*|\s+)(\d+)\s*(?:/|of|sur)\s*(\d+)\b")
+PAGE = fax_checks.PAGE
 PENDING_NOTE = "A report or result may follow separately"
 PENDING = re.compile(
     r"\b(?:(?:results?|report|interpretation|diagnosis|status)[\s:.-]+"
@@ -30,13 +31,23 @@ PENDING = re.compile(
 )
 
 
-def inspect_packet(pages):
+def inspect_packet(pages, checks=None):
     holds = []
     for index, p in enumerate(pages, 1):
         body = mail.fold(p["text"])
         numbers = [(int(n), int(total)) for n, total in PAGE.findall(body)]
         if numbers != [(index, len(pages))]:
-            holds.append("Missing or unreadable page sequence")
+            if not fax_checks.reread_sequence(p, index, len(pages)):
+                holds.append("Missing or unreadable page sequence")
+            elif checks is not None:
+                checks.append(
+                    dict(
+                        page=index,
+                        field="Page sequence",
+                        text=p["faxHeader"]["paddle"],
+                        method="PaddleOCR and docTR header check",
+                    )
+                )
         if not PAGE.sub("", body).strip():
             holds.append("Blank or unreadable page")
         if "MOAI/1" in p["text"]:
@@ -92,7 +103,8 @@ def date_checks(facts, pages):
 
 def assess(pages, categories, model=None, *, type_map=None):
     """Extract evidence without consulting an EMR, answer key or filing policy."""
-    holds = inspect_packet(pages)
+    checks = []
+    holds = inspect_packet(pages, checks)
     signal_kind, marker, changed = attention.detect(pages)
     route, signal = mail.triage(pages)
     if "Blank or unreadable page" in holds:
@@ -152,7 +164,8 @@ def assess(pages, categories, model=None, *, type_map=None):
             dict(page=page, field="Attention", text=phrase, method=pages[page - 1]["method"])
         )
     identity.extract(pages, facts, inference.cover)
-    facts["providerMentions"] = providers.extract(pages, inference.cover)
+    facts["providerMentions"] = providers.extract(pages, inference.cover, checks)
+    facts["evidence"].extend(checks)
     if not providers.has_destination(facts["providerMentions"]):
         facts["holds"].append("Confirm the intended recipient")
     date_checks(facts, pages)
@@ -254,6 +267,17 @@ def resolve(facts, directory=None):
             facts["holds"].append("Confirm chart uniqueness with authorized staff")
     if facts["mail"] == "Patient":
         review = facts["providerReview"] = providers.review(mentions, roster)
+        if review.get("repeatedCopy"):
+            for field in mentions:
+                if field["role"] == "copy":
+                    facts["evidence"].append(
+                        dict(
+                            page=field["page"],
+                            field="Repeated addressee",
+                            text="Same printed name, no exact roster match",
+                            method="PaddleOCR and docTR word check",
+                        )
+                    )
         if recipient := review["selected"]:
             # One explicit copy takes precedence over the default responsible provider.
             # An explicit repeat of the destination never adds a third person.

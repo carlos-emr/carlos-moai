@@ -90,6 +90,7 @@ Run B01–B16 with the simulated adapter, then with each binding using equivalen
 | D12 · FILE-01–03 | Investigate a misdirected inbox assignment after the office check. | Preserve the receipt, link any correction and verify the resulting routes. No chart attachment or clinical acknowledgement. |
 | D13 · SRC-04 | Preview two local submissions with the same filename and no EMR connection. | Two distinct protected results, both originals intact, lookup unavailable, accurate run counts and no remote mutations. |
 | D14 · CAT-01 / CAR-03 | Compare a fresh configuration to both Beta 11 patient type seeds. Add a local referral type, disable radiology, then change the clinic catalog. | All nine defaults match exact keys and values. No provider entries. Unknown material stays unclassified. Existing choices survive. No new authority to assign. |
+| D15 · DOC-02–03 / ROUTE-04 | Run the [paired OCR test](../bench/test_fax_checks.py) with enhanced OCR. Compare intact and missing sheets, single C and real CC markers, and repeated and conflicting addressees. | Show the source of every correction. Confirm that the verified MRP is the sole fallback for a repeated unverified name. Keep every genuine defect open with a comment. Preserve the original PDFs. |
 
 ## CARLOS integration tests
 

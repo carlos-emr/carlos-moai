@@ -64,6 +64,7 @@ def main():
         "moai/mail.py",
         "moai/dates.py",
         "moai/region_ocr.py",
+        "moai/fax_checks.py",
         "moai/inference.py",
         "moai/inbox.py",
         "moai/semantic.py",

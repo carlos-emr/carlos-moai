@@ -32,6 +32,17 @@ An attachment missing from the incoming fax, an unreadable page count, conflicti
 
 When the patient and provider route are verified, [mock CARLOS](carlos.md#document-attention) can set the abnormal flag as part of unread delivery. A processing exception still keeps intake open. Without a verified delivery, show the warning locally and leave the flag alone. OCR can miss urgent text or mistake boilerplate for a request. Keep the clinic’s urgent-result process in place.
 
+### Fax page and recipient checks
+
+The [decoder](../moai/extract.py) preserves the original page and first OCR text. With local enhanced OCR enabled, it can take small [additional readings](../moai/region_ocr.py) from the same image. The classifier and the directory supply no text to the image readers. The [packet checks](../moai/fax_checks.py) and [recipient resolver](../moai/providers.py) decide whether the evidence is sufficient.
+
+- **Page sequence.** For a damaged fax stamp, read the upper right corner with PaddleOCR and docTR. Both must independently identify the page index and total. Verify them against the position and length of the actual PDF. Never infer a missing number from the PDF length alone. A different legible total, conflicting reads or multiple markers keep intake open.
+- **Scan line through a number.** A narrow exception covers two padded digits on each side of the slash when the first reader misreads both leading zeroes as the same digit. Require a visible break across the number, unchanged final digits, agreement on the header and two more exact readings of the original number alone.
+- **Table label.** Treat a possible CC as row C only when the scan contains one narrow glyph aligned below A and B, its reread confirms C and the row lacks explicit recipient syntax. A second glyph that suggests an unrecognized CC blocks automatic completion. It cannot add a recipient.
+- **Repeated name.** For two sole, labelled copy fields on different pages, both engines must read the same given name on both pages. Require the same surname and a difference confined to one joined pair of internal letters. Keep both original spellings. An exact or ambiguous roster match, a separate addressee, a cover conflict or a further copy blocks this exception. Only the independently verified MRP can receive the fax through this check.
+
+A successful reread clears only the affected check. Missing enclosures, other reports, patient conflicts, unsafe destinations, duplicates and changed submissions still follow their own safeguards. The website shows the evidence alongside the original page.
+
 ## Selecting classifier input
 
 The default reads the opening of the first substantive page, retaining the department, title and supporting text. A sparse or generic opening allows up to two more substantive pages. For those pages a local spaCy sentence splitter and bilingual phrase matcher select section names and supporting statements, including negation. The excerpt controls only the model suggestion. Identity, changed results, conflicting reports, recipients and other safety signals are checked separately across the packet. The direct model input excludes recognized demographic and routing lines. This filter cannot guarantee de-identification of arbitrary prose.

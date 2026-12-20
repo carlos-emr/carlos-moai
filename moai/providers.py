@@ -10,6 +10,7 @@ from functools import lru_cache
 from rapidfuzz import fuzz
 from rapidfuzz.distance import DamerauLevenshtein
 
+from . import fax_checks
 from . import labels as nlp
 
 LABELS = {
@@ -29,6 +30,7 @@ LABELS = {
 # A labelled column can follow a versioned health number or a BC PHN.
 PANEL_END = re.compile(r"(?:\d[ .|’‘'·]*[A-Za-z]{2}|\b9\d{3}[ -]?\d{3}[ -]?\d{3})[ .|’‘'·]*$")
 DESTINATIONS = {"copy", "recipient"}
+UNRESOLVED = {"continuation", "possible copy"}
 TITLE = re.compile(r"^(?:dr|dre|docteur|docteure)(?:[.,:]+\s*|\s+)", re.I)
 DEGREE = re.compile(r",?\s+m\.?d\.?$", re.I)
 
@@ -75,16 +77,64 @@ def mentions(text, page):
             yield {"page": page, "role": field.label_, "text": value if len(value) <= 120 else ""}
 
 
-def extract(pages, cover):
+def _routing_text(data):
+    """Only an optically verified row label may lose its apparent CC role."""
+    text = data["text"]
+    row = data.get("tableLabel")
+    if row and data.get("method") == "OCR" and text.count(row) == 1:
+        table = fax_checks.TABLE.search(text)
+        if (
+            table
+            and table[1] == row
+            and row.startswith("Cc ")
+            and not TITLE.match(row[3:])
+            and not row[3:].istitle()
+            and row[3:].replace(" ", "").replace("-", "").isalpha()
+        ):
+            return text[: table.start(1)] + "C" + text[table.start(1) + 2 :]
+    return text
+
+
+def extract(pages, cover, checks=None):
     """A physician on the cover can contradict, but never supply, a route."""
     evidence = []
     for page, data in enumerate(pages, 1):
         is_cover = cover(data["text"])
-        for field in mentions(data["text"], page):
+        # A second glyph mistaken for another letter can only block, never
+        # establish, a destination. Keep the original text for the reviewer.
+        if data.get("method") == "OCR" and data.get("possibleCopy"):
+            evidence.append(dict(page=page, role="possible copy", text=""))
+            if checks is not None:
+                checks.append(
+                    dict(
+                        page=page,
+                        field="Table label",
+                        text="Check a possible CC",
+                        method="OCR and column layout",
+                    )
+                )
+        routing = _routing_text(data)
+        if routing != data["text"] and checks is not None:
+            checks.append(
+                dict(
+                    page=page,
+                    field="Table label",
+                    text="Row C in an A/B/C table",
+                    method="OCR and column layout",
+                )
+            )
+        for field in mentions(routing, page):
             if is_cover and field["role"] != "continuation":
                 if field["role"] not in DESTINATIONS or not TITLE.match(field["text"]):
                     continue
                 field["role"] = "cover recipient"
+            crop = data.get("copyName", {})
+            if (
+                data.get("method") == "OCR"
+                and field["role"] == "copy"
+                and field["text"] == crop.get("original")
+            ):
+                field["readings"] = crop.get("readings", [])
             evidence.append(field)
     return evidence
 
@@ -155,7 +205,7 @@ def _destinations(evidence):
     recipients = {m["text"] for m in evidence if m["role"] == "recipient"}
     copies = {m["text"] for m in evidence if m["role"] == "copy"}
     covers = {m["text"] for m in evidence if m["role"] == "cover recipient"}
-    if any(m["role"] == "continuation" for m in evidence):
+    if any(m["role"] in UNRESOLVED for m in evidence):
         return None
     if len(recipients) > 1 or len(copies) > 1 or len(covers) > 1:
         return None
@@ -171,6 +221,38 @@ def has_destination(evidence):
     return bool(values) and all(values)
 
 
+def _repeated_copy(evidence, roster):
+    """Resolve only whether two sole Copy to fields repeat, never who should receive a fax."""
+    fields = [m for m in evidence if m["role"] in DESTINATIONS | UNRESOLVED | {"cover recipient"}]
+    if not roster or len(fields) != 2 or fields[0]["page"] == fields[1]["page"]:
+        return False
+    originals = set()
+    reread = set()
+    for field in fields:
+        text = field["text"]
+        if field["role"] != "copy" or not TITLE.match(text):
+            return False
+        name = normalized_name(text)
+        if not full_name(name) or len(name.split()) != 2:
+            return False
+        readings = field.get("readings", [])
+        if len(readings) != 2 or not readings[0].isalpha() or readings[0] != readings[1]:
+            return False
+        if _resolve(text, roster)["status"] not in ("unmatched", "suggested"):
+            return False
+        originals.add(name)
+        reread.add(readings[0].casefold() + " " + name.split()[1])
+    if len(originals) != 2 or len(reread) != 1 or not reread <= originals:
+        return False
+    # Restrict recovery to one joined pair of letters in the given name.
+    # Both models must already have read the longer form on both pages.
+    short = (originals - reread).pop().split()[0]
+    long = reread.pop().split()[0]
+    return len(long) == len(short) + 1 and any(
+        short[:i] == long[:i] and short[i + 1 :] == long[i + 2 :] for i in range(1, len(short) - 1)
+    )
+
+
 def allows_mrp(review):
     """Use the patient's own MRP only when there is no verified direct destination.
 
@@ -179,8 +261,7 @@ def allows_mrp(review):
     """
     fields = _destinations(review["mentions"])
     return (
-        fields is not None
-        and len(fields) <= 1
+        ((fields is not None and len(fields) <= 1) or review.get("repeatedCopy", False))
         and review["status"] in ("unmatched", "suggested", "ambiguous")
         and not review.get("selected")
         and not review.get("reviewOnly")
@@ -190,6 +271,11 @@ def allows_mrp(review):
 def review(evidence, roster):
     """Return a small, serializable review record. Similarity never grants a route."""
     result = _review(evidence, roster)
+    if result["status"] == "conflict" and _repeated_copy(evidence, roster):
+        # Keep both original spellings for audit. Do not select a physician
+        # from a corrected or approximate name, even if a candidate is close.
+        result.update(status="unmatched", repeatedCopy=True)
+        return result
     # An unresolved CC prevents completion and any copy. A separately verified
     # addressee can still receive the held fax. Keep all cover and conflict checks.
     if not result["selected"] and any(m["role"] == "copy" for m in evidence):

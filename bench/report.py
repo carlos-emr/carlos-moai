@@ -181,6 +181,7 @@ def metrics(rows):
     result.update(
         **patient_delivery_metrics(rows),
         intake_groups={k: groups[k] for k in ("assign", "review", "staff", "mail", "unchecked")},
+        routing_check_pdfs=sum(bool(r.get("routingChecks")) for r in rows),
         eligible_retained_after_delivery=sum(
             intake_group(r) == "review" and r["expected"]["action"] == "Assign" for r in rows
         ),
@@ -348,6 +349,9 @@ def write(bundle, document):
             assigned_provider=delivery["provider"],
             unread_providers=", ".join(delivery["unreadProviders"]),
             intake_group=intake_group(r),
+            routing_checks=", ".join(
+                f"{entry['field']} (p. {entry['page']})" for entry in r.get("routingChecks", [])
+            ),
             delivery_outcome=delivery_outcome(r),
             delivery_basis=delivery_basis(r),
             assignment_basis=r.get("assignmentBasis", ""),

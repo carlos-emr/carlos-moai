@@ -264,6 +264,12 @@ if any("rosterSize" in row for row in rows):
                 assert review["status"] == "exact" and selected in ids
             assert record["provider_selected"] == selected
             assert record["provider_expected"] == target
+            if "routingChecks" in row:
+                checks = row["routingChecks"]
+                assert all(1 <= c["page"] <= row["pages"] and c["method"] for c in checks)
+                assert record["routing_checks"] == ", ".join(
+                    f"{c['field']} (p. {c['page']})" for c in checks
+                )
             if independent_assignment:
                 if mapped_types:
                     if provider_follow_up:
@@ -392,6 +398,9 @@ with sync_playwright() as p:
             ("triage", summary["model_status"].get("skipped", 0)),
             ("disagree", summary["model_disagreements"]),
         ]
+        if "routing_check_pdfs" in summary:
+            assert summary["routing_check_pdfs"] == sum(bool(r["routingChecks"]) for r in rows)
+            filters.append(("routingChecks", summary["routing_check_pdfs"]))
         if provider_follow_up:
             totals = summary["intake_groups"]
             exceptions = totals["review"] + totals["staff"]
@@ -441,6 +450,14 @@ with sync_playwright() as p:
                 assert "Local inference" in page.locator("details[open]").first.inner_text()
                 if key in ("recheck", "confirmed"):
                     assert "Second reading" in page.locator("details[open]").first.inner_text()
+                if key == "routingChecks":
+                    detail = page.locator("details[open]").first.inner_text()
+                    assert "Page and recipient OCR checks" in detail
+                    example = next(r for r in rows if r["routingChecks"])
+                    for check in example["routingChecks"]:
+                        assert (
+                            f"Page {check['page']} · {check['field']} · {check['text']}" in detail
+                        )
                 if key == "advised":
                     assert "Advisories" in page.locator("details[open]").first.inner_text()
     page.click("#reset")

@@ -338,6 +338,11 @@ def result(item, output, previous, *, copy_primary_provider=True):
         deliveryErrors=errors,
         assignmentBasis=assignment_basis,
         advisories=plan.get("advisories", []),
+        routingChecks=[
+            entry
+            for entry in plan.get("evidence", [])
+            if entry["field"] in {"Page sequence", "Table label", "Repeated addressee"}
+        ],
         staffReason=STAFF_REASON.get(r["id"], ""),
         reviewRoute=plan.get("reviewRoute", {}),
         reviewStatus=plan["reviewStatus"],
